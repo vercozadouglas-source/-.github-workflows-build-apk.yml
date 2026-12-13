@@ -9,6 +9,15 @@ import { GAIT, advancePhase, walkAmplitude, blendWeight } from '../gait.js';
 // frente para −z, lado direito do personagem em +x. Cada parte pertence a um osso; só os vértices perto de uma junta
 // (cotovelo, joelho) misturam os dois ossos, com peso pela distância ao longo do membro. A roupa é cor por vértice.
 // Medidas de referência para 1,72 m; tudo escala pela altura do look.
+//
+// Parâmetros do `look` (11.9b B1; todos opcionais, o padrão é o Seu Jorge de 11.9a, byte a byte):
+//   cores: skin, top (jaqueta/blusa), extra (camiseta sob a jaqueta), legs, hair, hatColor, shoe, sleeveColor
+//   body:  { shoulder, chest, waist, hip, depth }  multiplicadores do tronco (1 = padrão; depth = achatamento frente-trás, 0,64)
+//   sleeve: 'longa' (padrão) | 'curta' | 'regata'      collar: false tira a gola da camiseta
+//   apron: cor do avental (frente do tronco, com alças)    suspenders: cor dos suspensórios
+//   hairStyle: 'curto' (padrão) | 'crespo' | 'preso' | 'nenhum'      beard, beardColor
+//   hat: 'chapeu' | 'turbante' | 'capuz' | (qualquer outro = sem peça de cabeça)
+//   bag: true/'rafia' (saco atrás do quadril, alça cruzada) | 'tiracolo' (bolsa menor, alça cruzada) | 'mochila' (nas costas)   bagColor, strapColor
 
 export const BODY_MAT = new THREE.MeshLambertMaterial({ vertexColors: true });
 
@@ -72,6 +81,7 @@ function buildBody(look) {
   const S = (v) => v * k;
   const skin = look.skin, jacket = look.top, shirt = look.extra ?? look.top, pants = look.legs, hair = look.hair;
   const hatColor = look.hatColor ?? look.hair;
+  const sleeve = look.sleeve || 'longa', sleeveColor = look.sleeveColor ?? jacket;
 
   // Juntas (pose de descanso, modelo em metros)
   const J = {
@@ -80,18 +90,54 @@ function buildBody(look) {
     hipX: S(0.095), hipJointY: S(0.9), thigh: S(0.42), shin: S(0.4), ankleY: S(0.08),
   };
   const parts = [];
+  const bd = look.body || {}, shoe = look.shoe ?? C.shoe;
+  const hat = look.hat, hairStyle = look.hairStyle || 'curto';
+  const bag = look.bag === true ? 'rafia' : look.bag;
 
-  // Tronco (jaqueta aberta sobre camiseta; abaixo da cintura, calça)
+  // Tronco (jaqueta aberta sobre camiseta; abaixo da cintura, calça). Os multiplicadores de `body` valem por faixa de altura
+  // (quadril até 0,98 m, cintura 1,06, peito 1,16-1,28, ombro 1,36 em diante); com tudo em 1 o perfil é exatamente o do Jorge.
+  const zone = (y) => (y <= 0.98 ? (bd.hip ?? 1) : y <= 1.06 ? (bd.hip ?? 1) + ((bd.waist ?? 1) - (bd.hip ?? 1)) * (y - 0.98) / 0.08
+    : y <= 1.16 ? (bd.waist ?? 1) + ((bd.chest ?? 1) - (bd.waist ?? 1)) * (y - 1.06) / 0.1 : y <= 1.28 ? (bd.chest ?? 1)
+    : y <= 1.36 ? (bd.chest ?? 1) + ((bd.shoulder ?? 1) - (bd.chest ?? 1)) * (y - 1.28) / 0.08 : (bd.shoulder ?? 1));
   const torsoProfile = [[0, 0.855], [0.12, 0.858], [0.152, 0.885], [0.155, 0.903], [0.155, 0.907], [0.152, 0.98], [0.145, 1.06], [0.155, 1.16], [0.172, 1.28], [0.17, 1.36], [0.13, 1.425], [0.07, 1.455], [0, 1.465]]
-    .map(([r, y]) => [S(r), S(y)]);
-  const depth = 0.64;
+    .map(([r, y]) => [S(r * (r === 0 ? 1 : zone(y))), S(y)]);
+  const depth = bd.depth ?? 0.64;
+  const rAt = (y) => {   // raio do tronco na altura y (interpolado no perfil)
+    for (let i = 1; i < torsoProfile.length; i++) {
+      const [r0, y0] = torsoProfile[i - 1], [r1, y1] = torsoProfile[i];
+      if (y >= y0 && y <= y1) return r0 + (r1 - r0) * (y - y0) / (y1 - y0);
+    }
+    return 0;
+  };
+  const torsoSkin = (l) => (l.y < S(0.98) ? [[B.hips, 1]] : l.y < S(1.12) ? [[B.spine, 1]] : [[B.chest, 1]]);
+  // Alça que acompanha a frente do tronco: de (x0,y0) a (x1,y1), colada na superfície
+  const strapGeo = (x0, y0, x1, y1, w, n = 8) => {
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, y = y0 + (y1 - y0) * t, x = x0 + (x1 - x0) * t;
+      const r = rAt(y), zz = Math.sqrt(Math.max(0, r * r - x * x)) * depth + S(0.008);
+      pts.push(new THREE.Vector3(x, y, -zz));
+    }
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 7, w, 3, false);
+  };
   parts.push({
     geo: lathe(torsoProfile, 8), matrix: M().makeScale(1, 1, depth),
     color: (p) => (p.y < S(0.905) ? pants : jacket),
-    skin: (l) => (l.y < S(0.98) ? [[B.hips, 1]] : l.y < S(1.12) ? [[B.spine, 1]] : [[B.chest, 1]]),
+    skin: torsoSkin,
   });
+  // Avental: só na frente do tronco (meia casca), com alças até os ombros
+  if (look.apron != null) {
+    const ap = [[0.96, 0.862], [0.995, 0.9], [0.99, 1.0], [0.99, 1.1], [1.0, 1.2], [0.99, 1.26]]
+      .map(([m, y]) => [rAt(S(y)) * m + S(0.01), S(y)]);
+    parts.push({ geo: new THREE.LatheGeometry(ap.map(([r, y]) => new THREE.Vector2(r, y)), 7, Math.PI - 1.15, 2.3), matrix: M().makeScale(1, 1, depth), color: look.apron, skin: torsoSkin });
+    for (const sx of [-1, 1]) parts.push({ geo: strapGeo(sx * S(0.075), S(1.26), sx * S(0.1), S(1.41), S(0.012), 5), color: look.apron, skin: (l) => (l.y > S(1.12) ? [[B.chest, 1]] : [[B.spine, 1]]) });
+  }
+  // Suspensórios
+  if (look.suspenders != null) {
+    for (const sx of [-1, 1]) parts.push({ geo: strapGeo(sx * S(0.085), S(1.42), sx * S(0.085), S(0.95), S(0.013), 8), color: look.suspenders, skin: (l) => (l.y > S(1.12) ? [[B.chest, 1]] : l.y > S(0.98) ? [[B.spine, 1]] : [[B.hips, 1]]) });
+  }
   // Gola da camiseta aparecendo na jaqueta aberta
-  parts.push({ geo: lathe([[0, 1.385], [0.062, 1.386], [0.066, 1.405], [0.056, 1.44], [0, 1.442]].map(([r, y]) => [S(r), S(y)]), 6), color: shirt, skin: [[B.neck, 1]] });
+  if (look.collar !== false) parts.push({ geo: lathe([[0, 1.385], [0.062, 1.386], [0.066, 1.405], [0.056, 1.44], [0, 1.442]].map(([r, y]) => [S(r), S(y)]), 6), color: shirt, skin: [[B.neck, 1]] });
   // Pescoço
   parts.push({ geo: lathe([[0, 0], [S(0.05), S(0.005)], [S(0.048), S(0.1)], [0, S(0.105)]].map(([r, y]) => [r, y]), 6), matrix: at(0, S(1.4), 0), color: skin, skin: [[B.neck, 1]] });
 
@@ -115,13 +161,28 @@ function buildBody(look) {
     face(ellipsoid(S(0.028), S(0.006), S(0.008), 5, 3), 0, S(1.53), -S(0.121), C.mouth);
   }
   // Cabelo (aparece na nuca e nas têmporas por baixo do chapéu)
-  face(ellipsoid(hr * 0.98, hr * 0.78, hr * 0.98, 7, 4), 0, S(1.6), S(0.015), hair);
+  if (hairStyle === 'curto') face(ellipsoid(hr * 0.98, hr * 0.78, hr * 0.98, 7, 4), 0, S(1.6), S(0.015), hair);
+  else if (hairStyle === 'preso') {   // coque no alto da nuca
+    face(ellipsoid(hr * 0.98, hr * 0.78, hr * 0.98, 7, 4), 0, S(1.6), S(0.015), hair);
+    face(ellipsoid(S(0.055), S(0.05), S(0.055), 6, 4), 0, S(1.69), S(0.1), hair);
+  } else if (hairStyle === 'crespo') {   // volume ao redor da cabeça, solto até a altura do ombro atrás
+    face(ellipsoid(hr * 1.22, hr * 1.02, hr * 1.2, 8, 5), 0, S(1.6), S(0.03), hair);
+    face(ellipsoid(hr * 1.05, hr * 0.8, hr * 0.7, 7, 4), 0, S(1.5), S(0.1), hair);
+  }
 
   // Chapéu de aba mole (balde): copa + aba caída, um torno só
   if (look.hat === 'chapeu') {
     const hat = [[0, 1.775], [0.085, 1.77], [0.118, 1.745], [0.132, 1.675], [0.205, 1.64], [0.21, 1.632], [0.13, 1.655], [0.12, 1.66]]
       .map(([r, y]) => [S(r), S(y)]);
     parts.push({ geo: lathe(upward(hat), 8), matrix: M().makeScale(1, 1, 1.04), color: hatColor, skin: [[B.head, 1]] });
+  }
+
+  if (hat === 'turbante') {   // faixa de pano enrolada: calota larga com a borda mais grossa
+    const tb = [[0, 1.745], [0.075, 1.74], [0.125, 1.715], [0.14, 1.66], [0.143, 1.62], [0.135, 1.59], [0.12, 1.585]].map(([r, y]) => [S(r), S(y)]);
+    parts.push({ geo: lathe(upward(tb), 8), matrix: M().makeScale(1, 1, 1.03), color: hatColor, skin: [[B.head, 1]] });
+  } else if (hat === 'capuz') {   // capuz levantado: casca aberta na frente, com a gola caída sobre os ombros
+    const hd = [[0, 1.768], [0.05, 1.755], [0.105, 1.72], [0.15, 1.65], [0.158, 1.58], [0.175, 1.49], [0.2, 1.41]].map(([r, y]) => [S(r), S(y)]);
+    parts.push({ geo: new THREE.LatheGeometry(upward(hd).map(([r, y]) => new THREE.Vector2(r, y)), 8, Math.PI + 0.8, Math.PI * 2 - 1.6), matrix: M().makeScale(1, 1, 1.05), color: look.hoodColor ?? jacket, skin: (l) => (l.y > S(1.5) ? [[B.head, 1]] : [[B.neck, 1]]) });
   }
 
   // Braços (manga da jaqueta até o punho) e mãos
@@ -132,7 +193,8 @@ function buildBody(look) {
       .map(([r, y]) => [S(r), S(y)]);
     const tilt = M().makeRotationZ(s * ARM_TILT), place = at(s * J.shoulderX, J.shoulderY, 0).multiply(tilt);
     parts.push({
-      geo: lathe(upward(prof), 8), matrix: place, color: jacket,
+      geo: lathe(upward(prof), 8), matrix: place,
+      color: sleeve === 'longa' ? sleeveColor : sleeve === 'regata' ? skin : (p, l) => (l.y > -S(0.17) ? sleeveColor : skin),
       skin: (l) => blend2(up, fore, -l.y, J.upperArm, S(0.035)),
     });
     // mão: palma + polegar (pele), na ponta do antebraço
@@ -147,29 +209,17 @@ function buildBody(look) {
     const prof = [[0, 0.05], [0.08, 0.03], [0.094, -0.04], [0.074, -0.25], [0.059, -0.43], [0.047, -0.7], [0.049, -0.8], [0, -0.83]]
       .map(([r, y]) => [S(r), S(y)]);
     parts.push({ geo: lathe(upward(prof), 8), matrix: at(s * J.hipX, J.hipJointY, 0), color: pants, skin: (l) => blend2(up, low, -l.y, J.thigh, S(0.04)) });
-    parts.push({ geo: ellipsoid(S(0.052), S(0.042), S(0.118), 6, 4), matrix: at(s * J.hipX, S(0.042), -S(0.045)), color: C.shoe, skin: [[foot, 1]] });
+    parts.push({ geo: ellipsoid(S(0.052), S(0.042), S(0.118), 6, 4), matrix: at(s * J.hipX, S(0.042), -S(0.045)), color: shoe, skin: [[foot, 1]] });
   }
 
-  // Sacola de ráfia a tiracolo (alça do ombro direito ao quadril esquerdo, na frente e nas costas)
-  if (look.bag) {
-    const rAt = (y) => {   // raio do tronco na altura y (interpolado no perfil)
-      for (let i = 1; i < torsoProfile.length; i++) {
-        const [r0, y0] = torsoProfile[i - 1], [r1, y1] = torsoProfile[i];
-        if (y >= y0 && y <= y1) return r0 + (r1 - r0) * (y - y0) / (y1 - y0);
-      }
-      return 0;
-    };
-    for (const side of [-1]) {           // só na frente (nas costas não aparece o bastante para pagar os triângulos)
-      const pts = [];
-      for (let i = 0; i <= 8; i++) {
-        const t = i / 8, y = S(1.41) + (S(0.98) - S(1.41)) * t, x = S(0.1) + (-S(0.14) - S(0.1)) * t;
-        const r = rAt(y), zz = Math.sqrt(Math.max(0, r * r - x * x)) * depth + S(0.008);
-        pts.push(new THREE.Vector3(x, y, side * zz));
-      }
-      const tube = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 7, S(0.012), 3, false);
-      parts.push({ geo: tube, color: C.strap, skin: (l) => (l.y > S(1.12) ? [[B.chest, 1]] : [[B.spine, 1]]) });
-    }
-    parts.push({ geo: ellipsoid(S(0.06), S(0.13), S(0.1), 5, 4), matrix: at(-S(0.16), S(0.9), S(0.13)), color: C.bag, skin: [[B.hips, 1]] });   // atrás do quadril esquerdo
+  // Bolsas. 'rafia' = saco atrás do quadril com alça cruzada (Jorge); 'tiracolo' = bolsa menor, alça cruzada; 'mochila' = nas costas.
+  if (bag === 'rafia' || bag === 'tiracolo') {
+    const big = bag === 'rafia';
+    parts.push({ geo: strapGeo(S(0.1), S(1.41), -S(0.14), S(0.98), S(0.012)), color: look.strapColor ?? C.strap, skin: (l) => (l.y > S(1.12) ? [[B.chest, 1]] : [[B.spine, 1]]) });
+    parts.push({ geo: big ? ellipsoid(S(0.06), S(0.13), S(0.1), 5, 4) : ellipsoid(S(0.05), S(0.07), S(0.09), 5, 4), matrix: big ? at(-S(0.16), S(0.9), S(0.13)) : at(-S(0.18), S(0.93), -S(0.02)), color: look.bagColor ?? C.bag, skin: [[B.hips, 1]] });
+  } else if (bag === 'mochila') {
+    parts.push({ geo: ellipsoid(S(0.12), S(0.17), S(0.075), 6, 4), matrix: at(0, S(1.2), S(0.17)), color: look.bagColor ?? C.bag, skin: [[B.chest, 1]] });
+    for (const sx of [-1, 1]) parts.push({ geo: strapGeo(sx * S(0.09), S(1.41), sx * S(0.1), S(1.16), S(0.012), 5), color: look.strapColor ?? C.strap, skin: (l) => (l.y > S(1.12) ? [[B.chest, 1]] : [[B.spine, 1]]) });
   }
 
   const geo = assemble(parts);
