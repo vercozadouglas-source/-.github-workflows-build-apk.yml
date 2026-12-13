@@ -9,6 +9,7 @@ Atualizar a cada etapa concluída.
 - Etapa 4 (ciclo de sobrevivência): **implementada e testada** em emulação (13 testes unitários + fluxo completo + layout em 3 telas) e jogada no celular (Galaxy A32, 13/12/2026): balanço aprovado pelo usuário.
 - Etapa 5 (interação e NPCs): **implementada e testada em emulação** (23 testes unitários + fluxo das 3 conversas em 4 tamanhos de tela). **Falta testar no celular.**
 - Etapa 6 (história e eventos): **implementada e testada em emulação** (30 testes unitários + os dois caminhos da missão no navegador em 4 tamanhos de tela). **Falta testar no celular.**
+- Etapa 7 (interface, áudio e salvamento): **implementada e testada em emulação** (34 testes unitários + salvar/recarregar/continuar/apagar no navegador em 4 tamanhos de tela). Áudio **provisório** (sintetizado). **Falta testar no celular.**
 
 ## Decisões (etapa 1)
 - Stack: HTML5 + JavaScript + Three.js r187 (WebGL2), tudo local em `vendor/`, sem build obrigatório.
@@ -51,6 +52,10 @@ Atualizar a cada etapa concluída.
 - `src/events/events.js`: eventos do mundo (garoa, marmita, pão da Dona Cida, Bia divide; ser acordado ao relento)
 - `src/core/rng.js`: sorteio determinístico com a semente guardada no estado (save reproduzível, testes fixam a semente)
 - `tests/missions.test.js`: missão (2 caminhos, licença revogada) e eventos
+- `src/save/save.js`: salvar/carregar/validar/apagar (localStorage, prefixo `somaisum.`); resumo "Dia 2 · 06:10 · Sob o viaduto"
+- `src/audio/audio.js`: áudio PROVISÓRIO sintetizado com Web Audio (sem arquivos): ambiente por setor, carros ao longe, garoa, passos, sons de ação
+- `src/ui/dialog.js`: diálogo com confirmação (botão principal + cancelar)
+- `tests/save.test.js`: salvar/carregar igual, save corrompido/versão, apagar tudo, sem armazenamento
 - `assets/portraits/`: retratos 128 px recortados de `reference_board_02`
 - `src/input/actions.js`, `touch.js`, `keyboard.js`: ações abstratas, joystick dinâmico + arrastar para olhar (multitoque), WASD
 - `src/player/controller.js`: velocidade, aceleração, gravidade, colisão círculo×AABB, sobe degraus até 0,36 m
@@ -118,6 +123,20 @@ Atualizar a cada etapa concluída.
     Bia amiga divide um pão (19h-21h, perto dela). Cada um no máximo 1x por dia.
   - Sono da noite (começando entre 19h e 5h) vai até amanhecer (6h), a não ser que algo acorde antes; de dia continua "até descansar".
   - Item em cima de banco: "Pegar" tem prioridade sobre "Sentar".
+- Interface, áudio e salvamento (etapa 7):
+  - Menu inicial: a Lapa ao fundo com a câmera passeando devagar pela praça (olhando a escadaria), título com entrada suave; HUD escondido fora da partida.
+    Continuar (com resumo do save; desativado sem save ou com save inválido), Novo jogo (pede confirmação se já houver save), Configurações, Apagar progresso.
+  - Apagar progresso: explica o que será apagado (partida, relações, missão, configurações), botão "Apagar tudo" em vermelho e "Cancelar";
+    remove todas as chaves `somaisum.*`, confere que nenhuma ficou e informa. Configurações voltam ao padrão e só são gravadas de novo se o jogador mudar algo.
+  - Salvamento: o estado inteiro (relógio, necessidades, mochila, NPCs com memória, missão e diário, permissões, eventos/garoa, itens do mundo, semente do sorteio)
+    + ponto seguro (última posição com os pés no chão, atualizada a cada 1 s) + nome do lugar.
+    Quando: ao começar um jogo novo, a cada 60 s jogando, depois de dormir/desmaiar, quando o objetivo muda, ao sair do app (aba escondida/pagehide) e ao voltar ao menu.
+  - Save corrompido ou de outra versão: validado antes de usar; o menu mostra o problema e "Novo jogo" segue sem travar.
+  - Carregar troca o estado no mesmo objeto (sem recriar o mundo): NPCs religados, missões/eventos reiniciados, HUD limpo.
+  - Configurações (no menu e no jogo, pausa o jogo): qualidade, volume, sensibilidade do olhar, painel de desempenho; no jogo também "Salvar e voltar ao menu".
+  - Áudio provisório: chiado da cidade com filtro por setor (praça, rua mais aberta, viaduto com ronco grave, beco abafado), mais baixo à noite;
+    carros passando ao longe; garoa quando está garoando (mais fraca sob o viaduto); passos ao andar/correr; sons curtos (pegar, beber, avisos, objetivo, recusa).
+    Começa no primeiro toque (regra dos navegadores); pausa quando o app vai para o fundo.
 - Interface reorganizada: botões Mochila e Opções (qualidade/desempenho) no canto superior direito.
 - Andar (1,9 m/s) e correr (3,9 m/s, joystick no limite ou Shift), olhar com pitch limitado a ±85°.
 - Colisão com paredes (desliza), sobe e desce degraus/meio-fio, cai de bordas.
@@ -165,6 +184,15 @@ Atualizar a cada etapa concluída.
   - 0 erros, 0 requisições externas. Regressão: percurso da etapa 3, fluxo da etapa 4 (com licença do barraco) e conversas da etapa 5 passam.
   - Corrigido: objetivo antigo ficava na fila de mensagens; mensagem aparecia atrás do painel de conversa; dormir à noite com energia alta acordava 1 h depois.
 
+- Etapa 7 (13/12/2026):
+  - `npm test`: 34 testes (+4 do salvamento).
+  - Navegador (offline) em 860x400, 836x323, 640x360 e 915x412: menu sem save (Continuar desativado, nenhuma chave gravada) → Novo jogo (save criado, áudio rodando)
+    → jogar (itens, missão, memória do Jorge, item pego, posição) → configurações no jogo pausam → volume 40% → Salvar e voltar ao menu → recarregar a página
+    → Continuar: dia, necessidades, mochila, missão, memória, item pego, posição e lugar iguais → Novo jogo com save pede confirmação; Cancelar mantém
+    → Apagar: confirmação, 0 chaves restantes, recarregar sem save e volume padrão → save corrompido: menu avisa, Novo jogo funciona → sair do app salva.
+  - 0 erros, 0 requisições externas. Regressão: etapas 3, 4, 5 e 6 passam (testes agora entram pelo "Novo jogo").
+  - Corrigido: o jogo regravava as configurações ao abrir mesmo depois de apagar tudo; HUD e mensagens apareciam atrás do menu.
+
 ## Medições em emulação (não representam celular)
 Chromium headless, GPU por software (SwiftShader, Vulkan), CPU Xeon 2,1 GHz 4 núcleos, janela 860x400, dpr 1.
 Caminhando e girando na praça por 12 s (todos os 6 setores visíveis):
@@ -187,6 +215,10 @@ Caminhando e girando na praça por 12 s (todos os 6 setores visíveis):
 | 6 | médio | 860x400 | 59,3 | 16,9 | 16,7 | 53 | 4.550 | 10 MB |
 | 6 | alto (= médio com dpr 1) | 860x400 | 60,0 | 16,7 | 16,7 | 51 | 4.514 | 10 MB |
 | 6 | alto, mirante (vista geral) | 860x400 | 52,1 | — | 33,4 | 64 | 4.814 | — |
+| 7 (com áudio) | baixo | 645x300 | 60,0 | 16,7 | 16,8 | 50 | 4.490 | 11 MB |
+| 7 (com áudio) | médio | 860x400 | 59,2 | 16,9 | 16,8 | 55 | 5.234 | 11 MB |
+| 7 (com áudio) | alto (= médio com dpr 1) | 860x400 | 58,5 | 17,1 | 16,8 | 45 | 5.198 | 11 MB |
+| 7 (com áudio) | alto, mirante (vista geral) | 860x400 | 47,9 | — | 33,4 | 66 | 4.838 | — |
 
 Leitura: geometria leve (≤ 45 draw calls, ~5 mil triângulos). Os frames de 33 ms vêm da GPU por software;
 no celular o gargalo provável é a resolução (preenchimento de pixels), que o preset controla.
@@ -209,7 +241,10 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - Bonecos dos NPCs são caixas sem malha mesclada: cada NPC visível custa ~12 draw calls (mirante: 66). Se pesar no celular, mesclar por NPC.
 - NPCs andam pelo grafo sem desviar do jogador (o jogador é que é barrado); sem animação de verdade.
 - Garoa só existe nas mensagens e nas regras: sem chuva visível nem som (clima avançado e áudio estão adiados).
-- Uma só missão; o progresso e os eventos ficam no estado, mas ainda não são salvos (etapa 7).
+- Uma só missão.
+- Áudio sintetizado é provisório: sem trilha, sem vozes, sem gravações reais do Rio. Não testado no alto-falante do celular.
+- No link de artifact (iframe) o localStorage pode ser separado ou limpo pelo app; no APK (etapa 8) o armazenamento é do próprio app.
+- Save só local (um espaço de save). Sem nuvem, por definição (jogo offline).
 - Mudança de balanço: o barraco e a marquise deixaram de ser livres. Sem licença, a opção é dormir ao relento ("Dormir aqui" na mochila).
 - Balanço das necessidades aprovado no primeiro teste no celular; números em `src/needs/config.js` se precisar ajustar.
 - Sem save ainda: recarregar a página recomeça (salvamento é a etapa 7; o estado já está pronto para serializar).
@@ -218,6 +253,6 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - `file://` não funciona (módulos ES exigem HTTP); no APK (Capacitor) não será problema.
 
 ## Próximos passos
-1. Testar as etapas 5 e 6 no celular (conversas, missão pelos dois caminhos, painel na tela do A32, FPS com NPCs visíveis).
-2. Etapa 7: interface, áudio e salvamento (menu Novo Jogo, Continuar, Apagar progresso com confirmação; salvar `state` inteiro).
+1. Testar as etapas 5, 6 e 7 no celular (conversas, missão, menu, salvar/fechar o app/continuar, apagar, som, FPS com NPCs visíveis).
+2. Etapa 8: otimização e validação em Android (empacotar em APK com Capacitor/WebView local, medir no A32, corrigir o que aparecer).
 3. Etapa de arte (pedido do usuário, depois da parte jogável): personagens com formas arredondadas e rosto simples; depois avaliar modelos .glb locais. Medir FPS a cada passo.

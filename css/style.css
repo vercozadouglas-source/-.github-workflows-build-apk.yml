@@ -48,11 +48,6 @@ button:active { background: rgba(255,255,255,.2); }
 button:focus-visible { outline: 2px solid #f2b134; outline-offset: 2px; }
 
 #hud button { min-width: 48px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; }
-#opts-panel {
-  position: fixed; top: calc(60px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right));
-  display: flex; flex-direction: column; gap: 6px; background: rgba(10,9,8,.78); padding: 8px; border-radius: 10px;
-}
-#opts-panel[hidden] { display: none; }
 
 /* Relógio e necessidades (canto superior esquerdo, só quando importam) */
 #clock {
@@ -129,8 +124,23 @@ button:disabled { opacity: .5; }
 button.ghost { background: transparent; }
 #dialog .card { max-width: 520px; background: #1d1916; padding: 18px 20px; border-radius: 12px; }
 #dialog p { color: #d9cdbd; }
-#dialog button { background: #f2b134; color: #1a140e; border: 0; font-weight: 700; }
+#dialog { z-index: 9; }
+#dialog .btns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+#dialog .ok { background: #f2b134; color: #1a140e; border: 0; font-weight: 700; }
+#dialog .ok.danger { background: #c9503c; color: #fff; }
 #dialog button[hidden] { display: none; }
+
+/* Configurações */
+#settings { z-index: 8; }
+.sheet.small { width: min(520px, 100%); }
+#settings .body { display: flex; flex-direction: column; gap: 6px; }
+#settings .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+#settings .row small { color: #a8998a; margin-left: 4px; }
+#settings input[type=range] { width: min(220px, 45%); height: 32px; accent-color: #f2b134; }
+#settings .row.ingame { justify-content: flex-end; }
+#settings .row.ingame[hidden] { display: none; }
+button.primary { background: #f2b134; color: #1a140e; border: 0; font-weight: 700; }
+button.danger { color: #ff9a85; border-color: rgba(255,122,102,.5); }
 
 #perf-panel {
   position: fixed; top: calc(60px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right));
@@ -141,18 +151,35 @@ button.ghost { background: transparent; }
 #perf-text { margin: 0 0 8px; font: 12px/1.35 ui-monospace, Menlo, monospace; white-space: pre-wrap; word-break: break-word; }
 
 /* Telas */
-#start, #rotate {
+#rotate {
   position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
   background: rgba(14,11,9,.88); padding: 16px;
 }
-#start[hidden] { display: none; }
+
+/* Menu inicial: a Lapa passa ao fundo (câmera lenta), o menu fica à esquerda */
+#menu {
+  position: fixed; inset: 0; z-index: 7; display: flex; align-items: center;
+  background: linear-gradient(90deg, rgba(14,11,9,.92) 0%, rgba(14,11,9,.75) 38%, rgba(14,11,9,0) 70%);
+  padding: 16px; padding-left: calc(28px + env(safe-area-inset-left));
+}
+#menu[hidden] { display: none; }
+/* Fora da partida (menu) o HUD some */
+body:not(.playing) :is(#hud, #clock, #needs, #objective, #msg, #action, #npc-labels, #place, #stick, #stick-hint, #perf-panel) { display: none !important; }
+.menu-side { width: min(340px, 48vw); }
+.menu-side h1 { margin: 0; font-size: 44px; line-height: 1.02; letter-spacing: .02em; text-shadow: 0 2px 12px #000; animation: rise 1.6s ease-out both; }
+.menu-side .sub { animation: rise 1.6s .25s ease-out both; }
+.menu-btns { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 8px; animation: rise 1.6s .5s ease-out both; }
+.menu-btns button { text-align: left; min-height: 46px; display: flex; flex-direction: column; justify-content: center; }
+.menu-btns small { font-size: 12px; font-weight: 400; opacity: .8; }
+.hint { font-size: 12px; color: #8f8275; margin: 6px 0 0; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .menu-side h1, .menu-side .sub, .menu-btns { animation: none; } }
 .card { max-width: 560px; }
 .card h1 { margin: 0; font-size: 40px; line-height: 1.05; letter-spacing: .02em; }
 .sub { margin: 4px 0 12px; color: #c9b9a4; }
 .card ul { margin: 0 0 16px; padding-left: 18px; }
 .card li { margin: 4px 0; }
 .small { font-size: 13px; color: #a8998a; }
-#btn-start { background: #f2b134; color: #1a140e; border: 0; font-weight: 700; padding: 0 28px; }
 
 #rotate { display: none; z-index: 10; font-size: 20px; text-align: center; background: #14110f; }
 @media (orientation: portrait) and (max-width: 900px) { #rotate { display: flex; } }
@@ -195,4 +222,9 @@ button.ghost { background: transparent; }
   .talk-card img { width: 64px; height: 64px; }
   .talk-card { max-height: 86vh; }
   .line { font-size: 15px; margin-bottom: 6px; }
+  .menu-side h1 { font-size: 34px; }
+  .menu-btns { gap: 6px; margin: 8px 0 6px; }
+  .menu-btns button { min-height: 44px; }
+  .menu-side .sub { margin: 2px 0 6px; }
+  .hint { display: none; }
 }

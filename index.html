@@ -27,10 +27,6 @@
   <button id="btn-opts" type="button" aria-label="Opções"></button>
 </div>
 
-<div id="opts-panel" hidden>
-  <button id="btn-quality" type="button">Qualidade: médio</button>
-  <button id="btn-perf" type="button">Desempenho</button>
-</div>
 
 <div id="bag" class="modal" hidden>
   <div class="sheet">
@@ -54,7 +50,7 @@
 </div>
 
 <div id="dialog" class="modal" hidden>
-  <div class="card"><h2></h2><p></p><button type="button"></button></div>
+  <div class="card"><h2></h2><p></p><div class="btns"><button type="button" class="cancel" hidden></button><button type="button" class="ok"></button></div></div>
 </div>
 
 <div id="perf-panel" hidden>
@@ -62,18 +58,32 @@
   <button id="btn-copy" type="button">Copiar relatório</button>
 </div>
 
-<div id="start">
-  <div class="card">
+<div id="settings" class="modal" hidden>
+  <div class="sheet small">
+    <header><h2>Configurações</h2><button type="button" data-act="close">Fechar</button></header>
+    <div class="body">
+      <div class="row"><span>Qualidade gráfica</span><button id="btn-quality" type="button">médio</button></div>
+      <label class="row"><span>Volume <small id="vol-val"></small></span><input id="vol" type="range" min="0" max="1" step="0.05"></label>
+      <label class="row"><span>Sensibilidade do olhar <small id="sens-val"></small></span><input id="sens" type="range" min="0.4" max="2" step="0.1"></label>
+      <div class="row"><span>Painel de desempenho</span><button id="btn-perf" type="button">Mostrar</button></div>
+      <div class="row ingame"><button id="btn-menu" type="button" class="primary">Salvar e voltar ao menu</button></div>
+      <p class="small">Sons e formas são provisórios.</p>
+    </div>
+  </div>
+</div>
+
+<div id="menu">
+  <div class="menu-side">
     <h1>Só Mais Um</h1>
-    <p class="sub">Lapa · missão inicial e eventos (etapa 6) · formas provisórias</p>
-    <ul>
-      <li><b>Esquerda:</b> toque e arraste para andar. Empurre até a borda para correr.</li>
-      <li><b>Direita:</b> arraste para olhar.</li>
-      <li><b>Perto de algo útil</b> aparece um botão de ação embaixo, à direita.</li>
-      <li>No computador: WASD/setas, Shift corre, arraste o mouse para olhar, E para a ação, I para a mochila.</li>
-    </ul>
-    <button id="btn-start" type="button">Começar</button>
+    <p class="sub">Lapa, Rio de Janeiro</p>
+    <div class="menu-btns">
+      <button id="btn-continue" type="button" class="primary" disabled><span>Continuar</span><small id="save-info">sem jogo salvo</small></button>
+      <button id="btn-new" type="button">Novo jogo</button>
+      <button id="btn-settings-menu" type="button">Configurações</button>
+      <button id="btn-erase" type="button" class="danger">Apagar progresso</button>
+    </div>
     <p id="start-status" class="small">carregando…</p>
+    <p class="hint">Esquerda: arraste para andar (até a borda corre) · Direita: arraste para olhar · Botão embaixo à direita: ação</p>
   </div>
 </div>
 

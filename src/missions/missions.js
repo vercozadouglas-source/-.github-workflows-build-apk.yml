@@ -8,6 +8,8 @@ export function createMissions(state) {
   for (const ms of MISSIONS) ms.init(state);
   const active = () => MISSIONS.filter((ms) => !ms.done(state));
   return {
+    /** Depois de carregar outro estado. */
+    init() { for (const ms of MISSIONS) ms.init(state); },
     /** Objetivo atual (da primeira missão em andamento) ou null. */
     objective() { const a = active()[0]; return a ? a.objective(state) : null; },
     /** Ganchos para a conversa (src/npc/dialogue.js). */

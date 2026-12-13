@@ -22,7 +22,9 @@ import { hourOf } from './clock.js';
 const WAKE_SPOT = { x: -47, z: -19.5, yaw: 0 };   // área de descanso, de frente para a marquise
 
 // Ciclo de sobrevivência ligado ao jogo: estado, HUD, interação, mochila, sono e desmaio.
-export function createGameplay({ $, world, scene, player, actions, camera }) {
+// sfx(nome): som de interface/ação (src/audio/audio.js). extraPause(): telas de fora (configurações, menu).
+export { createState };
+export function createGameplay({ $, world, scene, player, actions, camera, sfx = () => {}, extraPause = () => false }) {
   const state = createState();
   const survival = createSurvival(state);
   const interactables = createInteractables(world.pois, world.pickups);
@@ -30,6 +32,8 @@ export function createGameplay({ $, world, scene, player, actions, camera }) {
   const hud = createHud({ clock: $('clock'), needs: $('needs'), msg: $('msg'), action: $('action'), objective: $('objective') });
   const dialog = createDialog($('dialog'));
   let busy = false, target = null, pickupTimer = 0;
+  let checkpoint = false, lastObjective, safeTimer = 0;
+  const safe = { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: player.yaw };
   const sectorAt = (p) => world.sectors.find(({ area: [x0, z0, x1, z1] }) => p.x >= x0 && p.x <= x1 && p.z >= z0 && p.z <= z1)?.id || null;
 
   // NPCs: simulação (dados) + bonecos (visual). Colisores dos NPCs entram na lista do jogador.
@@ -50,7 +54,7 @@ export function createGameplay({ $, world, scene, player, actions, camera }) {
   const talk = createDialoguePanel($('talk'), (id) => {
     if (id === '__close') { endTalk(); return; }
     const r = choose(talkCtx(), id);
-    if (r.hud) hud.message(r.hud);
+    if (r.hud) { hud.message(r.hud); sfx('ok'); }
     if (r.end) {
       if (r.line) talk.show(talking.profile, { line: r.line, mood: null, options: [{ id: '__close', label: 'Sair' }] });
       else endTalk();
@@ -64,9 +68,9 @@ export function createGameplay({ $, world, scene, player, actions, camera }) {
   function endTalk() { talk.close(); talking = null; survival.resync(); }
 
   const bag = createInventoryPanel($('bag'), {
-    onUse: (id) => { hud.message(useItem(state, id).text); survival.resync(); },
+    onUse: (id) => { hud.message(useItem(state, id).text); sfx('use'); survival.resync(); },
     onDiscard: (id) => hud.message(discardItem(state, id).text),
-    onCraft: (id) => hud.message(craft(state, id).text),
+    onCraft: (id) => { const r = craft(state, id); hud.message(r.text); if (r.ok) sfx('ok'); },
     onSleepHere: () => { bag.close(); doSleep(false); },
     sleepLabel: (s) => `Dormir aqui (${PLACE_TEXT[sleepPlace(s, false)]})`,
     journal: () => missions.journal(),
@@ -78,15 +82,16 @@ export function createGameplay({ $, world, scene, player, actions, camera }) {
     if (e.code === 'KeyE' && target && !paused()) act();
   });
 
-  const paused = () => busy || bag.open || dialog.open || talk.open;
+  const paused = () => busy || bag.open || dialog.open || talk.open || extraPause();
 
   function standUp() { if (player.seated) { player.seated = false; } }
 
   function act() {
     if (!target) return;
-    if (target.kind === 'npc') { startTalk(target.npc); return; }
+    if (target.kind === 'npc') { startTalk(target.npc); sfx('talk'); return; }
     const r = perform(target, state);
     if (r.text) hud.message(r.text);
+    sfx(r.event === 'pickup' ? 'pickup' : target.type === 'agua' ? 'drink' : 'ok');
     if (r.event === 'pickup') pickups.sync(state);
     if (r.event === 'sit') { player.seated = true; player.vel.x = player.vel.z = 0; }
     if (r.event === 'sleep') doSleep(r.sheltered, target.id);
@@ -97,7 +102,7 @@ export function createGameplay({ $, world, scene, player, actions, camera }) {
   async function doSleep(sheltered, poiId = null) {
     if (poiId) {
       const c = missions.canSleep(poiId);
-      if (!c.ok) { hud.message(c.text); return; }
+      if (!c.ok) { hud.message(c.text); sfx('no'); return; }
     }
     busy = true; standUp();
     const startedAt = state.time;
@@ -119,9 +124,10 @@ export function createGameplay({ $, world, scene, player, actions, camera }) {
     if (epi) {
       await dialog.show({ title: epi.title, text: epi.text, button: 'Continuar' });
       hud.message('Objetivo concluído: ' + epi.title + '.');
+      sfx('objective');
     }
     survival.resync(); pickups.sync(state);
-    busy = false;
+    busy = false; checkpoint = true;
   }
 
   async function doFaint() {
@@ -134,7 +140,8 @@ export function createGameplay({ $, world, scene, player, actions, camera }) {
       + ' Beba água e coma alguma coisa antes que o corpo chegue ao limite de novo.';
     await dialog.show({ title: 'Você desmaiou', text, button: 'Levantar' });
     survival.resync(); pickups.sync(state);
-    busy = false;
+    Object.assign(safe, { x: WAKE_SPOT.x, y: 0.15, z: WAKE_SPOT.z, yaw: WAKE_SPOT.yaw });
+    busy = false; checkpoint = true;
   }
 
   pickups.sync(state);
@@ -159,12 +166,15 @@ export function createGameplay({ $, world, scene, player, actions, camera }) {
       if (!paused()) {
         const running = actions.run && player.speed > 2.4;
         const r = survival.update(dt, { running, resting: player.seated ? 'sentado' : null });
-        for (const m of r.alerts) hud.message(m.text, m.level);
+        for (const m of r.alerts) { hud.message(m.text, m.level); sfx(m.level === 'critico' ? 'alert' : 'notice'); }
         if (r.fainted) doFaint();
         pickupTimer -= dt;
         if (pickupTimer <= 0) { pickupTimer = 1; pickups.sync(state); }
         sim.update(dt, player.pos);
-        for (const m of events.update({ sector: sectorAt(player.pos), pos: player.pos })) hud.message(m.text, m.level);
+        for (const m of events.update({ sector: sectorAt(player.pos), pos: player.pos })) { hud.message(m.text, m.level); sfx('notice'); }
+        // Ponto seguro para o save: última posição com os pés no chão.
+        safeTimer -= dt;
+        if (safeTimer <= 0 && player.onGround) { safeTimer = 1; Object.assign(safe, { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: player.yaw }); }
         target = null;
         if (!player.seated) {
           const item = findTarget(interactables, state, player.pos, player.yaw);
@@ -179,7 +189,29 @@ export function createGameplay({ $, world, scene, player, actions, camera }) {
       }
       npcView.update(dt, now / 1000, player.pos);
       hud.update(state, now);
-      hud.setObjective(busy ? undefined : missions.objective());
+      if (!busy) {
+        const o = missions.objective();
+        if (o !== lastObjective) { if (lastObjective !== undefined) { checkpoint = true; if (o) sfx('objective'); } lastObjective = o; }
+        hud.setObjective(o);
+      }
+    },
+    /** Ponto seguro para salvar (pés no chão). */
+    safePoint() { return { ...safe }; },
+    /** true uma vez depois de algo importante (dormiu, desmaiou, missão avançou): hora de salvar. */
+    takeCheckpoint() { const c = checkpoint; checkpoint = false; return c; },
+    /** Troca o estado inteiro (save carregado ou jogo novo), sem recriar o mundo. */
+    load(newState, spot) {
+      for (const k of Object.keys(state)) delete state[k];
+      Object.assign(state, JSON.parse(JSON.stringify(newState)));
+      sim.rebind(); missions.init(); events.reset(); survival.resync();
+      pickups.sync(state);
+      talk.close(); talking = null; bag.close(); dialog.close(); busy = false; target = null;
+      checkpoint = false; lastObjective = undefined;
+      hud.reset();
+      Object.assign(player.pos, { x: spot.x, y: spot.y, z: spot.z });
+      player.yaw = spot.yaw; player.pitch = 0; player.seated = false; player.onGround = true;
+      player.vel.x = player.vel.y = player.vel.z = 0;
+      Object.assign(safe, spot);
     },
   };
 }

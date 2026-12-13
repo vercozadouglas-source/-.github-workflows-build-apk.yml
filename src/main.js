@@ -7,11 +7,16 @@ import { createFpCamera } from './camera/fpCamera.js';
 import { LAPA, buildRegion } from './world/region.js';
 import { createSectorManager } from './world/sectorManager.js';
 import { createLocationToast } from './ui/locationToast.js';
-import { loadSettings, saveSettings } from './settings/settings.js';
+import { loadSettings, saveSettings, DEFAULTS } from './settings/settings.js';
 import { applyQuality, ORDER, PRESETS } from './settings/quality.js';
 import { createPerfOverlay } from './ui/perfOverlay.js';
 import { enterLandscape } from './ui/orientation.js';
-import { createGameplay } from './core/gameplay.js';
+import { createGameplay, createState } from './core/gameplay.js';
+import { createAudio } from './audio/audio.js';
+import { makeSave, writeSave, readSave, summary, eraseAll } from './save/save.js';
+import { createDialog } from './ui/dialog.js';
+import { hourOf } from './core/clock.js';
+import { isGaroa } from './events/events.js';
 import { ICONS } from './ui/icons.js';
 
 const $ = (id) => document.getElementById(id);
@@ -38,22 +43,40 @@ const fpCam = createFpCamera(camera, player);
 initTouch($('touch'), actions, settings, { stick: $('stick'), knob: $('knob') });
 initKeyboard(actions);
 
-// Ciclo de sobrevivência (necessidades, interação, mochila, sono)
-const game = createGameplay({ $, world, scene, player, actions, camera });
+// Áudio provisório (sintetizado) e jogo
+const audio = createAudio(settings);
+let playing = false;
+const settingsPanel = $('settings');
+const game = createGameplay({ $, world, scene, player, actions, camera, sfx: (n) => audio.sfx(n), extraPause: () => !settingsPanel.hidden });
+const dialog = createDialog($('dialog'));
 
-// Opções (qualidade e desempenho) num menu pequeno
+// Configurações (no menu e no jogo)
 $('btn-opts').innerHTML = ICONS.gear;
-$('btn-opts').addEventListener('click', () => { $('opts-panel').hidden = !$('opts-panel').hidden; });
-
-// Qualidade
 const qBtn = $('btn-quality');
-function setQuality(name) {
+function setQuality(name, persist = true) {
   const q = applyQuality(name, { renderer, camera, scene });
-  settings.quality = name; saveSettings(settings);
-  qBtn.textContent = 'Qualidade: ' + q.label;
+  settings.quality = name; if (persist) saveSettings(settings);
+  qBtn.textContent = q.label;
   perf?.reset();
 }
-qBtn.addEventListener('click', () => setQuality(ORDER[(ORDER.indexOf(settings.quality) + 1) % ORDER.length]));
+qBtn.addEventListener('click', () => { audio.sfx('click'); setQuality(ORDER[(ORDER.indexOf(settings.quality) + 1) % ORDER.length]); });
+const vol = $('vol'), sens = $('sens');
+function syncSettingsUi() {
+  qBtn.textContent = PRESETS[settings.quality]?.label || settings.quality;
+  vol.value = settings.volume; $('vol-val').textContent = Math.round(settings.volume * 100) + '%';
+  sens.value = settings.lookSensitivity; $('sens-val').textContent = settings.lookSensitivity.toFixed(1) + '×';
+  $('btn-perf').textContent = perf.visible ? 'Esconder' : 'Mostrar';
+}
+vol.addEventListener('input', () => { audio.setVolume(+vol.value); saveSettings(settings); syncSettingsUi(); });
+vol.addEventListener('change', () => audio.sfx('click'));
+sens.addEventListener('input', () => { settings.lookSensitivity = +sens.value; saveSettings(settings); syncSettingsUi(); });
+function openSettings(inGame) {
+  settingsPanel.querySelector('.ingame').hidden = !inGame;
+  syncSettingsUi();
+  settingsPanel.hidden = false;
+}
+settingsPanel.querySelector('[data-act=close]').addEventListener('click', () => { settingsPanel.hidden = true; });
+$('btn-opts').addEventListener('click', () => { audio.sfx('click'); openSettings(true); });
 
 // Desempenho
 const perf = createPerfOverlay({
@@ -63,7 +86,7 @@ const perf = createPerfOverlay({
 });
 perf.visible = settings.showPerf;
 $('btn-perf').addEventListener('click', () => {
-  perf.visible = !perf.visible; settings.showPerf = perf.visible; saveSettings(settings);
+  perf.visible = !perf.visible; settings.showPerf = perf.visible; saveSettings(settings); syncSettingsUi();
 });
 
 function resize() {
@@ -73,18 +96,87 @@ function resize() {
 }
 addEventListener('resize', resize);
 resize();
-setQuality(PRESETS[settings.quality] ? settings.quality : 'medio');
+setQuality(PRESETS[settings.quality] ? settings.quality : 'medio', false);   // só grava quando o jogador muda algo
 
-// Início
-let playing = false;
-$('btn-start').addEventListener('click', async () => {
-  $('start').hidden = true;
-  playing = true;
+// Salvamento: automático a cada minuto, depois de momentos importantes e ao sair do app.
+const AUTOSAVE_S = 60;
+let autosave = AUTOSAVE_S;
+function save() {
+  if (!playing) return null;
+  const r = writeSave(makeSave(game.state, game.safePoint(), sectorMgr.current?.name || ''));
+  autosave = AUTOSAVE_S;
+  return r;
+}
+addEventListener('visibilitychange', () => {
+  if (document.hidden) { save(); audio.suspend(); } else audio.resume();
+});
+addEventListener('pagehide', () => save());
+
+// Menu inicial
+const menu = $('menu'), btnContinue = $('btn-continue');
+let menuT = 0;
+function refreshMenu() {
+  const r = readSave();
+  btnContinue.disabled = r.status !== 'ok';
+  $('save-info').textContent = r.status === 'ok' ? summary(r.data) : r.status === 'invalido' ? `jogo salvo com problema: ${r.reason}` : 'sem jogo salvo';
+  return r;
+}
+async function startGame(data) {
+  audio.unlock(); audio.sfx('click');
+  game.load(data ? data.state : createState(), data ? data.player : { x: spawn.x, y: spawn.y, z: spawn.z, yaw: spawn.yaw });
+  fpCam.snap?.();
+  menu.hidden = true; settingsPanel.hidden = true;
+  playing = true; document.body.classList.add('playing');
   perf.reset();
   await enterLandscape();
   resize();
+  sectorMgr.update(1, player.pos, camera.far + 10);
   if (sectorMgr.current) toast.show(sectorMgr.current.name);
+  save();   // um jogo novo já fica salvo
+}
+function backToMenu() {
+  save();
+  playing = false; document.body.classList.remove('playing'); settingsPanel.hidden = true; menuT = 0;
+  refreshMenu();
+  menu.hidden = false;
+}
+menu.addEventListener('pointerdown', () => audio.unlock());
+btnContinue.addEventListener('click', () => { const r = refreshMenu(); if (r.status === 'ok') startGame(r.data); });
+$('btn-new').addEventListener('click', async () => {
+  const r = refreshMenu();
+  if (r.status === 'ok') {
+    audio.sfx('click');
+    const yes = await dialog.show({ title: 'Começar de novo?', text: `Já existe um jogo salvo (${summary(r.data)}). Um jogo novo substitui esse progresso.`, button: 'Começar de novo', cancel: 'Cancelar', danger: true });
+    if (!yes) return;
+  }
+  startGame(null);
 });
+$('btn-settings-menu').addEventListener('click', () => { audio.unlock(); audio.sfx('click'); openSettings(false); });
+$('btn-menu').addEventListener('click', () => { audio.sfx('click'); backToMenu(); });
+$('btn-erase').addEventListener('click', async () => {
+  audio.sfx('click');
+  const yes = await dialog.show({ title: 'Apagar todo o progresso?',
+    text: 'Isto apaga deste aparelho: a partida salva (dia, lugar, necessidades e mochila), as relações com a Dona Cida, o Jorge e a Bia, o progresso da missão e as configurações. Não dá para desfazer.',
+    button: 'Apagar tudo', cancel: 'Cancelar', danger: true });
+  if (!yes) return;
+  const r = eraseAll();
+  Object.assign(settings, DEFAULTS);                 // configurações voltam ao padrão, sem gravar de novo
+  setQuality(settings.quality, false); audio.setVolume(settings.volume); perf.visible = settings.showPerf;
+  refreshMenu();
+  await dialog.show({ title: r.left.length ? 'Não deu para apagar tudo' : 'Progresso apagado',
+    text: r.left.length ? `Ficaram ${r.left.length} registros. Tente de novo; se continuar, limpe os dados do app nas configurações do Android.`
+      : (r.removed.length ? 'Nada deste jogo ficou guardado no aparelho. "Novo jogo" começa do zero.' : 'Não havia nada salvo neste aparelho.'),
+    button: 'Ok' });
+});
+refreshMenu();
+
+// Câmera do menu: passeio lento pela praça, olhando a escadaria.
+function menuCamera(dt) {
+  menuT += dt;
+  const a = Math.sin(menuT * 0.045);
+  camera.position.set(a * 9, 2.3 + 0.4 * Math.sin(menuT * 0.07), 7 - Math.abs(a) * 2);
+  camera.lookAt(a * 3, 4.2, -16);
+}
 
 // Loop
 const STEP = 1 / 60;
@@ -106,9 +198,21 @@ function frame(now) {
   } else {
     actions.lookDX = actions.lookDY = 0;
   }
-  if (playing) game.update(dt, now);
-  fpCam.update(dt, settings);
-  const entered = sectorMgr.update(dt, player.pos, camera.far + 10);
+  if (playing) {
+    game.update(dt, now);
+    fpCam.update(dt, settings);
+    if (game.takeCheckpoint()) save();
+    autosave -= dt;
+    if (autosave <= 0 && !game.paused()) save();
+    const t = game.state.time, h = hourOf(t);
+    audio.setScene(sectorMgr.current?.id, h >= 20 || h < 5, isGaroa(game.state, t));
+    if (!game.paused()) audio.update(dt, { moving: player.speed > 0.3, running: player.speed > 2.4, onGround: player.onGround });
+  } else {
+    menuCamera(dt);
+    audio.setScene('menu', false, false);
+    audio.update(dt);
+  }
+  const entered = sectorMgr.update(dt, playing ? player.pos : camera.position, camera.far + 10);
   if (entered && playing) toast.show(entered.name);
   renderer.render(scene, camera);
   if (playing) perf.frame(dtMs, now);
@@ -116,4 +220,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Ganchos de depuração (inspeção no console / testes automatizados)
-window.SMU = { player, actions, renderer, settings, colliders, sectorMgr, perf, world, setQuality, game };
+window.SMU = { player, actions, renderer, settings, colliders, sectorMgr, perf, world, setQuality, game, audio, save, get playing() { return playing; } };

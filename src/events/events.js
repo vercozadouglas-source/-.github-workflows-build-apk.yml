@@ -39,13 +39,16 @@ export const WAKE_CHANCE = 0.35;
 
 /** profiles: { id: perfil } dos NPCs; npcPos(id) -> { x, z, hidden } */
 export function createEvents(state, { profiles, npcPos }) {
-  if (state.world.pickups[MARMITA.id] === undefined) state.world.pickups[MARMITA.id] = HIDDEN;
+  const init = () => { if (state.world.pickups[MARMITA.id] === undefined) state.world.pickups[MARMITA.id] = HIDDEN; };
+  init();
   let lastMin = -1;
   const done = (key) => { if (state.events.feitos[key]) return false; state.events.feitos[key] = true; return true; };
   const bandOf = (id) => band(trustOf(state.npcs[id].rel, profiles[id], state.time));
   const near = (id, pos) => { const n = npcPos(id); return !n.hidden && Math.hypot(n.x - pos.x, n.z - pos.z) <= NEAR; };
 
   return {
+    /** Depois de carregar outro estado. */
+    reset() { init(); lastMin = -1; },
     /** Chamado a cada quadro; trabalha uma vez por minuto de jogo. ctx = { sector, pos }. Retorna mensagens. */
     update({ sector, pos }) {
       const min = Math.floor(state.time);

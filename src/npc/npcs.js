@@ -84,5 +84,11 @@ export function createNpcSim(profiles, state) {
     return best ? { npc: best, dist: bd } : null;
   }
 
-  return { list, byId, update, findNpc };
+  /** Depois de carregar outro estado (save ou novo jogo): liga cada NPC ao seu estado novo. */
+  function rebind() {
+    initNpcState(state, profiles);
+    for (const e of list) { e.s = state.npcs[e.id]; e.slot = slotAt(e.profile.agenda, state.time); e.path = []; e.moving = false; }
+  }
+
+  return { list, byId, update, findNpc, rebind };
 }

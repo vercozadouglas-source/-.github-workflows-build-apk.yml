@@ -61,6 +61,12 @@ export function createHud({ clock, needs, msg, action, objective }) {
       if (action.textContent !== label) action.textContent = label;
       action.hidden = false;
     },
+    /** Limpa mensagens e objetivo (ao carregar outro estado). */
+    reset() {
+      queue = []; clearTimeout(msgTimer); msg.classList.remove('on');
+      objText = null; if (objective) objective.hidden = true;
+      for (const k of KEYS) { delete last[k]; delete shownAt[k]; }
+    },
     /** undefined = não mexe (ex.: durante o sono); null = sem objetivo. */
     setObjective(text) {
       if (text === undefined || text === objText) return;

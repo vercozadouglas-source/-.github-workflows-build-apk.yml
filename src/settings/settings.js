@@ -1,6 +1,6 @@
 // Configurações locais (localStorage, com tolerância a falhas).
 const KEY = 'somaisum.settings.v1';
-const DEFAULTS = { quality: 'medio', lookSensitivity: 1, headBob: true, showPerf: false };
+export const DEFAULTS = { quality: 'medio', lookSensitivity: 1, headBob: true, showPerf: false, volume: 0.7 };
 
 export function loadSettings() {
   try {
