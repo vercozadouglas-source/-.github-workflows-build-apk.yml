@@ -62,9 +62,10 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
         const g = rig.skinned.geometry, tris = g.index.count / 3;
         let meshes = 0; rig.object3d.traverse((o) => { if (o.isMesh) meshes++; });
         const box = () => { rig.object3d.updateMatrixWorld(true); return new THREE.Box3().setFromObject(rig.object3d, true); };
-        rig.setAnimation('idle'); rig.update(0.016, 0); const em = box();
-        rig.setAnimation('sit'); rig.update(0.016, 0); const se = box();
-        rig.setAnimation('lie'); rig.update(0.016, 0); const de = box();
+        const settle = (p) => { rig.setAnimation(p); for (let i = 0; i < 30; i++) rig.update(0.016, 0); };   // 0,48 s: passa da mistura de 0,25 s entre posturas
+        settle('idle'); const em = box();
+        settle('sit'); const se = box();
+        settle('lie'); const de = box();
         res[nome + ':medidas'] = { tris, meshes, ossos: rig.skinned.skeleton.bones.length, emPe: [+em.min.y.toFixed(3), +em.max.y.toFixed(3)], sentado: [+se.min.y.toFixed(3), +se.max.y.toFixed(3)], deitado: [+de.min.y.toFixed(3), +de.max.y.toFixed(3)] };
         const m = res[nome + ':medidas'];
         if (tris > 1500) falta.push('triângulos ' + tris + ' > 1500');
