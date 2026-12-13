@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { animationState, phaseOf, POSTURES } from '../src/npc/view/animationState.js';
 import { lookOf } from '../src/npc/view/looks.js';
+import { GAIT, measureStep, smoothSpeed, effectivePosture, advancePhase, walkAmplitude, blendWeight, relativeYaw } from '../src/npc/view/gait.js';
 import { ALL_NPCS } from '../src/npc/index.js';
 import { createNpcSim } from '../src/npc/npcs.js';
 import { createState } from '../src/core/state.js';
@@ -49,4 +50,45 @@ test('11.9a: a simulação não depende do desenho (nada do perfil/sim importa T
   const antes = JSON.stringify(st.npcs);
   for (const e of sim.list) animationState(e, e.id);
   assert.equal(JSON.stringify(st.npcs), antes);
+});
+
+test('11.9a P3: só o Seu Jorge usa o corpo procedural (piloto aprovado); os outros seguem de caixas', () => {
+  for (const p of ALL_NPCS) assert.equal(lookOf(p).rig, p.id === 'jorge' ? 'procedural' : 'boxes', p.id);
+});
+
+test('11.9a P3: o passo vem da distância andada: andar sem se mover (pausa, conversa) vira parado', () => {
+  assert.equal(effectivePosture('walk', 0), 'idle');
+  assert.equal(effectivePosture('walk', GAIT.minWalk - 0.01), 'idle');
+  assert.equal(effectivePosture('walk', 1.2), 'walk');
+  for (const p of ['idle', 'sit', 'lie', 'juggle']) assert.equal(effectivePosture(p, 0), p, 'só andar é rebaixado');
+  // pulo da simulação (modo abstrato → perto) não é passo
+  assert.deepEqual(measureStep(30, 0.016), { moved: 0, speed: 0 });
+  assert.deepEqual(measureStep(0.5, 0), { moved: 0, speed: 0 }, 'sem tempo: sem passo');
+  const r = measureStep(0.0283, 0.0167);
+  assert.ok(Math.abs(r.speed - 1.7) < 0.02 && r.moved === 0.0283);
+  // suavização converge e não passa do alvo
+  let v = 0; for (let i = 0; i < 60; i++) v = smoothSpeed(v, 1.7, 0.0167);
+  assert.ok(v > 1.65 && v <= 1.7);
+  let z = 1.7; for (let i = 0; i < 15; i++) z = smoothSpeed(z, 0, 0.0167);
+  assert.ok(z < GAIT.minWalk, `parou em 0,25 s? ${z.toFixed(3)}`);
+});
+
+test('11.9a P3: o ciclo do passo avança pela distância (1,5 m = 1 ciclo; mais alto, passo maior)', () => {
+  const TAU = Math.PI * 2;
+  assert.ok(Math.abs(advancePhase(0, GAIT.cycleLen, 1) - 0) < 1e-9 || Math.abs(advancePhase(0, GAIT.cycleLen, 1) - TAU) < 1e-9, 'um ciclo volta ao começo');
+  assert.ok(Math.abs(advancePhase(0, GAIT.cycleLen / 2, 1) - Math.PI) < 1e-9, 'meio ciclo = π');
+  assert.ok(advancePhase(0, 0.5, 1.1) < advancePhase(0, 0.5, 1), 'mais alto, mesmo caminho avança menos o ciclo');
+  let ph = 0, total = 0; for (let i = 0; i < 1000; i++) { ph = advancePhase(ph, 0.01); total += 0.01; }
+  assert.ok(ph >= 0 && ph < TAU);
+  assert.ok(Math.abs(ph - ((total / GAIT.cycleLen) * TAU) % TAU) < 1e-6, 'sem deriva ao somar passos pequenos');
+  assert.ok(walkAmplitude(0.3) >= 0.45 * 0.35 - 1e-9 && walkAmplitude(5) <= 0.45 * 1.15 + 1e-9 && walkAmplitude(1.15) < walkAmplitude(1.7));
+});
+
+test('11.9a P3: mistura de posturas é suave, monotônica e fecha em 1; olhar relativo dá a volta curta', () => {
+  assert.equal(blendWeight(GAIT.blend), 0);
+  assert.equal(blendWeight(0), 1);
+  let prev = -1; for (let l = GAIT.blend; l >= 0; l -= 0.01) { const w = blendWeight(l); assert.ok(w >= prev - 1e-12); prev = w; }
+  assert.ok(Math.abs(relativeYaw(0.1, -0.1) + 0.2) < 1e-9);
+  assert.ok(Math.abs(relativeYaw(3.0, -3.0) - (2 * Math.PI - 6)) < 1e-9, 'pela volta curta');
+  assert.ok(Math.abs(relativeYaw(-3.0, 3.0) + (2 * Math.PI - 6)) < 1e-9);
 });

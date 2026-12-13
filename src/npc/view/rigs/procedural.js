@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GAIT, advancePhase, walkAmplitude, blendWeight } from '../gait.js';
 
 // Rig procedural (11.9a, alternativa A): corpo arredondado feito em código, sem asset externo.
 // Uma malha só com esqueleto (SkinnedMesh): 1 desenho por NPC, juntas contínuas (sem fresta no cotovelo/joelho)
@@ -197,12 +198,12 @@ function buildBody(look) {
   return { geo, bones, rest: bones.map((b) => b.position.clone()) };
 }
 
-// ---------- posturas (P2: paradas; o movimento entra no P3) ----------
+// ---------- posturas e animação ----------
 // Convenções (rotação em x): coxa/braço para a frente = +; joelho dobrando = − no osso da perna; tronco inclinando para a frente = −.
+// POSES = postura-base (parada); a animação soma movimento por cima (respirar, olhar em volta, passo, gesto de conversa).
 const POSES = {
   idle: { upperArmL: [0, 0, 0.07], upperArmR: [0, 0, -0.07], foreArmL: [0.12, 0, 0], foreArmR: [0.12, 0, 0] },
-  walk: { upLegL: [0.42, 0, 0], legL: [-0.12, 0, 0], upLegR: [-0.32, 0, 0], legR: [-0.45, 0, 0], footR: [0.25, 0, 0],
-    upperArmL: [-0.35, 0, 0.07], upperArmR: [0.35, 0, -0.07], foreArmL: [0.2, 0, 0], foreArmR: [0.35, 0, 0], spine: [-0.04, 0, 0] },
+  walk: { upperArmL: [0, 0, 0.07], upperArmR: [0, 0, -0.07], spine: [-0.05, 0, 0] },
   sit: { upLegL: [1.95, 0, 0.08], legL: [-1.85, 0, 0], footL: [-0.1, 0, 0], upLegR: [1.95, 0, -0.08], legR: [-1.85, 0, 0], footR: [-0.1, 0, 0],
     spine: [-0.18, 0, 0], chest: [-0.08, 0, 0], head: [0.22, 0, 0],
     upperArmL: [0.75, 0, 0.12], foreArmL: [0.55, 0, 0], upperArmR: [0.75, 0, -0.12], foreArmR: [0.55, 0, 0] },
@@ -211,12 +212,17 @@ const POSES = {
 };
 POSES.juggle = POSES.idle;
 
+const N = BONES.length;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
 /**
  * CharacterRig (contrato em docs/ARQUITETURA_PERSONAGENS.md):
- * create(look, { phase }) → { object3d, height, setAnimation(posture, { talking }), update(dt, t), setLOD(n), dispose(), skinned }
+ * create(look, { phase }) → { object3d, height, setAnimation(posture, { talking, speed, moved, lookYaw }), update(dt, t), setLOD(n), dispose(), skinned }
+ * `moved` = metros andados no quadro (o ciclo do passo avança por distância); `lookYaw` = para onde olhar (rad, relativo ao corpo) em conversa.
  */
-export function createProceduralRig(look) {
+export function createProceduralRig(look, { phase = 0 } = {}) {
   const { geo, bones, rest } = buildBody(look);
+  const k = look.height / REF;
   const mesh = new THREE.SkinnedMesh(geo, BODY_MAT);
   mesh.frustumCulled = false;   // a esfera de contorno não acompanha a pose (deitado sumiria na borda da tela)
   mesh.add(bones[B.root]);
@@ -224,32 +230,102 @@ export function createProceduralRig(look) {
   mesh.bind(new THREE.Skeleton(bones));
   const group = new THREE.Group();
   group.add(mesh);
-  let posture = null, want = 'idle';
 
-  function apply(p) {
-    for (let i = 0; i < bones.length; i++) { bones[i].rotation.set(0, 0, 0); bones[i].position.copy(rest[i]); }
-    for (const [name, r] of Object.entries(POSES[p] || POSES.idle)) bones[B[name]].rotation.set(r[0], r[1], r[2]);
+  // Onde assentar o corpo no chão em cada postura: pela forma real já dobrada (caixa da malha com os ossos aplicados).
+  function placement(p) {
+    for (let i = 0; i < N; i++) { bones[i].rotation.set(0, 0, 0); bones[i].position.copy(rest[i]); }
+    for (const [name, r] of Object.entries(POSES[p])) bones[B[name]].rotation.set(r[0], r[1], r[2]);
     group.rotation.set(0, 0, 0); group.position.set(0, 0, 0);
-    mesh.updateMatrixWorld(true);
-    if (p === 'sit' || p === 'lie') {
-      // Assenta no chão pela forma real já dobrada (caixa da malha com os ossos aplicados).
-      mesh.computeBoundingBox();
-      const bb = mesh.boundingBox;
-      if (p === 'sit') group.position.y = -bb.min.y;
-      else {   // deitado de costas, cabeça para +z da pose (o diretor gira pela direção da agenda), centrado no lugar
-        group.rotation.x = Math.PI / 2;
-        group.position.set(0, bb.max.z, -(bb.min.y + bb.max.y) / 2);
+    mesh.updateMatrixWorld(true); mesh.computeBoundingBox();
+    const bb = mesh.boundingBox;
+    if (p === 'sit') return [0, -bb.min.y, 0];                                               // [rx, y, z]
+    if (p === 'lie') return [Math.PI / 2, bb.max.z, -(bb.min.y + bb.max.y) / 2];              // de costas; a cabeça fica para +z da pose
+    return [0, 0, 0];
+  }
+  const PLACE = { idle: [0, 0, 0], walk: [0, 0, 0], juggle: [0, 0, 0], sit: placement('sit'), lie: placement('lie') };
+
+  // Estado da animação
+  const tgt = new Float32Array(N * 3), cur = new Float32Array(N * 3), from = new Float32Array(N * 3);
+  let tgtHipsY = 0, curHipsY = 0, fromHipsY = 0;
+  const tgtG = [0, 0, 0], curG = [0, 0, 0], fromG = [0, 0, 0];
+  let posture = null, want = 'idle', talking = false, speed = 0, movedAcc = 0, lookYaw = 0, wp = 0, transLeft = 0, lod = 0, lodAcc = 0;
+
+  const set = (name, x, y = 0, z = 0) => { const i = B[name] * 3; tgt[i] += x; tgt[i + 1] += y; tgt[i + 2] += z; };
+
+  function build(p, t) {
+    tgt.fill(0); tgtHipsY = 0;
+    for (const [name, r] of Object.entries(POSES[p])) set(name, r[0], r[1], r[2]);
+    const ph = phase, br = Math.sin(t * 1.6 + ph);               // respiração ~0,25 Hz
+    if (p === 'walk') {
+      const A = walkAmplitude(speed), a = A / 0.45, s = Math.sin(wp), c = Math.cos(wp);
+      set('upLegL', A * s); set('upLegR', -A * s);
+      set('legL', -(0.08 + 0.95 * A * Math.max(0, c))); set('legR', -(0.08 + 0.95 * A * Math.max(0, -c)));   // joelho dobra quando a perna vai à frente
+      set('footL', -0.45 * A * s); set('footR', 0.45 * A * s);
+      set('upperArmL', -0.8 * A * s); set('upperArmR', 0.8 * A * s);
+      set('foreArmL', 0.2 + 0.55 * A * Math.max(0, -s)); set('foreArmR', 0.2 + 0.55 * A * Math.max(0, s));
+      set('hips', 0, -0.07 * a * s); set('chest', 0, 0.1 * a * s); set('spine', 0, 0, 0.02 * Math.sin(wp * 2) * a);
+      set('head', 0.01 * Math.sin(wp * 2), -0.04 * a * s);
+      tgtHipsY = -0.84 * k * 0.8 * (1 - Math.cos(A * Math.abs(s)));     // com as pernas abertas o quadril desce (pé no chão)
+    } else if (p === 'sit') {
+      set('chest', 0.012 * br); set('head', 0, Math.sin(t * 0.3 + ph) * 0.15);
+    } else if (p === 'lie') {
+      set('chest', 0.015 * br); set('head', 0, 0.04 * Math.sin(t * 0.2 + ph));
+    } else {   // idle / juggle: respira, troca o peso de perna, olha em volta
+      const w = Math.sin(t * 0.35 + ph * 1.3), look = Math.sin(t * 0.4 + ph) * 0.3 + Math.sin(t * 0.9 + ph * 2) * 0.08;
+      set('chest', 0.012 * br); set('hips', 0, 0, 0.018 * w); set('spine', 0, 0, -0.012 * w);
+      set('upLegL', 0, 0, -0.012 * w); set('upLegR', 0, 0, -0.012 * w);
+      set('head', 0, look * 0.7); set('neck', 0, look * 0.3);
+    }
+    if (talking) {   // gesto de conversa: olha para onde a conversa está, acena a cabeça e gesticula com a mão direita
+      const ly = clamp(lookYaw, -0.6, 0.6), g = 0.5 + 0.5 * Math.sin(t * 2.2 + ph), arm = p === 'lie' ? 0 : 1;
+      set('head', 0.05 * Math.sin(t * 3.1 + ph), ly * 0.7); set('neck', 0, ly * 0.3);
+      if (p === 'idle' || p === 'juggle') {
+        set('upperArmR', (0.5 + 0.25 * g) * arm); set('foreArmR', (0.9 + 0.35 * Math.sin(t * 3.4 + 1)) * arm); set('handR', 0, 0, 0.2 * Math.sin(t * 5));
+        set('upperArmL', 0.08 * Math.sin(t * 1.7));
+      } else if (p === 'sit') {
+        set('upperArmR', 0.15 + 0.2 * g); set('foreArmR', 0.4 + 0.3 * Math.sin(t * 3.4 + 1)); set('handR', 0, 0, 0.2 * Math.sin(t * 5));
       }
     }
+    const pl = PLACE[p]; tgtG[0] = pl[0]; tgtG[1] = pl[1]; tgtG[2] = pl[2];
+  }
+
+  function applyPose() {
+    for (let i = 0; i < N; i++) {
+      bones[i].rotation.set(cur[i * 3], cur[i * 3 + 1], cur[i * 3 + 2]);
+      bones[i].position.copy(rest[i]);
+    }
+    bones[B.hips].position.y += curHipsY;
+    group.rotation.set(curG[0], 0, 0); group.position.set(0, curG[1], curG[2]);
   }
 
   return {
     object3d: group,
     height: look.height,
     skinned: mesh,
-    setAnimation(p /*, { talking } */) { want = POSES[p] ? p : 'idle'; },
-    setLOD() {},
-    update() { if (want !== posture) { posture = want; apply(posture); } },
+    bones,                    // só leitura, para testes
+    setAnimation(p, o = {}) {
+      want = POSES[p] ? p : 'idle'; talking = !!o.talking; speed = o.speed ?? speed; lookYaw = o.lookYaw ?? 0;
+      movedAcc += o.moved || 0;
+    },
+    setLOD(n) { lod = n; },
+    update(dt, t) {
+      let d = Math.min(dt, 0.1);
+      if (lod > 0) { lodAcc += d; if (lodAcc < 1 / 15 && want === posture) return; d = lodAcc; lodAcc = 0; }   // longe: 15 Hz
+      wp = advancePhase(wp, movedAcc, k); movedAcc = 0;
+      if (want !== posture) {                  // troca de postura: guarda a pose de agora e mistura por GAIT.blend
+        from.set(cur); fromHipsY = curHipsY; fromG[0] = curG[0]; fromG[1] = curG[1]; fromG[2] = curG[2];
+        transLeft = posture === null ? 0 : GAIT.blend; posture = want;
+      }
+      build(posture, t);
+      if (transLeft > 0) {
+        transLeft = Math.max(0, transLeft - d);
+        const w = blendWeight(transLeft);
+        for (let i = 0; i < N * 3; i++) cur[i] = from[i] + (tgt[i] - from[i]) * w;
+        curHipsY = fromHipsY + (tgtHipsY - fromHipsY) * w;
+        for (let i = 0; i < 3; i++) curG[i] = fromG[i] + (tgtG[i] - fromG[i]) * w;
+      } else { cur.set(tgt); curHipsY = tgtHipsY; for (let i = 0; i < 3; i++) curG[i] = tgtG[i]; }
+      applyPose();
+    },
     dispose() { geo.dispose(); mesh.skeleton.dispose(); group.removeFromParent(); },
   };
 }

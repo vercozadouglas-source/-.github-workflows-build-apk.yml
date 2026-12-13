@@ -69,4 +69,6 @@ src/npc/view/
 
 ## Estado de implementação
 - **11.9a P1 (feito, 13/12/2026)**: `src/npc/view/` com `characterView.js` (diretor), `animationState.js`, `looks.js` e `rigs/boxes.js` (o boneco de caixas de antes, sem mudança visual). `npcView.js` foi removido. Escolha do corpo por NPC: `look.rig` (padrão `boxes`). Fase do balanço agora vem do id (determinística).
-- 11.9a P2 em diante: rig procedural, animações, piloto Jorge (`docs/PLANO_11.9a.md`): **não feito**.
+- **11.9a P2 (feito)**: `rigs/procedural.js`, malha única com 18 ossos (`root, hips, spine, chest, neck, head, upperArm/foreArm/hand L/R, upLeg/leg/foot L/R`), 1.498 triângulos. Orçamento conferido por teste.
+- **11.9a P3 (feito)**: `gait.js` (puro) + animações do rig procedural: respirar e olhar em volta (idle), passo ligado à **distância andada** (1,5 m por ciclo; amplitude pela velocidade; quadril desce com as pernas abertas), sentar e deitar assentados pela forma dobrada, gesto de conversa (mão direita, cabeça virada para o jogador), mistura de 0,25 s entre posturas, nível de detalhe por distância (15 Hz além de 15 m). O diretor mede o passo real (pausa e conversa = 0; pulo da simulação não conta) e rebaixa "andando" sem se mover para parado. O Seu Jorge usa este corpo por padrão; os outros 5 seguem de caixas.
+- 11.9a P4 em diante: testes finais, medição de FPS no portão final (decisão do usuário), relatório: **não feito**.

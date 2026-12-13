@@ -43,7 +43,7 @@ const CATEGORIES = [
   { id: 'npcs', name: 'NPCs: caminhos, conversas e missões',
     unit: ['npc', 'missions', 'santaTeresa', 'characters'],
     e2e: [{ s: 'npcflow', areas: NPC }, { s: 'missionflow', a: 'A', areas: NPC }, { s: 'missionflow', a: 'B', areas: NPC },
-      { s: 'st103', a: 'A', areas: NPC }, { s: 'st103', a: 'B', areas: NPC }, { s: 'npccount', areas: NPC }] },
+      { s: 'st103', a: 'A', areas: NPC }, { s: 'st103', a: 'B', areas: NPC }, { s: 'npccount', areas: NPC }, { s: 'animacao', areas: NPC }] },
   { id: 'mundo', name: 'Sistemas do mundo (regiões, viagens, memória, atividades, ritmo, preenchimento 11.4)',
     unit: ['regions', 'activities', 'mapFill'],
     e2e: [{ s: 'regiontest', areas: MUNDO }, { s: 'sttest', areas: MUNDO }, { s: 'stloop', areas: MUNDO }, { s: 'st104', areas: MUNDO },

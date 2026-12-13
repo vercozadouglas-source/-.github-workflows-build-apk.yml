@@ -3,6 +3,7 @@ import { animationState, phaseOf } from './animationState.js';
 import { lookOf } from './looks.js';
 import { createBoxesRig } from './rigs/boxes.js';
 import { createProceduralRig } from './rigs/procedural.js';
+import { GAIT, measureStep, smoothSpeed, effectivePosture, relativeYaw } from './gait.js';
 
 // Diretor do desenho dos NPCs (11.9a). Um por região. Só LÊ a simulação (posição, direção, pose, escondido, perfil);
 // a simulação nunca lê o desenho. Cada NPC tem um rig (corpo) escolhido por `look.rig`; trocar o corpo não mexe em
@@ -19,7 +20,7 @@ export function createCharacterView(scene, sim, staticColliders, camera, labelsR
     const label = document.createElement('div');
     label.className = 'npc-name'; label.textContent = e.profile.name; label.hidden = true;
     labelsRoot.appendChild(label);
-    return { e, root, rig, label, look, posture: 'idle', y: groundAt(e.s.x, e.s.z) };
+    return { e, root, rig, label, look, posture: 'idle', y: groundAt(e.s.x, e.s.z), px: null, pz: null, speed: 0, lod: 0 };
   });
 
   // Altura do chão sob o NPC (escadas, calçada, colchonete), pelos colisores estáticos.
@@ -39,6 +40,8 @@ export function createCharacterView(scene, sim, staticColliders, camera, labelsR
       for (const v of views) { v.rig.dispose(); v.root.removeFromParent(); v.label.remove(); }
       views.length = 0;
     },
+    /** O corpo de um NPC (só para testes). */
+    rigOf(id) { return views.find((v) => v.e.id === id)?.rig; },
     /** Contagens para os testes (não é FPS): bonecos, malhas, triângulos, geometrias. */
     stats() {
       let meshes = 0, tris = 0; const geos = new Set();
@@ -53,20 +56,27 @@ export function createCharacterView(scene, sim, staticColliders, camera, labelsR
       for (const v of views) {
         const { e, root, label, rig } = v;
         root.visible = !e.hidden;
-        if (e.hidden) { label.hidden = true; continue; }
+        if (e.hidden) { label.hidden = true; v.px = null; continue; }
         const gy = groundAt(e.s.x, e.s.z);
         v.y += (gy - v.y) * Math.min(1, dt * 12);
         if (Math.abs(gy - v.y) > 1) v.y = gy;
         root.position.set(e.s.x, v.y, e.s.z);
         root.rotation.y = e.s.yaw;
+        // Passo medido pelo que a simulação realmente andou neste quadro (pausa e conversa = 0; pulo da simulação não conta)
+        const step = v.px == null ? { moved: 0, speed: 0 } : measureStep(Math.hypot(e.s.x - v.px, e.s.z - v.pz), dt);
+        v.px = e.s.x; v.pz = e.s.z;
+        v.speed = smoothSpeed(v.speed, step.speed, dt);
         const st = animationState(e, talkingId);
-        v.posture = st.posture;
-        rig.setAnimation(st.posture, { talking: st.talking });
+        v.posture = effectivePosture(st.posture, v.speed);
+        const dPlayer = Math.hypot(e.s.x - playerPos.x, e.s.z - playerPos.z);
+        const lod = dPlayer < GAIT.lodNear ? 0 : 1;
+        if (lod !== v.lod) { v.lod = lod; rig.setLOD(lod); }
+        rig.setAnimation(v.posture, { talking: st.talking, speed: v.speed, moved: step.moved,
+          lookYaw: st.talking ? relativeYaw(e.s.yaw, Math.atan2(-(playerPos.x - e.s.x), -(playerPos.z - e.s.z))) : 0 });
         rig.update(dt, t);
         // Nome flutuante só de perto
-        const d = Math.hypot(e.s.x - playerPos.x, e.s.z - playerPos.z);
-        if (d < 7) {
-          tmp.set(e.s.x, v.y + (st.posture === 'lie' ? 0.7 : rig.height + 0.35), e.s.z).project(camera);
+        if (dPlayer < 7) {
+          tmp.set(e.s.x, v.y + (v.posture === 'lie' ? 0.7 : rig.height + 0.35), e.s.z).project(camera);
           const vis = tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1;
           label.hidden = !vis;
           if (vis) label.style.transform = `translate(-50%, -100%) translate(${(tmp.x + 1) / 2 * innerWidth}px, ${(1 - tmp.y) / 2 * innerHeight}px)`;
