@@ -148,6 +148,18 @@ export const SANTA_TERESA = {
   pois: [
     { id: 'chafariz-largo', type: 'agua', sector: 'largo', x: 10, y: BASE, z: -6.0 },
     { id: 'varanda-tiao', type: 'abrigo', sector: 'mirante', x: 57.5, y: MIRANTE_Y, z: -10.6 },   // precisa de licença (missão da pochete)
+    // Atividades (etapa 10.4): ajudar na barraca da Neide; catar latinha/papelão. Regras em src/activities/activities.js.
+    { id: 'banca-neide', type: 'atividade', act: 'feira', sector: 'feirinha', x: -3.9, y: BASE, z: 20.2, label: 'Ajudar na barraca da Neide' },
+    { id: 'lixeira-largo', type: 'atividade', act: 'catar', sector: 'largo', x: -5, y: BASE, z: -10.6, label: 'Procurar latinhas',
+      yields: { latinha: [0, 2], garrafa_vazia: [0, 1] }, cooldownH: 6,
+      veil: 'Você revira a lixeira do largo com cuidado, separando o que presta.',
+      rival: { npc: 'damiao', spots: ['lixo'], text: 'O Damião já está revirando essa lixeira. É o ganha-pão dele: melhor deixar.' } },
+    { id: 'caixas-feira', type: 'atividade', act: 'catar', sector: 'feirinha', x: -17.5, y: BASE, z: 22.8, label: 'Juntar papelão da feira',
+      yields: { papelao: [1, 2], latinha: [0, 1] }, cooldownH: 16, after: 14.5,
+      early: 'A feira ainda está montada. As caixas vazias só vão para a calçada quando ela fechar, de tarde.',
+      empty: 'O papelão bom da feira de hoje já foi. Amanhã tem mais.',
+      veil: 'A feira fechou. Você desmonta as caixas vazias que ficaram na calçada e dobra o papelão.',
+      rival: { npc: 'damiao', spots: ['feiraLixo'], text: 'O Damião está juntando o papelão da feira. Ele chegou primeiro.' } },
     { id: 'mirante-st', type: 'vista', sector: 'mirante', x: 68.8, y: MIRANTE_Y, z: 0 },
     { id: 'escadinha-lapa', type: 'portal', sector: 'escadinha', x: -34.5, y: S, z: 0,
       to: 'lapa', minutes: 12, mode: 'a_pe', label: 'Descer para a Lapa',

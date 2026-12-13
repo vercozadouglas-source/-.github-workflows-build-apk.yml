@@ -38,7 +38,11 @@ export function faint(state) {
 
 /** Viagem entre regiões: de ônibus o tempo passa sentado; a pé ('a_pe'), andando. Fome e sede caem como no resto do jogo. */
 export function travel(state, minutes, mode = 'onibus') {
-  const ctx = mode === 'a_pe' ? {} : { resting: 'sentado' };
+  passTime(state, minutes, mode === 'a_pe' ? {} : { resting: 'sentado' });
+}
+
+/** Tempo que passa fazendo algo (viagem, atividade): necessidades em passos de 15 min. ctx como em tickNeeds (padrão: em pé, ativo). */
+export function passTime(state, minutes, ctx = {}) {
   for (let left = minutes; left > 0; left -= 15) {
     const m = Math.min(15, left);
     tickNeeds(state, m / 60, ctx);

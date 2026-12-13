@@ -105,6 +105,7 @@ export function createGameplay({ $, player, actions, camera, sfx = () => {}, ext
     if (!target) return;
     if (target.kind === 'npc') { startTalk(target.npc); sfx('talk'); return; }
     const r = perform(target, state);
+    if (r.event === 'work') { doWork(r); return; }
     if (r.text) hud.message(r.text);
     sfx(r.event === 'pickup' ? 'pickup' : target.type === 'agua' ? 'drink' : 'ok');
     if (r.event === 'pickup') pickups.sync(state);
@@ -135,6 +136,24 @@ export function createGameplay({ $, player, actions, camera, sfx = () => {}, ext
     veil.classList.remove('on');
     setTimeout(() => { veil.hidden = true; }, 450);
     hud.message(`Chegou: ${world.name}.`);
+    busy = false; checkpoint = true;
+  }
+
+  /** Atividade (etapa 10.4): o tempo já passou em runActivity; aqui só a tela escura com o que a pessoa fez e o resultado. */
+  async function doWork(r) {
+    busy = true; standUp();
+    player.vel.x = player.vel.z = 0;
+    const veil = $('travel');
+    veil.querySelector('p').textContent = r.veil || '';
+    veil.hidden = false;
+    await new Promise((ok) => requestAnimationFrame(() => { veil.classList.add('on'); setTimeout(ok, 450); }));
+    sim.settle();                  // NPCs no lugar da agenda depois do tempo trabalhado
+    survival.resync(); pickups.sync(state);
+    sfx('ok');
+    await new Promise((ok) => setTimeout(ok, 1300));
+    veil.classList.remove('on');
+    setTimeout(() => { veil.hidden = true; }, 450);
+    hud.message(r.text);
     busy = false; checkpoint = true;
   }
 

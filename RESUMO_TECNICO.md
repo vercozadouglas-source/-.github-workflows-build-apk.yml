@@ -19,8 +19,15 @@ Atualizar a cada etapa concluída.
   O Méier fica como está (provisório) e não faz parte das fatias 10.2-10.4, que seguem o planejamento aprovado.
   **10.2 (Santa Teresa / Largo do Guimarães) implementada e testada em emulação**; falta testar no celular.
   **10.3 (pessoas e histórias: Seu Tião, Neide, Damião + missão "A pochete da feira") implementada e testada em emulação**; falta testar no celular.
-  Depois: 10.4 atividades (execução sequencial autorizada pelo usuário).
+  **10.4 (atividades: ajudar na feira, catar latinha/papelão, 2 receitas) implementada e testada em emulação**; falta testar no celular.
+  **Etapa 10 encerrada no código** (10.1-10.4). Falta a validação no celular; Etapa 11 aguarda autorização explícita.
 - Etapa 11 (evolução visual, ambiental e mecânica): especificação registrada em `docs/Etapa_11_SO_MAIS_UM_v1.pdf`. **Não iniciada** (só depois da Etapa 10 validada e autorizada).
+  Referência de personagens para a Etapa 11 (recebida durante a 10.4, só registrada): `docs/etapa11_personagens/`
+  (prancha conceitual com 6 arquétipos, especificação, protocolo de execução v1.1 e protocolo de testes em escala progressiva:
+  piloto com 1 NPC numa área real do mapa → aumento gradual → região completa e regressão). Não é modelo 3D: sem malha, rig nem animação.
+  O protocolo antigo dentro do ZIP (`03_PROTOCOLO_EXECUCAO_ETAPA_10.3`) sugeria aplicar já na 10.3; vale o v1.1, mais novo: trabalho visual só na Etapa 11.
+  Observação para a 11.0: os NPCs atuais são caixas montadas em `npcView.js` (6 draw calls cada, sem rig/esqueleto); o estado do NPC
+  (agenda, posição, pose, memória) já é separado do desenho, então trocar o boneco não mexe em agenda, diálogo nem save.
 - APK: desde a 10.1 o workflow só roda manualmente (marcos de validação); a validação do dia a dia é pela versão HTML (artifact).
 - Numeração nova das etapas (definida pelo usuário): 8 ritmo e balanceamento · 9 otimização e validação (testes técnicos, FPS, estabilidade, Android, offline) · 10 expansão.
 
@@ -72,6 +79,8 @@ Atualizar a cada etapa concluída.
 - `src/npc/data/tiao.js`, `neide.js`, `damiao.js`: NPCs de Santa Teresa (etapa 10.3); retratos em `assets/portraits/` recortados do `world_characters_props_ui_atlas`
 - `src/missions/pochete.js`: missão "A pochete da feira" (etapa 10.3, duas formas de resolver)
 - `tests/santaTeresa.test.js`: agendas/grafo de Santa Teresa (lugares alcançáveis, sem atravessar paredes, chegam antes da próxima troca) e a missão da pochete
+- `src/activities/activities.js`: atividades da etapa 10.4 (ajudar na barraca da Neide, catar em lixeiras); regras em dados nos pontos de interesse `type: 'atividade'`
+- `tests/activities.test.js`: atividades, trocas de latinha, receitas novas, save
 - `src/world/regions/meier.js`: Méier (etapa 10.1: rua com prédios e ponto de ônibus de volta; PROVISÓRIO)
 - `src/world/region.js`: `buildRegion` (monta UMA região, com cena própria) e `disposeRegion` (libera as malhas; texturas compartilhadas ficam)
 - `tests/regions.test.js`: portais, ids únicos entre regiões, viagem, NPCs na volta, save com região
@@ -236,6 +245,24 @@ Atualizar a cada etapa concluída.
 - Diário mostra só missões começadas; o objetivo na tela prefere a missão da região onde a pessoa está.
 - Corrigido: a missão da Lapa terminava (com o texto da Bia) ao dormir com licença em qualquer lugar; agora só vale no barraco e na marquise.
 
+## Etapa 10.4: atividades
+- Sem sistema novo: ponto de interesse `type: 'atividade'` + `src/activities/activities.js` (regras puras, testáveis); usam inventário, trocas,
+  receitas, confiança e agenda dos NPCs. O tempo passa fazendo a atividade (`passTime`, a mesma conta da viagem a pé: fome, sede e energia caem);
+  a tela escurece com o que a pessoa fez e depois mostra o resultado. Recusas não gastam tempo.
+- **Decisão:** a feira paga em comida/material, não em dinheiro. O jogo não tem dinheiro e "economia complexa" está adiada; a economia de
+  reciclagem da Etapa 11.5 não foi antecipada.
+- **Ajudar na barraca da Neide** (Santa Teresa, ao lado esquerdo da banca): precisa da licença da feira (missão da pochete, caminho A) ou da Neide amiga,
+  e dela na barraca. De manhã: vender, 1 h → 2 mangas. Das 13h às 14h30: desmontar, 40 min → 2 papelões + 1 manga. Uma vez cada por dia;
+  conta como ajuda para a confiança da Neide (peso 8). Muito cansado (energia < 20), não dá.
+- **Catar** (20 min): lixeira do largo (latinha/garrafa), caixas da feira depois das 14h30 (papelão), lixeiras do beco e da rua comercial na Lapa
+  (de manhã, depois da noite dos bares, rendem mais). A lixeira esvazia por 6 h (caixas da feira: 16 h). Se o Damião estiver na lixeira,
+  a pessoa deixa para ele. Sorteio com a semente do save (`rand`).
+- Item novo **latinha** (até 10 por espaço). Trocas: Damião 4 latinhas → 1 pão (3 se amigo); Jorge 6 → 1 lata de feijão (4 se amigo; ele só negocia com quem conhece).
+  Dicas novas nas falas da Neide, do Damião e do Jorge explicam onde e como.
+- Receitas novas: **curativo de pano** (pano + garrafa com água → curativo; a garrafa volta vazia) e **suco de manga** (manga + garrafa com água →
+  suco: sede +40, fome +15, ocupa um espaço só; a garrafa volta ao beber). Receitas aceitam `returns` (o que sobra).
+- Estado salvo: `state.world.atividades` (criado na hora; saves antigos funcionam).
+
 ## Testes feitos
 - Chromium headless (Playwright), viewport 860x400 com toque emulado, GPU por software (SwiftShader):
   joystick + olhar com dois dedos ao mesmo tempo, subida da escada até y = 2,19 m, parada na parede do patamar e na parede oeste, aviso em retrato. Sem erros no console.
@@ -330,6 +357,16 @@ Atualizar a cada etapa concluída.
   - FPS emulação (médio, 860x400, girando 5 s no largo com os 3 NPCs): 60,0-60,1, 53 draw calls, 5,4 mil triângulos.
   - Regressão (percurso, conversas, missão da Lapa A e B, salvar/apagar, ritmo, perda de contexto, Méier, Santa Teresa, 12 viagens): 0 erros, heap 13-15 MB.
 
+- Etapa 10.4 (13/12/2026):
+  - `npm test`: 58 testes (8 novos em `tests/activities.test.js`).
+  - Navegador (860x400), mapa real, botões de verdade: barraca sem licença (recusa) → com licença (1 h, 2 mangas; não repete no dia) →
+    conversa com a Neide continua acessível de frente para o balcão → desmontar 13h40 → papelão da feira 15h → lixeira do largo (e "revirada há pouco")
+    → Damião na lixeira (deixa para ele) → receitas pela mochila → desce para a Lapa → lixeiras da rua (7h: 3-4 latinhas) e do beco → Jorge recusa
+    troca como desconhecido e troca 4 latinhas por feijão como amigo. 0 erros.
+  - Corrigido no teste: com o Damião ao lado da lixeira o botão vira "Conversar com Damião" (NPC tem prioridade, comportamento esperado).
+  - Regressão (percurso, conversas, missão da Lapa A e B, salvar/apagar, ritmo, perda de contexto, Méier, Santa Teresa, 12 viagens, missão da pochete A e B):
+    0 erros. FPS emulação sem mudança (largo com 3 NPCs 60,0-60,2; praça da Lapa 60,0): atividades não acrescentam geometria.
+
 ## Medições em emulação (não representam celular)
 Chromium headless, GPU por software (SwiftShader, Vulkan), CPU Xeon 2,1 GHz 4 núcleos, janela 860x400, dpr 1.
 Caminhando e girando na praça por 12 s (todos os 6 setores visíveis):
@@ -399,7 +436,9 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 1. Jogar no celular no ritmo 1,5 e comparar com o original (fome/sede ao andar, tempo para a missão do 1º dia, NPCs andando a 1,73 m/s);
    testar também conversas, missão, menu, salvar/fechar o app/continuar, apagar, som e FPS com NPCs visíveis.
 2. Etapa 9: APK validado no celular ("rodou liso"). Falta registrar FPS por qualidade, calor e bateria (botão "Copiar relatório") para fechar a medição.
-3. Etapas 10.1, 10.2 e 10.3 no celular: subir para Santa Teresa pelo alto da escadaria, andar até o mirante, voltar. Também: pegar o ônibus na rua comercial (perto da esquina leste, ponto com placa amarela), ver o Méier, salvar lá, fechar e continuar, voltar.
+3. Etapa 10 no celular (10.1 a 10.4): subir para Santa Teresa pelo alto da escadaria, andar até o mirante, voltar. Também: pegar o ônibus na rua comercial (perto da esquina leste, ponto com placa amarela), ver o Méier, salvar lá, fechar e continuar, voltar.
    Em Santa Teresa: achar a pochete na ladeira, conversar com a Neide (feira, manhã) e o Seu Tião (largo/mirante), dormir na varanda.
-   Depois: 10.4 atividades. O Méier segue provisório.
+   Atividades: ajudar na barraca da Neide de manhã, juntar papelão da feira depois das 14h30, catar latinha nas lixeiras (Lapa de manhã rende mais),
+   trocar latinha com o Damião, fazer suco de manga e curativo de pano na mochila. O Méier segue provisório.
+   Depois da validação e com autorização: Etapa 11, começando pela auditoria 11.0 (`docs/Etapa_11_SO_MAIS_UM_v1.pdf` e `docs/etapa11_personagens/`).
 4. Etapa de arte (pedido do usuário, depois da parte jogável): personagens com formas arredondadas e rosto simples; depois avaliar modelos .glb locais. Medir FPS a cada passo.

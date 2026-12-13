@@ -23,11 +23,12 @@ export default {
   wants: { garrafa_agua: 6, pao: 6, manga: 4, marmita: 8 },
   trades: [
     { give: { garrafa_vazia: 3 }, get: { pao: 1 }, amigo: { garrafa_vazia: 2 } },
+    { give: { latinha: 4 }, get: { pao: 1 }, amigo: { latinha: 3 } },            // etapa 10.4
   ],
   tradeMin: 'neutro',
   help: {
     amigo: { item: 'garrafa_agua', text: 'Enchi no chafariz agora. Fica com essa, eu encho outra.' },
-    neutro: { item: null, text: 'Não tenho muito, não. Mas garrafa vazia eu junto: três garrafas, eu arrumo um pão.' },
+    neutro: { item: null, text: 'Não tenho muito, não. Mas garrafa vazia eu junto: três garrafas, eu arrumo um pão. Latinha também: quatro, um pão.' },
     desconfiado: { item: null, text: 'Não.' },
   },
   lines: {
@@ -48,6 +49,7 @@ export default {
       'De noite eu durmo nas escadinhas. É escuro, mas ninguém incomoda.',
       'O Seu Tião é gente fina. Uma vez me deixou dormir na varanda dele numa chuvarada.',
       'Na feira, depois do almoço, a Neide separa o que não vende mais. Quem chega na hora leva.',
+      'Quando a feira fecha, as caixas vão pra calçada. Dá um papelão bom. Mas não mexe na lixeira que eu tô revirando, combinado?',
       'Eu tô juntando pra tirar meus documentos de novo. Sem documento você não existe, sabia?',
     ],
     jaAjudou: ['Hoje não tenho mais nada, parceiro.'],

@@ -23,6 +23,13 @@ export const LAPA = {
     { id: 'marquise-2', type: 'descanso', sector: 'descanso', x: -46.5, y: 0.15, z: -24.2 },
     { id: 'mirante-leste', type: 'vista', sector: 'escadaria', x: 7.5, y: 6.97, z: -15 },
     { id: 'mirante-oeste', type: 'vista', sector: 'escadaria', x: -7.5, y: 6.97, z: -15 },
+    // Atividades (etapa 10.4): catar latinha nas lixeiras. De manhã, depois da noite dos bares, rende mais.
+    { id: 'lixeira-beco', type: 'atividade', act: 'catar', sector: 'beco', x: -40.2, y: 0.15, z: 5.4, label: 'Procurar latinhas',
+      yields: { latinha: [0, 2], garrafa_vazia: [0, 1] }, morningBonus: 1, cooldownH: 6,
+      veil: 'Você revira as lixeiras do beco. Cheiro forte, mas tem latinha.' },
+    { id: 'lixeira-rua', type: 'atividade', act: 'catar', sector: 'ruaComercial', x: -14, y: 0.15, z: 18.6, label: 'Procurar latinhas',
+      yields: { latinha: [1, 2] }, morningBonus: 2, cooldownH: 6,
+      veil: 'Você passa pela lixeira da calçada dos bares. A noite da Lapa deixa latinha para todo lado.' },
     // Ladeira no alto da escadaria: sobe a pé para Santa Teresa (região 3, etapa 10.2).
     { id: 'ladeira-santa-teresa', type: 'portal', sector: 'escadaria', x: 10.75, y: 7.97, z: -38.9,
       to: 'santaTeresa', minutes: 15, mode: 'a_pe', label: 'Subir para Santa Teresa',

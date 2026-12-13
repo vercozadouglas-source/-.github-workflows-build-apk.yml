@@ -13,6 +13,8 @@ export const ITEMS = {
   cafe:          { name: 'Copo de café', plural: 'copos de café', stack: 2, color: 0x4a2c1a, verb: 'Beber', use: { energia: 12, sede: 4 }, desc: 'Café da barraca da Dona Cida. Dá um ânimo.' },
   marmita:       { name: 'Marmita', plural: 'marmitas', stack: 2, color: 0xd9c7a0, verb: 'Comer', use: { fome: 45, sede: -3 }, desc: 'Arroz, feijão e um pedaço de frango. Ainda morna.' },
   pochete:       { name: 'Pochete com documentos', plural: 'pochetes', stack: 1, color: 0x3b3f52, quest: true, desc: 'Achada na ladeira. Dentro: o RG de Neide Conceição, a foto de um menino e um bilhete de ônibus. Não é sua.' },
+  latinha:       { name: 'Latinha de alumínio', plural: 'latinhas de alumínio', stack: 10, color: 0xb9c2c9, desc: 'Amassada. Quem junta latinha troca: o Jorge, na Lapa, e o Damião, em Santa Teresa.' },
+  suco_manga:    { name: 'Suco de manga', plural: 'sucos de manga', stack: 2, color: 0xf0b13c, verb: 'Beber', use: { sede: 40, fome: 15 }, becomes: 'garrafa_vazia', desc: 'Manga amassada na garrafa d\'água. Mata a sede e engana a fome.' },
   agasalho:      { name: 'Agasalho improvisado', plural: 'agasalhos improvisados', stack: 1, color: 0x7f6a8a, desc: 'Descansa mais ao dormir fora do abrigo.' },
 };
 

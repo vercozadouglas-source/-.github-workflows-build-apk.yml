@@ -44,6 +44,7 @@ export default {
     dicas: [
       'A feira começa cedinho e acaba depois do almoço. O que sobra machucado vai pro lixo, uma pena.',
       'Papelão eu uso pra forrar as caixas. Se achar, me traz que eu troco.',
+      'Gente de confiança eu sempre preciso na barraca: de manhã pra vender, depois da uma pra desmontar. Pago em fruta, que é o que eu tenho.',
       'O Seu Tião sabe a vida de todo mundo aqui. Ele é rabugento, mas tem coração mole.',
       'O Damião me ajuda a carregar caixa às vezes. Trabalhador, aquele.',
       'Lá na Lapa tem mais movimento, mas aqui em cima a gente se conhece pelo nome.',

@@ -19,6 +19,7 @@ export default {
   trades: [
     { give: { manga: 2 }, get: { curativo: 1 } },
     { give: { garrafa_vazia: 2 }, get: { papelao: 1 }, amigo: { garrafa_vazia: 1 } },
+    { give: { latinha: 6 }, get: { lata_feijao: 1 }, amigo: { latinha: 4 } },   // etapa 10.4: ele junta latinha para vender
   ],
   help: {
     amigo: { item: 'papelao', text: 'Leva esse papelão. Seco, que é o que importa. E dorme sempre com as costas pra parede.' },
@@ -44,6 +45,7 @@ export default {
       'A marquise lá depois do beco é o lugar mais tranquilo pra descansar. Pouca gente passa.',
       'Eu era pedreiro. Ajudei a levantar metade desses prédios aí. Hoje nem me deixam usar o banheiro.',
       'A Dona Cida troca garrafa por pão. Ela é dura, mas é justa.',
+      'Latinha eu junto pra vender no ferro-velho. Se achar, me traz: seis latinhas, te dou uma lata de feijão. De manhã cedo, depois da noitada, as lixeiras dos bares tão cheias.',
       'Essa Bia… ela vai sair dessa. Tem cabeça. Só precisa que alguém acredite.',
     ],
     jaAjudou: ['Hoje já dei o que tinha. Amanhã a gente vê.'],

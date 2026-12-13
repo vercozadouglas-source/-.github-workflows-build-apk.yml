@@ -1,6 +1,7 @@
 import { ITEMS, lower } from '../inventory/items.js';
 import { addItem, count, room } from '../inventory/inventory.js';
 import { pickupAvailable, markTaken } from '../core/survival.js';
+import { runActivity } from '../activities/activities.js';
 
 const REACH = 1.8;        // alcance (m)
 const NEAR = 0.9;         // perto assim, não precisa estar olhando
@@ -69,6 +70,8 @@ const ACTIONS = {
   descanso: { label: 'Dormir', run: () => ({ text: '', event: 'sleep', sheltered: true }) },
   // Portal para outra região (ponto de ônibus): a viagem em si fica no gameplay.
   portal: { label: 'Viajar', run: () => ({ text: '', event: 'travel' }) },
+  // Atividade (etapa 10.4): ajudar na feira, catar latinha. Regras em src/activities/activities.js.
+  atividade: { label: 'Ajudar', run: (state, t) => runActivity(state, t) },
   vista: { label: 'Parar e olhar', run: () => ({ text: 'Daqui de cima, a cidade parece outra. Por um instante, tudo desacelera.' }) },
 };
 
