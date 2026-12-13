@@ -50,7 +50,7 @@ headless com GPU por software (não substitui celular) · **validado no celular*
   3) dinheiro como valor + comprador de recicláveis, números antes do código: sim (planejado, 11.5/11.10);
   4) personagens = alternativa A, em código, prontos para GLB (contrato em `docs/ARQUITETURA_PERSONAGENS.md`; **planejado** para 11.9a, nada construído).
 - **A Etapa 11 não está só na 11.1a**: 11.1 (a-d), 11.2 (a-c) e 11.3 estão implementadas e testadas em emulação. Nenhuma foi vista no celular.
-- Em andamento: 11.4. Proposta (`docs/PROPOSTA_11.4.md`) aprovada pelo usuário em 13/12/2026: preenchimento por região, comida grátis reduzida já no 11.4, sem expansão do mapa agora. 11.4a (Lapa) e 11.4b (Santa Teresa e Méier) implementadas e testadas em emulação; falta o usuário ver no jogo. Próximo: 11.10 + 11.5 (documento de economia com números antes do código).
+- Em andamento: 11.4. Proposta (`docs/PROPOSTA_11.4.md`) aprovada pelo usuário em 13/12/2026: preenchimento por região, comida grátis reduzida já no 11.4, sem expansão do mapa agora. 11.4a (Lapa) e 11.4b (Santa Teresa e Méier) implementadas e testadas em emulação; falta o usuário ver no jogo. 11.10 + 11.5: documento de economia entregue (`docs/ECONOMIA_11.5.md`), aguardando 4 decisões; achado: trocas sem limite com Cida/Jorge/Damião levam a comida teórica da Lapa a ≈ 5,4× o consumo mesmo após a 11.4.
 - Pedido de material aberto: medição de linha de base no Galaxy A32 (opcional; ver auditoria).
 - Cena antes/depois de cada pacote: `docs/CENA_ATUAL.md`. Referência de personagens: `docs/etapa11_personagens/` (só referência; protocolo v1.1).
 
