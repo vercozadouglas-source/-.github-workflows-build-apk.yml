@@ -3,7 +3,8 @@
 Scripts Playwright que abrem o jogo de verdade (mapa real, botões de verdade, sem internet) em Chromium headless
 com GPU por software (SwiftShader). **Isso é emulação: não substitui o teste no celular.**
 
-- `run.sh`: roda a regressão completa (≈ 10 min). Sai com erro se algum script reportar erro de página ou falhar.
+- `npm run test:all` (ou `run.sh`): regressão em grupos com relatório; ver `scripts/test-runner.mjs`. Completa forçada (`-- --all`): ≈ 6 min;
+  sem mudanças: ≈ 35 s (só unidade + percursos essenciais).
 - Cada script: `node tests/e2e/<nome>.cjs <raiz do projeto> <largura> <altura> [modo]`.
 
 | Script | O que percorre |
@@ -19,6 +20,7 @@ com GPU por software (SwiftShader). **Isso é emulação: não substitui o teste
 | stloop | 12 viagens Lapa ↔ Santa Teresa (memória) |
 | st103 A/B | missão "A pochete da feira" pelos dois caminhos; NPCs de Santa Teresa |
 | st104 | atividades: barraca, lixeiras, receitas, trocas de latinha |
+| savecompat | save real da etapa 9: Continuar, andar, subir a Santa Teresa, salvar, recarregar |
 | daylight | ciclo de luz (11.1a): capturas em 8 horas na praça, mirante, FPS ao meio-dia e à noite |
 | layout, shots, offline, soak | telas em vários tamanhos, capturas, conferência offline, estabilidade longa (fora do `run.sh`) |
 

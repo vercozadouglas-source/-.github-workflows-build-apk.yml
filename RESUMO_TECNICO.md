@@ -23,7 +23,8 @@ Atualizar a cada etapa concluída.
   **Etapa 10 encerrada no código** (10.1-10.4). Falta a validação no celular; Etapa 11 aguarda autorização explícita.
 - Etapa 11 (evolução visual, ambiental e mecânica): especificação em `docs/Etapa_11_SO_MAIS_UM_v1.pdf`. **Autorizada pelo usuário (13/12/2026).**
   **11.0 (auditoria) feita**: `docs/AUDITORIA_11.0.md` (situação, achados, sequência em entregas pequenas, riscos, pedidos de material, decisões).
-  Decisões do usuário: tirar o relógio (sim), chuva de dia com efeito moderado (sim), dinheiro + comprador de recicláveis (sim); personagens pendente.
+  Decisões do usuário: tirar o relógio (sim), chuva de dia com efeito moderado (sim), dinheiro + comprador de recicláveis (sim); personagens = alternativa A (em código, pronto para GLB; `docs/ARQUITETURA_PERSONAGENS.md`, implementa no 11.9a).
+  Descrição da cena (câmera, luz, céu, terreno, objetos, tempo, dependências; antes e depois da 11.1a): `docs/CENA_ATUAL.md`.
   **11.1a (ciclo de luz) implementada e testada em emulação**; falta ver no celular. A Etapa 10 segue sem validação no celular (risco registrado).
   Referência de personagens para a Etapa 11 (recebida durante a 10.4, só registrada): `docs/etapa11_personagens/`
   (prancha conceitual com 6 arquétipos, especificação, protocolo de execução v1.1 e protocolo de testes em escala progressiva:
@@ -88,7 +89,12 @@ Atualizar a cada etapa concluída.
 - `src/world/region.js`: `buildRegion` (monta UMA região, com cena própria) e `disposeRegion` (libera as malhas; texturas compartilhadas ficam)
 - `src/world/daylight.js`: luz do dia (11.1a): céu, neblina, luz ambiente e do Sol por hora do jogo (só números; `applyDaylight` em `region.js` aplica)
 - `tests/daylight.test.js`: ciclo contínuo, ordem de claridade, piso noturno, direção do Sol
-- `tests/e2e/`: 13 percursos no navegador (Playwright); `tests/e2e/run.sh` roda a regressão completa (emulação, não celular)
+- `scripts/test-runner.mjs` (`npm run test:all`): regressão em grupos por prioridade (críticas → saves → NPCs → mundo → iluminação), com progresso
+  por categoria, acompanhamento de testes lentos/travados, relatório final (aprovados/falharam/pulados/pendentes) em `tests/e2e/out/relatorio.md`.
+  Pula um percurso do navegador só se nada do que ele exercita mudou desde a última aprovação; `flow`, `savetest` e `savecompat` rodam sempre;
+  `--all` força tudo; `--only=luz,saves` escolhe grupos; `--jobs=N` paralelo (FPS em paralelo não é medição).
+- `tests/e2e/`: 15 percursos no navegador (Playwright); `tests/fixtures/save-etapa9.json`: save real gerado pelo código da etapa 9
+- `tests/saveCompat.test.js` + `tests/e2e/savecompat.cjs`: save da etapa 9 carrega, joga, viaja e salva de novo na versão atual
 - `tests/regions.test.js`: portais, ids únicos entre regiões, viagem, NPCs na volta, save com região
 - `src/save/save.js`: salvar/carregar/validar/apagar (localStorage, prefixo `somaisum.`); resumo "Dia 2 · 06:10 · Sob o viaduto"
 - `src/audio/audio.js`: áudio PROVISÓRIO sintetizado com Web Audio (sem arquivos): ambiente por setor, carros ao longe, garoa, passos, sons de ação

@@ -1,0 +1,88 @@
+# Como a cena é construída (registro para a Etapa 11)
+
+Levantamento pedido antes de mexer na cena. **Atenção de registro:** a 11.1a foi implementada (commit `fda2946`) antes deste
+documento ser pedido; abaixo está o estado **antes** da 11.1a (commit `a875ccd`) e o que a 11.1a mudou. A mudança é pequena e
+reversível com `git revert fda2946`.
+
+## 1. Câmera
+- `THREE.PerspectiveCamera` com campo de visão de 70°, perto 0,05 m. O "longe" vem do preset de qualidade: baixo 45 m, médio 70 m, alto 110 m (`src/settings/quality.js`).
+- Primeira pessoa (`src/camera/fpCamera.js`):
+  - olhos a 1,60 m (1,12 m sentado);
+  - suaviza os degraus;
+  - balanço leve ao andar, que pode ser desligado;
+  - ordem de rotação `YXZ`.
+- A câmera só lê o estado do jogador (`src/player/controller.js`: cápsula de 1,7 m, colisão círculo × caixas); nunca altera esse estado.
+- No menu, a câmera passeia pela praça da Lapa (`menuCamera` em `main.js`).
+
+## 2. Renderizador
+- `WebGLRenderer` WebGL2, sem antialiasing, `powerPreference: high-performance`, sem sombras e sem pós-processamento.
+- A resolução interna vem do preset: 0,75×, 1× ou até 2× o pixel do aparelho.
+- Painel de desempenho: `src/ui/perfOverlay.js`.
+
+## 3. Iluminação e céu
+| | Antes da 11.1a | Depois da 11.1a |
+|---|---|---|
+| Céu | `scene.background` cor fixa `#c8c2b8` ("fim de tarde nublado") | cor muda com a hora (12 quadros-chave suavizados) |
+| Neblina | `THREE.Fog` com a mesma cor fixa; perto/longe seguem o preset (35%–100% do "longe"). Serve para esconder o fim da distância de desenho; **não é clima** | mesma neblina de distância; só a cor acompanha o céu |
+| Luz ambiente | `HemisphereLight` céu `#e6ebef` / chão `#5b5046`, intensidade 2,1 | cores e intensidade por hora; piso noturno de 0,78 |
+| Luz direcional | `DirectionalLight` `#ffe2bd` 1,9, posição fixa (-30, 40, 20) | cor, intensidade e direção por hora: Sol de leste (+x) a oeste; luar alto à noite |
+| Sol, Lua, nuvens | não existem | não existem ainda (11.1b, 11.2a) |
+| Luzes da cidade | postes são caixas de ferro sem lâmpada; janelas com cor escura única | sem mudança (11.1c) |
+
+- Onde fica: as luzes são criadas em `buildRegion` (`src/world/region.js`), uma vez por região.
+- A 11.1a guarda as luzes em `world.lights` e as atualiza em `applyDaylight(world, minutos)`. Essa função é chamada a cada quadro por `main.js`, mas só recalcula quando muda o minuto de jogo.
+- Os valores vêm de `src/world/daylight.js`, que é só cálculo, sem Three.js.
+
+## 4. Terreno e objetos
+- **Regiões em dados:**
+  - `src/world/regions/*.js` define cada região: setores, pontos de interesse, itens, NPCs, portais, ponto de acordar e `groundY`.
+  - O registro de regiões está em `src/world/regions.js`.
+  - Só a região atual fica montada; `disposeRegion` libera as malhas.
+- **Setores:** cada setor tem `build(b)` e monta caixas por mínimo/máximo (`src/world/builder.js`).
+  - As caixas são mescladas numa malha por material por setor.
+  - Cada caixa gera um colisor AABB (caixa alinhada aos eixos).
+  - `src/world/sectorManager.js` esconde os setores além da distância de render.
+- **Chão:** caixas texturizadas (paralelepípedo, pedra portuguesa, asfalto…) mais um plano de segurança de 300 × 300 m abaixo de tudo, a 14 m abaixo em Santa Teresa.
+- **Materiais:**
+  - Lambert (barato), criados uma vez em `src/world/textures.js` (`createMaterials`) e compartilhados entre regiões.
+  - 12 texturas de 287 × 390 px, repetidas por metro (UV em metros, `geometry.js`).
+- **Props (todos provisórios):**
+  - `src/world/props.js`: fachadas com janelas, portas e toldos; árvores; bancos; postes; caixotes; lixeiras; ponto de ônibus; mesas de bar; parapeito.
+  - Os bancos e abrigos viram pontos de interesse sozinhos.
+- **Itens no chão:** um único `InstancedMesh` de caixinhas coloridas (`src/world/pickups.js`).
+- **NPCs:**
+  - Bonecos de caixas em `src/npc/npcView.js`, com 6 malhas por boneco (cada parte móvel é uma malha com cor por vértice).
+  - O nome aparece como `div` HTML sobre a tela.
+  - Poses (em pé, sentado, deitado) e o andar são animados por código.
+- **Santa Teresa:** a vista do mirante é feita de quarteirões sem colisão (66 caixas mescladas).
+
+## 5. Ciclo temporal
+- `state.time` conta os minutos de jogo, e o dia tem 1440 minutos. `TIME.rate` é 1,5 min de jogo por segundo real (ou 1). Funções em `src/core/clock.js`: `dayOf`, `hourOf`, `formatClock`.
+- O relógio avança em `createSurvival().update` (`src/core/survival.js`). Dormir, viajar e as atividades avançam o tempo em blocos (`passTime`, `sleep`).
+- Quem usa a hora:
+  - agendas dos NPCs (`src/npc/schedule.js`, `npcs.js`);
+  - eventos e garoa da noite (`src/events/events.js`);
+  - missões (noite para dormir);
+  - atividades (horários da feira);
+  - áudio (ambiente de noite);
+  - HUD (relógio "Dia N · hh:mm", que sai na 11.1d);
+  - e, desde a 11.1a, a luz (`daylight.js`).
+- A luz só **lê** a hora. Não muda taxas, agenda nem save.
+
+## 6. Dependências
+```
+state.time ──► daylight.js (cálculo) ──► region.applyDaylight ──► céu / neblina / luzes da cena
+          ├─► npcs.js / schedule.js ──► npcView (desenho)
+          ├─► events.js (garoa, eventos) ──► audio.js
+          └─► hud.js (relógio, a remover na 11.1d)
+settings.quality ──► quality.js ──► pixelRatio, camera.far, fog near/far, alcance dos NPCs ativos
+buildRegion(def, mats) ──► scene, colliders, sectors, pois, pickups, npcs, lights
+```
+- O que a 11.1 pode mexer sem tocar em regras: céu, neblina (cor), luzes, materiais emissivos (11.1c) e HUD (11.1d).
+- O que não deve mexer: colisores, agenda, save, taxas de necessidades.
+
+## 7. Arquivos alterados pela 11.1a
+- novo `src/world/daylight.js`;
+- `src/world/region.js`: luzes guardadas e `applyDaylight`;
+- `src/main.js`: chama `applyDaylight` a cada quadro e mantém o menu numa tarde fixa;
+- novos `tests/daylight.test.js` e `tests/e2e/daylight.cjs`.
