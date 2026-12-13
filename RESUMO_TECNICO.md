@@ -16,7 +16,9 @@ Atualizar a cada etapa concluída.
   validação em emulação (estabilidade longa, perda de contexto gráfico, arquivos do APK sem internet); otimizações medidas. **Testado no celular pelo usuário (13/12/2026): APK instalou e "rodou liso".** Sem números de FPS, calor e bateria registrados; o relatório de desempenho por qualidade segue pendente (roteiro em `docs/TESTE_ANDROID.md`).
 - Etapa 10 (expansão), em fatias. **10.1 (várias regiões) implementada e testada em emulação**; falta testar no celular.
   Segunda região escolhida pelo usuário: **Méier** (rua de prédios). Na 10.1 o Méier é só um trecho de rua PROVISÓRIO para testar a troca;
-  conteúdo (NPCs, itens, água, abrigo) é a 10.2. Depois: 10.3 pessoas e histórias, 10.4 atividades.
+  O Méier fica como está (provisório) e não faz parte das fatias 10.2-10.4, que seguem o planejamento aprovado.
+  **10.2 (Santa Teresa / Largo do Guimarães) implementada e testada em emulação**; falta testar no celular.
+  Depois: 10.3 pessoas e histórias, 10.4 atividades (execução sequencial autorizada pelo usuário).
 - Etapa 11 (evolução visual, ambiental e mecânica): especificação registrada em `docs/Etapa_11_SO_MAIS_UM_v1.pdf`. **Não iniciada** (só depois da Etapa 10 validada e autorizada).
 - APK: desde a 10.1 o workflow só roda manualmente (marcos de validação); a validação do dia a dia é pela versão HTML (artifact).
 - Numeração nova das etapas (definida pelo usuário): 8 ritmo e balanceamento · 9 otimização e validação (testes técnicos, FPS, estabilidade, Android, offline) · 10 expansão.
@@ -64,6 +66,7 @@ Atualizar a cada etapa concluída.
 - `tests/missions.test.js`: missão (2 caminhos, licença revogada) e eventos
 - `src/world/regions.js`: registro de regiões (`REGIONS`, padrão Lapa). Nova região = arquivo em `src/world/regions/` + uma linha aqui
 - `src/world/regions/lapa.js`: definição da Lapa (setores, pontos de interesse, itens, NPCs, ponto de acordar, ônibus para o Méier)
+- `src/world/regions/santaTeresa.js`: Santa Teresa (etapa 10.2): escadinhas, Largo do Guimarães (bonde parado, chafariz), feirinha, ladeira, mirante
 - `src/world/regions/meier.js`: Méier (etapa 10.1: rua com prédios e ponto de ônibus de volta; PROVISÓRIO)
 - `src/world/region.js`: `buildRegion` (monta UMA região, com cena própria) e `disposeRegion` (libera as malhas; texturas compartilhadas ficam)
 - `tests/regions.test.js`: portais, ids únicos entre regiões, viagem, NPCs na volta, save com região
@@ -199,6 +202,19 @@ Atualizar a cada etapa concluída.
   cada NPC já está no lugar que a agenda manda (`sim.settle`). Desmaio: acorda no ponto `wake` da região atual.
 - Limite atual: o grafo de caminhos dos NPCs (`navgraph.js`) ainda é só da Lapa; NPCs do Méier (10.3) vão precisar de um grafo por região.
 
+## Etapa 10.2: Santa Teresa / Largo do Guimarães
+- Região 3, acima da Lapa (~105 x 50 m, 5 setores). Chega-se **a pé**: no alto da escadaria da Lapa foi aberta uma ladeira estreita
+  (6 degraus de paralelepípedo, placa de azulejo) com "Subir para Santa Teresa" (15 min de jogo andando; volta: 12 min).
+- Setores: **Escadinhas** (chegada, 11 degraus descendo para a Lapa) · **Largo do Guimarães** (paralelepípedo, trilhos, bonde amarelo parado,
+  chafariz = ponto de água, 4 bancos, mangueira, casarões com bar/armazém) · **Feirinha** (3 barracas com toldo, caixotes; atividades na 10.4) ·
+  **Ladeira** (15 degraus de 15 cm entre casarões em degraus) · **Mirante** (parapeito sobre a cidade, banco, "Parar e olhar", casarão antigo com varanda).
+- Itens: 6 (1 manga, 2 garrafas, 2 papelões, 1 pano). Comida é minoria, como pede o documento da Etapa 11 (sem antecipar o balanceamento dela).
+- A varanda do casarão ainda **não** é lugar de dormir: o abrigo entra na 10.3 junto com quem cuida dele (para não criar um abrigo livre que
+  desequilibre a missão da Lapa). Dormir em Santa Teresa por enquanto: "Dormir aqui" (chão/papelão).
+- Viagem a pé (`mode: 'a_pe'`): o tempo passa andando (gasta energia); de ônibus, sentado.
+- Região no alto: o chão visual fica 14 m abaixo (`groundY`) e a cidade vista do mirante são quarteirões sem colisão (66 caixas mescladas por material).
+- PROVISÓRIO: bonde, barracas e casarões são caixas; sem NPCs, sem sons próprios além do ambiente por setor.
+
 ## Testes feitos
 - Chromium headless (Playwright), viewport 860x400 com toque emulado, GPU por software (SwiftShader):
   joystick + olhar com dois dedos ao mesmo tempo, subida da escada até y = 2,19 m, parada na parede do patamar e na parede oeste, aviso em retrato. Sem erros no console.
@@ -271,6 +287,16 @@ Atualizar a cada etapa concluída.
   - Regressão das etapas 3-9 (percurso, sobrevivência, conversas, missão A e B, salvar/apagar, ritmo, perda de contexto): passam, 0 erros.
   - Méier provisório: 21 draw calls (Lapa: 51-56). FPS não medido à parte (cena bem mais leve que a Lapa).
 
+- Etapa 10.2 (13/12/2026):
+  - `npm test`: 44 testes (2 novos: viagem a pé x ônibus; Santa Teresa ligada à Lapa, com água, mirante e pouca comida).
+  - Navegador (860x400), andando de verdade (sem teletransporte): Lapa praça → escadaria → ladeira nova → Santa Teresa; escadinhas → largo
+    (contornando o bonde) → chafariz ("Beber") → feirinha → ladeira (15 degraus) → mirante ("Parar e olhar") → escadinhas → Lapa. 0 erros.
+    Corrigido no teste: vão entre o fim da ladeira (x 50) e o mirante (x 52) fazia cair; o mirante agora começa em x 50.
+  - 12 viagens Lapa ↔ Santa Teresa: geometrias/objetos iguais a cada volta (Lapa 135 objetos, Santa Teresa 77), texturas 12, heap 15 MB.
+  - Regressão das etapas 3-10.1 (percurso, sobrevivência, conversas, missão A e B, salvar/apagar, ritmo, perda de contexto, Méier): 0 erros.
+  - FPS emulação (médio, 860x400, girando a câmera 5 s): largo 60,1 (37 draw calls, 3,7 mil triângulos); mirante 60,3 (13 calls);
+    praça da Lapa 59,4 (68 calls) na mesma sessão.
+
 ## Medições em emulação (não representam celular)
 Chromium headless, GPU por software (SwiftShader, Vulkan), CPU Xeon 2,1 GHz 4 núcleos, janela 860x400, dpr 1.
 Caminhando e girando na praça por 12 s (todos os 6 setores visíveis):
@@ -338,6 +364,6 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 1. Jogar no celular no ritmo 1,5 e comparar com o original (fome/sede ao andar, tempo para a missão do 1º dia, NPCs andando a 1,73 m/s);
    testar também conversas, missão, menu, salvar/fechar o app/continuar, apagar, som e FPS com NPCs visíveis.
 2. Etapa 9: APK validado no celular ("rodou liso"). Falta registrar FPS por qualidade, calor e bateria (botão "Copiar relatório") para fechar a medição.
-3. Etapa 10.1 no celular: pegar o ônibus na rua comercial (perto da esquina leste, ponto com placa amarela), ver o Méier, salvar lá, fechar e continuar, voltar.
+3. Etapas 10.1 e 10.2 no celular: subir para Santa Teresa pelo alto da escadaria, andar até o mirante, voltar. Também: pegar o ônibus na rua comercial (perto da esquina leste, ponto com placa amarela), ver o Méier, salvar lá, fechar e continuar, voltar.
    Depois: 10.2 conteúdo do Méier (setores, água, abrigo, itens, passagem), 10.3 pessoas e histórias, 10.4 atividades.
 4. Etapa de arte (pedido do usuário, depois da parte jogável): personagens com formas arredondadas e rosto simples; depois avaliar modelos .glb locais. Medir FPS a cada passo.

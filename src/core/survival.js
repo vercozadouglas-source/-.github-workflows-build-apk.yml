@@ -36,11 +36,12 @@ export function faint(state) {
   return { why, gotWater, hours: 8 };
 }
 
-/** Viagem (ônibus): o tempo passa sentado, com fome e sede caindo como no resto do jogo. */
-export function travel(state, minutes) {
+/** Viagem entre regiões: de ônibus o tempo passa sentado; a pé ('a_pe'), andando. Fome e sede caem como no resto do jogo. */
+export function travel(state, minutes, mode = 'onibus') {
+  const ctx = mode === 'a_pe' ? {} : { resting: 'sentado' };
   for (let left = minutes; left > 0; left -= 15) {
     const m = Math.min(15, left);
-    tickNeeds(state, m / 60, { resting: 'sentado' });
+    tickNeeds(state, m / 60, ctx);
     state.time += m;
   }
 }

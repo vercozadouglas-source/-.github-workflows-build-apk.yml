@@ -36,7 +36,12 @@ export default {
     b.box('concrete', -12, 0, -40, 12, TOP, Z3);
     building(b, 'plasterG', -12, -40, -4, -35, 7, '+z', { y0: TOP });
     building(b, 'brick', -4, -40, 4, -35, 6, '+z', { y0: TOP });
-    building(b, 'plasterB', 4, -40, 12, -35, 7.5, '+z', { y0: TOP });
+    building(b, 'plasterB', 4, -40, 9.5, -35, 7.5, '+z', { y0: TOP });
+    // Ladeira estreita que sobe para Santa Teresa (portal em regions/lapa.js)
+    for (let i = 0; i < 6; i++) b.box('cobble', 9.5, 0, -35 - 0.75 * (i + 1), 12, TOP + RISE * (i + 1), -35 - 0.75 * i);
+    building(b, 'plasterY', 9.5, -44, 12.5, -39.5, 6, '+z', { y0: TOP + RISE * 6, door: false });
+    b.box('plasterG', 12, TOP, -40, 12.6, TOP + 5, -35);                                    // muro do lado leste da ladeira
+    b.box('azulejo', 10.3, TOP + RISE * 6 + 1.4, -39.56, 11.2, TOP + RISE * 6 + 2.0, -39.5, false);   // placa de azulejo
     lamp(b, 0, -33, TOP);
   },
 };

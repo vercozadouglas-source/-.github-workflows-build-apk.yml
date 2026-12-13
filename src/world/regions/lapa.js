@@ -23,6 +23,11 @@ export const LAPA = {
     { id: 'marquise-2', type: 'descanso', sector: 'descanso', x: -46.5, y: 0.15, z: -24.2 },
     { id: 'mirante-leste', type: 'vista', sector: 'escadaria', x: 7.5, y: 6.97, z: -15 },
     { id: 'mirante-oeste', type: 'vista', sector: 'escadaria', x: -7.5, y: 6.97, z: -15 },
+    // Ladeira no alto da escadaria: sobe a pé para Santa Teresa (região 3, etapa 10.2).
+    { id: 'ladeira-santa-teresa', type: 'portal', sector: 'escadaria', x: 10.75, y: 7.97, z: -38.9,
+      to: 'santaTeresa', minutes: 15, mode: 'a_pe', label: 'Subir para Santa Teresa',
+      text: 'Você sobe a ladeira de paralelepípedo, entre casarões e muros cheios de plantas, até o Largo do Guimarães. Subida puxada.',
+      spot: { x: -31.5, y: 0.15, z: 0, yaw: -Math.PI / 2 } },
     // Ponto de ônibus na rua comercial: leva ao Méier (região 2). Passagem ainda sem custo (PROVISÓRIO, ver etapa 10.2).
     { id: 'onibus-meier', type: 'portal', sector: 'ruaComercial', x: 26.5, y: 0.15, z: 19.5,
       to: 'meier', minutes: 40, label: 'Pegar o ônibus para o Méier',

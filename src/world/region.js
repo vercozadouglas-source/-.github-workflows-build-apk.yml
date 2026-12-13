@@ -16,7 +16,7 @@ export function buildRegion(def, mats) {
 
   // Chão de segurança abaixo de tudo (evita "buracos" visuais)
   const base = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshLambertMaterial({ color: 0x3a3633 }));
-  base.rotation.x = -Math.PI / 2; base.position.y = -0.06;
+  base.rotation.x = -Math.PI / 2; base.position.y = def.groundY ?? -0.06;   // regiões no alto (Santa Teresa) têm o chão bem abaixo
   scene.add(base);
 
   const sectors = [];

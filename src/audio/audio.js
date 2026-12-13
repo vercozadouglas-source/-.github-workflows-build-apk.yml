@@ -11,6 +11,11 @@ const SCENES = {
   beco:         { lp: 480,  noise: 0.05, hum: 0,    cars: 0.2 },
   descanso:     { lp: 600,  noise: 0.06, hum: 0,    cars: 0.2 },
   meierRua:     { lp: 1200, noise: 0.13, hum: 0,    cars: 1 },
+  largo:        { lp: 850,  noise: 0.08, hum: 0,    cars: 0.35 },
+  feirinha:     { lp: 1000, noise: 0.10, hum: 0,    cars: 0.2 },
+  ladeira:      { lp: 700,  noise: 0.06, hum: 0,    cars: 0.25 },
+  mirante:      { lp: 550,  noise: 0.09, hum: 0,    cars: 0.5 },
+  escadinha:    { lp: 500,  noise: 0.05, hum: 0,    cars: 0.15 },
   menu:         { lp: 700,  noise: 0.07, hum: 0,    cars: 0.4 },
 };
 

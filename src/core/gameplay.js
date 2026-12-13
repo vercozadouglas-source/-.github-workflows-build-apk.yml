@@ -122,7 +122,7 @@ export function createGameplay({ $, player, actions, camera, sfx = () => {}, ext
     veil.querySelector('p').textContent = p.text || '';
     veil.hidden = false;
     await new Promise((ok) => requestAnimationFrame(() => { veil.classList.add('on'); setTimeout(ok, 450); }));
-    travel(state, p.minutes || 0);
+    travel(state, p.minutes || 0, p.mode);
     state.region = p.to;
     onTravel(p.to);                // main monta a região nova e chama bindRegion
     sim.settle();                  // tempo passou fora daqui: NPCs já no lugar da agenda

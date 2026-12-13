@@ -13,9 +13,9 @@ import { makeSave, validate } from '../src/save/save.js';
 const inSector = (def, p) => def.sectors.some(({ area: [x0, z0, x1, z1] }) => p.x >= x0 && p.x <= x1 && p.z >= z0 && p.z <= z1);
 const portals = (def) => def.pois.filter((p) => p.type === 'portal');
 
-test('regiões: registro tem Lapa (padrão) e Méier; id desconhecido cai na Lapa', () => {
+test('regiões: registro tem Lapa (padrão), Santa Teresa e Méier; id desconhecido cai na Lapa', () => {
   assert.equal(DEFAULT_REGION, 'lapa');
-  assert.ok(REGIONS.lapa && REGIONS.meier);
+  assert.ok(REGIONS.lapa && REGIONS.santaTeresa && REGIONS.meier);
   assert.equal(regionDef('nao-existe').id, 'lapa');
   for (const [id, def] of Object.entries(REGIONS)) {
     assert.equal(def.id, id);
@@ -82,4 +82,23 @@ test('save: guarda a região; saves antigos (sem região) continuam válidos; re
   assert.equal(validate(old), null);
   data.state.region = 7;
   assert.equal(validate(data), 'região inválida');
+});
+
+test('viagem a pé (subir para Santa Teresa) cansa; de ônibus, sentado, descansa um pouco', () => {
+  const pe = createState(5), bus = createState(5);
+  travel(pe, 15, 'a_pe'); travel(bus, 15);
+  assert.equal(pe.time, bus.time);
+  assert.ok(pe.needs.energia < createState(5).needs.energia, 'a pé gasta energia');
+  assert.ok(bus.needs.energia >= createState(5).needs.energia, 'sentado não gasta');
+  assert.equal(pe.needs.fome, bus.needs.fome);
+});
+
+test('Santa Teresa: chega-se pela escadaria da Lapa, tem água, mirante e itens (comida é minoria)', () => {
+  const st = REGIONS.santaTeresa;
+  assert.ok(portals(REGIONS.lapa).some((p) => p.to === 'santaTeresa' && p.mode === 'a_pe' && p.sector === 'escadaria'));
+  assert.ok(st.pois.some((p) => p.type === 'agua'));
+  assert.ok(st.pois.some((p) => p.type === 'vista'));
+  const food = st.pickups.filter((p) => ['manga', 'pao', 'lata_feijao', 'marmita'].includes(p.item)).length;
+  assert.ok(st.pickups.length >= 5 && food * 2 < st.pickups.length);
+  assert.deepEqual(st.sectors.map((s) => s.id).sort(), ['escadinha', 'feirinha', 'ladeira', 'largo', 'mirante']);
 });
