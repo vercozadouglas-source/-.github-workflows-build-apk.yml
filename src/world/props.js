@@ -138,3 +138,99 @@ export function busStop(b, x, z, face = '-z', y = S) {
   b.box('wood', x - 1.2, y + 0.45, back - 0.4 * s - 0.15, x + 1.2, y + 0.5, back - 0.4 * s + 0.15, false);
   b.box('awningY', x + 1.2, y + 2.6, z - 0.75 * s - 0.03, x + 1.9, y + 3.1, z - 0.75 * s + 0.03, false);   // placa "ÔNIBUS"
 }
+
+// ---- 11.4: preenchimento do mapa. Tudo PROVISÓRIO (caixas), mesclado por material como o resto do setor. ----
+
+/** Saco de lixo amarrado. s = escala. Pequeno demais para travar (sem colisão). */
+export function trashBag(b, x, z, y = S, s = 1) {
+  b.box('bag', x - 0.28 * s, y, z - 0.24 * s, x + 0.28 * s, y + 0.42 * s, z + 0.24 * s, false);
+  b.box('bag', x - 0.12 * s, y + 0.42 * s, z - 0.1 * s, x + 0.12 * s, y + 0.56 * s, z + 0.1 * s, false);
+}
+
+/** Contêiner de lixo do comércio (verde, com tampa). */
+export function dumpster(b, x, z, alongX = true, y = S) {
+  const [hx, hz] = alongX ? [0.8, 0.6] : [0.6, 0.8];
+  b.box('bin', x - hx, y + 0.12, z - hz, x + hx, y + 1.25, z + hz);
+  b.box('iron', x - hx - 0.04, y + 1.25, z - hz - 0.04, x + hx + 0.04, y + 1.32, z + hz + 0.04, false);
+  b.box('dark', x - hx + 0.1, y, z - hz + 0.1, x + hx - 0.1, y + 0.12, z + hz - 0.1, false);   // rodinhas
+}
+
+/** Caçamba de entulho (laranja) com entulho por cima. */
+export function skip(b, x, z, alongX = true, y = S) {
+  const [hx, hz] = alongX ? [1.8, 0.9] : [0.9, 1.8];
+  b.box('cacamba', x - hx, y, z - hz, x + hx, y + 1.15, z + hz);
+  b.box('concrete', x - hx * 0.6, y + 1.15, z - hz * 0.5, x + hx * 0.2, y + 1.4, z + hz * 0.4, false);
+  b.box('wood', x - hx * 0.1, y + 1.15, z - hz * 0.7, x + hx * 0.75, y + 1.25, z - hz * 0.3, false);
+}
+
+/** Folha colada numa parede (cartaz, lambe-lambe). face = para onde a parede olha; plane = coordenada da parede. */
+export function poster(b, mat, face, plane, u, y, w = 0.6, h = 0.85) {
+  const s = face[0] === '+' ? 1 : -1, a = plane, c = plane + s * 0.02;
+  if (face[1] === 'z') b.box(mat, u - w / 2, y, Math.min(a, c), u + w / 2, y + h, Math.max(a, c), false);
+  else b.box(mat, Math.min(a, c), y, u - w / 2, Math.max(a, c), y + h, u + w / 2, false);
+}
+
+/** Grupo de lambe-lambes lado a lado (cores alternadas, posição fixa). */
+export function posters(b, face, plane, u0, y, n = 3) {
+  const mats = ['posterA', 'posterB', 'posterC', 'posterA', 'white'];
+  for (let i = 0; i < n; i++) poster(b, mats[(i + Math.round(Math.abs(u0))) % mats.length], face, plane, u0 + i * 0.66, y + (i % 2) * 0.12);
+}
+
+/** Varal entre dois pontos (fio + roupas penduradas). Sem colisão. */
+export function clothesline(b, x0, z0, x1, z1, y) {
+  const alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0);
+  if (alongX) b.box('iron', Math.min(x0, x1), y, z0 - 0.01, Math.max(x0, x1), y + 0.02, z0 + 0.01, false);
+  else b.box('iron', x0 - 0.01, y, Math.min(z0, z1), x0 + 0.01, y + 0.02, Math.max(z0, z1), false);
+  const len = alongX ? Math.abs(x1 - x0) : Math.abs(z1 - z0), start = alongX ? Math.min(x0, x1) : Math.min(z0, z1);
+  const mats = ['cloth', 'white', 'awningB', 'mattress'];
+  for (let i = 0, u = start + 0.5; u < start + len - 0.5; i++, u += 0.9) {
+    const w = 0.3 + (i % 2) * 0.15, hh = 0.5 + (i % 3) * 0.15;
+    if (alongX) b.box(mats[i % 4], u - w, y - hh, z0 - 0.02, u + w, y, z0 + 0.02, false);
+    else b.box(mats[i % 4], x0 - 0.02, y - hh, u - w, x0 + 0.02, y, u + w, false);
+  }
+}
+
+/** Carrinho de catador (caixa de metal sobre duas rodas, com cabo). */
+export function catadorCart(b, x, z, alongX = true, y = S) {
+  const put = (mat, a0, a1, c0, c1, y0, y1, col = true) => alongX
+    ? b.box(mat, x + a0, y0, z + c0, x + a1, y1, z + c1, col)
+    : b.box(mat, x + c0, y0, z + a0, x + c1, y1, z + a1, col);
+  put('steel', -0.8, 0.8, -0.5, 0.5, y + 0.35, y + 1.05);
+  put('cardboard', -0.7, 0.6, -0.4, 0.4, y + 1.05, y + 1.35, false);           // papelão por cima
+  put('dark', -0.2, 0.2, -0.58, -0.5, y, y + 0.4, false);                      // rodas
+  put('dark', -0.2, 0.2, 0.5, 0.58, y, y + 0.4, false);
+  put('wood', 0.8, 1.5, -0.45, -0.38, y + 0.85, y + 0.92, false);              // cabos
+  put('wood', 0.8, 1.5, 0.38, 0.45, y + 0.85, y + 0.92, false);
+}
+
+/** Vaso com planta. */
+export function planter(b, x, z, y = S) {
+  b.box('brick', x - 0.3, y, z - 0.3, x + 0.3, y + 0.5, z + 0.3);
+  b.box('leaf', x - 0.38, y + 0.5, z - 0.38, x + 0.38, y + 1.0, z + 0.38, false);
+}
+
+/** Orelhão (telefone público): poste e concha. */
+export function payphone(b, x, z, y = S) {
+  b.box('steel', x - 0.06, y, z - 0.06, x + 0.06, y + 1.9, z + 0.06);
+  b.box('awningY', x - 0.5, y + 1.3, z - 0.45, x + 0.5, y + 2.4, z + 0.45, false);
+}
+
+/** Pertences de alguém que dorme ali (11.4): colchão, papelão de parede, caixote, rádio, sacola. Não é do jogador. */
+export function belongings(b, x, z, alongX = false, y = S) {
+  mattress(b, x, z, alongX, y);
+  const [ox, oz] = alongX ? [0, 0.75] : [0.75, 0];
+  b.box('cardboard', x + ox - (alongX ? 1.0 : 0.04), y, z + oz - (alongX ? 0.04 : 1.0), x + ox + (alongX ? 1.0 : 0.04), y + 0.9, z + oz + (alongX ? 0.04 : 1.0), false);
+  const cx = x - (alongX ? 1.4 : 0), cz = z - (alongX ? 0 : 1.4);
+  crate(b, cx, cz, y, 0.55);
+  b.box('dark', cx - 0.15, y + 0.55, cz - 0.08, cx + 0.15, y + 0.72, cz + 0.08, false);     // radinho
+  b.box('cloth', x - ox * 0.5 - 0.2, y + 0.14, z - oz * 0.5 - 0.15, x - ox * 0.5 + 0.2, y + 0.4, z - oz * 0.5 + 0.15, false);  // sacola
+}
+
+/** Carrinho de ambulante fechado, coberto com lona amarrada (de dia guardado na praça). */
+export function vendorCart(b, x, z, alongX = true, y = S) {
+  const [hx, hz] = alongX ? [0.8, 0.5] : [0.5, 0.8];
+  b.box('steel', x - hx, y + 0.3, z - hz, x + hx, y + 1.1, z + hz);
+  b.box('awningB', x - hx - 0.05, y + 0.7, z - hz - 0.05, x + hx + 0.05, y + 1.35, z + hz + 0.05, false);   // lona
+  b.box('dark', x - hx + 0.1, y, z - hz + 0.05, x - hx + 0.3, y + 0.3, z + hz - 0.05, false);                // rodas
+  b.box('dark', x + hx - 0.3, y, z - hz + 0.05, x + hx - 0.1, y + 0.3, z + hz - 0.05, false);
+}

@@ -40,20 +40,32 @@ export const LAPA = {
       to: 'meier', minutes: 40, label: 'Pegar o ônibus para o Méier',
       text: 'O ônibus sobe pela Mem de Sá, pega a Presidente Vargas e segue para o subúrbio. Uns 40 minutos sacolejando.',
       spot: { x: 1.8, y: 0.15, z: 5.2, yaw: 0 } },
+    // 11.4: cantos de outras pessoas sob o viaduto. Olhar, não mexer.
+    { id: 'moradia-viaduto-1', type: 'alheio', sector: 'viaduto', x: 47.4, y: 0.15, z: 1.5,
+      text: 'Colchão arrumado, sacola amarrada, um radinho em cima do caixote. Alguém mora aqui e não está agora. Você deixa tudo como está.' },
+    { id: 'moradia-viaduto-2', type: 'alheio', sector: 'viaduto', x: 41, y: 0.15, z: -29.5,
+      text: 'Roupa secando no varal entre os pilares, papelão dobrado com cuidado. É a casa de alguém.' },
   ],
   // Itens coletáveis (PROVISÓRIOS: caixinhas coloridas). respawnH = horas de jogo até reaparecer.
+  // 11.4: comida mais rara (≈ 126 de fome/dia no chão, 1,5× o consumo; era ≈ 261) e mais recicláveis (≈ 42/dia; eram 26).
   pickups: [
-    { id: 'manga-1', item: 'manga', x: -5.5, y: 0.15, z: -4.2, respawnH: 8 },
-    { id: 'manga-2', item: 'manga', x: -10.5, y: 0.15, z: -6.4, respawnH: 8 },
-    { id: 'manga-3', item: 'manga', x: -7.2, y: 0.15, z: -2.5, respawnH: 10 },
+    { id: 'manga-1', item: 'manga', x: -5.5, y: 0.15, z: -4.2, respawnH: 20 },
+    { id: 'manga-2', item: 'manga', x: -10.5, y: 0.15, z: -6.4, respawnH: 20 },
+    { id: 'manga-3', item: 'manga', x: -7.2, y: 0.15, z: -2.5, respawnH: 24 },
     { id: 'garrafa-1', item: 'garrafa_vazia', x: -37.2, y: 0.15, z: 18.9, respawnH: 6 },
     { id: 'garrafa-2', item: 'garrafa_vazia', x: 42.3, y: 0.15, z: -21, respawnH: 6 },
-    { id: 'pao-1', item: 'pao', x: -47, y: 0.63, z: -17, respawnH: 12 },
-    { id: 'feijao-1', item: 'lata_feijao', x: -43.5, y: 0.85, z: -24.4, respawnH: 16 },
+    { id: 'pao-1', item: 'pao', x: -47, y: 0.63, z: -17, respawnH: 24 },
+    { id: 'feijao-1', item: 'lata_feijao', x: -43.5, y: 0.85, z: -24.4, respawnH: 24 },
     { id: 'papelao-1', item: 'papelao', x: 20.5, y: 0.15, z: 20.3, respawnH: 4 },
     { id: 'papelao-2', item: 'papelao', x: -30.5, y: 0.15, z: 20.3, respawnH: 4 },
     { id: 'papelao-3', item: 'papelao', x: 41.5, y: 0.15, z: -19.5, respawnH: 4 },
     { id: 'pano-1', item: 'pano', x: -38.6, y: 0.85, z: -0.8, respawnH: 12 },
+    // 11.4: recicláveis junto do lixo novo
+    { id: 'garrafa-3', item: 'garrafa_vazia', x: 47.6, y: 0.15, z: -38.6, respawnH: 6 },
+    { id: 'papelao-4', item: 'papelao', x: 40.3, y: 0.15, z: 30.2, respawnH: 6 },
+    { id: 'garrafa-4', item: 'garrafa_vazia', x: 12.3, y: 0.15, z: 5.8, respawnH: 8 },
+    { id: 'garrafa-5', item: 'garrafa_vazia', x: -2.6, y: 6.95, z: -33.6, respawnH: 12 },
+    { id: 'papelao-5', item: 'papelao', x: 12.9, y: 0.15, z: 20.5, respawnH: 8 },
     // Só aparece quando o evento da marmita acontece (src/events/events.js).
     { id: 'marmita-1', item: 'marmita', x: -8, y: 0.63, z: -1.2, respawnH: 100000 },
     { id: 'curativo-1', item: 'curativo', x: 22, y: 0.63, z: 0.6, respawnH: 24 },

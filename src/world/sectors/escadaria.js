@@ -1,4 +1,4 @@
-import { S, building, rail, lamp } from '../props.js';
+import { S, building, rail, lamp, bench, planter, trashBag, bin } from '../props.js';
 
 // Escadaria de azulejo (inspirada nas escadarias da Lapa): sobe da praça ao patamar do casario.
 // Dois lances de 20 degraus (17 x 32 cm) com patamar intermediário; mirantes laterais com parapeito.
@@ -43,5 +43,13 @@ export default {
     b.box('plasterG', 12, TOP, -40, 12.6, TOP + 5, -35);                                    // muro do lado leste da ladeira
     b.box('azulejo', 10.3, TOP + RISE * 6 + 1.4, -39.56, 11.2, TOP + RISE * 6 + 2.0, -39.5, false);   // placa de azulejo
     lamp(b, 0, -33, TOP);
+
+    // 11.4: patamar de cima vira lugar de parar (banco, vasos na porta, lixo das casas) e mirante oeste com banco
+    bench(b, -9, -32.4, true, TOP);
+    planter(b, -9.6, -34.5, TOP); planter(b, -6.4, -34.5, TOP);
+    trashBag(b, -5, -34.6, TOP); trashBag(b, -4.6, -34.2, TOP, 0.8);
+    bin(b, -3.4, -34.5, TOP);
+    bench(b, -10.5, -22, false, TOP + 0.02);
+    planter(b, -11.4, -15.6, TOP + 0.02);
   },
 };

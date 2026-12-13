@@ -1,4 +1,4 @@
-import { S, crate, cardboard, mattress, lamp } from '../props.js';
+import { S, crate, cardboard, mattress, lamp, belongings, clothesline, posters, poster, skip, dumpster, catadorCart, trashBag, pallet } from '../props.js';
 
 // Trecho sob o viaduto: tabuleiro de concreto sobre pilares, cruzando a rua comercial.
 // Embaixo: barraco de zinco (abrigo), caixotes, papelão.
@@ -41,5 +41,23 @@ export default {
     cardboard(b, 47, 26);
     mattress(b, 45.5, 28, true);
     lamp(b, 44, -30);
+
+    // 11.4: quem mais vive aqui. Dois cantos arrumados de outras pessoas (pontos 'alheio' em regions/lapa.js).
+    belongings(b, 47.4, 1.5, false);
+    clothesline(b, 48.5, -1.45, 48.5, 5.45, S + 1.95);
+    belongings(b, 41, -29.5, true);
+    clothesline(b, 39.5, -33.45, 39.5, -26.55, S + 1.95);
+    // Lambe-lambes no muro leste e nos pilares (marcos para se orientar sob o viaduto)
+    posters(b, '-x', 50, -16, S + 1.1, 4);
+    posters(b, '-x', 50, 12.6, S + 1.2, 4);
+    for (const [z, m] of [[-18, 'posterB'], [-2, 'posterA'], [22, 'posterC']]) poster(b, m, '+x', 40.05, z, S + 1.3);
+    // Ponta norte: caçamba de entulho fecha o corredor
+    skip(b, 44.5, -38.6, true);
+    trashBag(b, 41.5, -39.5); trashBag(b, 41, -38.8, S, 0.8); trashBag(b, 47.4, -39.6);
+    // Ponta sul: contêiner do comércio, carrinho de catador, sacos
+    dumpster(b, 39.2, 32.6, false);
+    catadorCart(b, 41.6, 33.6, true);
+    pallet(b, 41, 31.2);
+    trashBag(b, 40.3, 31.6, S + 0.14); trashBag(b, 38.5, 34.4, S, 0.9);
   },
 };

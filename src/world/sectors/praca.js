@@ -1,4 +1,4 @@
-import { S, tree, bench, lamp, building } from '../props.js';
+import { S, tree, bench, lamp, building, bin, planter, payphone, trashBag, posters, vendorCart } from '../props.js';
 
 // Praça em pedra portuguesa de ondas, ao pé da escadaria. Bebedouro, bancos, árvores, banca.
 export default {
@@ -36,6 +36,16 @@ export default {
     // Banca de jornal (fechada)
     b.box('awningG', -18, S, -4, -15, S + 2.6, -1.5);
     b.box('awningG', -18.3, S + 2.6, -4.3, -14.7, S + 2.75, -1.2, false);
+
+    // 11.4: lado leste (bancos, lixeira, árvore) e borda norte (orelhão, vasos, sacos na porta, cartazes)
+    bench(b, 11, 4, true); bench(b, 15.5, 4, true); bin(b, 13.2, 5.6); tree(b, 13.2, 7.8, S, 0.9);
+    // canto leste, junto do viaduto: carrinho de ambulante guardado, banco, árvore, lixeira
+    vendorCart(b, 35.5, 1.5, false); bench(b, 34, -5, false); tree(b, 35.5, -10.5, S, 0.9); bin(b, 36.6, 6.5);
+    trashBag(b, 36.4, 3.2, S, 0.8);
+    payphone(b, -20, -12.4);
+    planter(b, -28.4, -13.5); planter(b, -25.6, -13.5);
+    trashBag(b, -15.6, -13.6); trashBag(b, -15, -13.4, S, 0.8);
+    posters(b, '+z', -14, -21.2, S + 1.0, 3);
 
     for (const [x, z] of [[-26, 9.2], [-12, 9.2], [2, 9.2], [16, 9.2], [30, 9.2], [-4.2, -12.8], [4.2, -12.8], [-6, -9], [6, -9]]) lamp(b, x, z);
   },
