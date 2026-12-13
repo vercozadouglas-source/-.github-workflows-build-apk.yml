@@ -4,7 +4,9 @@ import { initTouch } from './input/touch.js';
 import { initKeyboard } from './input/keyboard.js';
 import { createPlayer, updatePlayer } from './player/controller.js';
 import { createFpCamera } from './camera/fpCamera.js';
-import { buildTestScene } from './world/testScene.js';
+import { LAPA, buildRegion } from './world/region.js';
+import { createSectorManager } from './world/sectorManager.js';
+import { createLocationToast } from './ui/locationToast.js';
 import { loadSettings, saveSettings } from './settings/settings.js';
 import { applyQuality, ORDER, PRESETS } from './settings/quality.js';
 import { createPerfOverlay } from './ui/perfOverlay.js';
@@ -19,10 +21,12 @@ const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 7
 
 // Mundo
 const status = $('start-status');
-const world = buildTestScene('assets/textures/', (done, total, failed) => {
+const world = buildRegion(LAPA, 'assets/textures/', (done, total, failed) => {
   status.textContent = failed ? `textura não carregou: ${failed}` : (done < total ? `texturas ${done}/${total}` : 'pronto');
 });
 const { scene, colliders, spawn } = world;
+const sectorMgr = createSectorManager(world.sectors);
+const toast = createLocationToast($('place'));
 
 // Estado (dados) separado da renderização
 const actions = createActions();
@@ -46,6 +50,7 @@ qBtn.addEventListener('click', () => setQuality(ORDER[(ORDER.indexOf(settings.qu
 const perf = createPerfOverlay({
   panel: $('perf-panel'), text: $('perf-text'), copyBtn: $('btn-copy'),
   renderer, getQuality: () => PRESETS[settings.quality]?.label || settings.quality,
+  getExtra: () => `setores visíveis ${sectorMgr.stats.visible}/${world.sectors.length} · colisores ${colliders.length} · local ${sectorMgr.current?.name || '-'}`,
 });
 perf.visible = settings.showPerf;
 $('btn-perf').addEventListener('click', () => {
@@ -69,6 +74,7 @@ $('btn-start').addEventListener('click', async () => {
   perf.reset();
   await enterLandscape();
   resize();
+  if (sectorMgr.current) toast.show(sectorMgr.current.name);
 });
 
 // Loop
@@ -91,10 +97,12 @@ function frame(now) {
     actions.lookDX = actions.lookDY = 0;
   }
   fpCam.update(dt, settings);
+  const entered = sectorMgr.update(dt, player.pos, camera.far + 10);
+  if (entered && playing) toast.show(entered.name);
   renderer.render(scene, camera);
   if (playing) perf.frame(dtMs, now);
 }
 requestAnimationFrame(frame);
 
 // Ganchos de depuração (inspeção no console / testes automatizados)
-window.SMU = { player, actions, renderer, settings, colliders };
+window.SMU = { player, actions, renderer, settings, colliders, sectorMgr, perf, world, setQuality };

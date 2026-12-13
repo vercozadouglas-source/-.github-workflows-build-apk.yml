@@ -20,9 +20,18 @@ export const MATERIALS = {
   cobble:   { file: 'cobblestone_moss.jpg',         tile: t(1.6), color: 0x77786a },
 };
 
+// Cores lisas, sem textura (custo mínimo): janelas, toldos, folhagem etc. PROVISÓRIAS.
+export const FLAT = {
+  dark: 0x1e1b19, glass: 0x2c3a44, frame: 0xe6ddcc, white: 0xe9e6df,
+  awningR: 0xa8322a, awningG: 0x2f6b45, awningY: 0xd9a21b, awningB: 0x2f5d8a,
+  leaf: 0x46703a, leafD: 0x34562c, trunk: 0x5b4632, cardboard: 0xa98257,
+  mattress: 0x5a6f8a, bin: 0x2f5a3a, iron: 0x2b2b2b, steel: 0x8d949a, cloth: 0x8a3f5a,
+};
+
 export function createMaterials(basePath, onProgress) {
   const loader = new THREE.TextureLoader();
   const out = {};
+  for (const [k, c] of Object.entries(FLAT)) out[k] = new THREE.MeshLambertMaterial({ color: c });
   const keys = Object.keys(MATERIALS);
   let done = 0;
   for (const k of keys) {

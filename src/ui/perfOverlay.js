@@ -2,7 +2,7 @@
 // Serve para registrar medições reais (dispositivo + condições), como pede a especificação.
 const WINDOW = 600; // ~10 s a 60 fps
 
-export function createPerfOverlay({ panel, text, copyBtn, renderer, getQuality }) {
+export function createPerfOverlay({ panel, text, copyBtn, renderer, getQuality, getExtra }) {
   const times = new Float32Array(WINDOW);
   let n = 0, head = 0, lastShow = 0, startedAt = performance.now();
   const gl = renderer.getContext();
@@ -30,6 +30,7 @@ export function createPerfOverlay({ panel, text, copyBtn, renderer, getQuality }
       `frame ${s.avgMs.toFixed(1)} ms · p95 ${s.p95.toFixed(1)} · pior ${s.worst.toFixed(1)}`,
       `draw calls ${info.render.calls} · triângulos ${info.render.triangles}`,
       `geometrias ${info.memory.geometries} · texturas ${info.memory.textures} · heap JS ${mem}`,
+      getExtra ? getExtra() : '',
       `qualidade ${getQuality()} · pixelRatio ${renderer.getPixelRatio()} · buffer ${gl.drawingBufferWidth}x${gl.drawingBufferHeight}`,
       `tela ${screen.width}x${screen.height} · dpr ${window.devicePixelRatio} · janela ${innerWidth}x${innerHeight}`,
       `GPU ${gpu}`,
@@ -40,7 +41,7 @@ export function createPerfOverlay({ panel, text, copyBtn, renderer, getQuality }
   }
 
   copyBtn.addEventListener('click', async () => {
-    const txt = 'Só Mais Um — etapa 2 — medição\nAparelho/condições: (preencher)\n' + report();
+    const txt = 'Só Mais Um — etapa 3 (região Lapa) — medição\nAparelho/condições: (preencher)\n' + report();
     try {
       await navigator.clipboard.writeText(txt);
       copyBtn.textContent = 'Copiado';
@@ -54,6 +55,8 @@ export function createPerfOverlay({ panel, text, copyBtn, renderer, getQuality }
   });
 
   return {
+    stats,
+    report,
     get visible() { return !panel.hidden; },
     set visible(v) { panel.hidden = !v; },
     reset() { n = 0; head = 0; startedAt = performance.now(); },

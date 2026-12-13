@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14110f">
 <title>Só Mais Um — protótipo de movimentação</title>
-<meta name="claude:search" content="Protótipo de movimentação em primeira pessoa de um jogo 3D feito com Three.js, para jogar no celular na horizontal. Um joystick de toque à esquerda faz andar e arrastar à direita faz olhar, numa pequena cena urbana com escadaria de azulejos, rua, fachadas e colunas de viaduto. Tem um painel de desempenho com FPS e dados do aparelho.">
+<meta name="claude:search" content="Protótipo de movimentação em primeira pessoa de um jogo 3D feito com Three.js, para jogar no celular na horizontal. Um joystick de toque à esquerda faz andar e arrastar à direita faz olhar, numa pequena região inspirada na Lapa, no Rio, com escadaria de azulejos, praça com bebedouro, rua comercial com toldos, trecho sob viaduto, beco e área de descanso. Tem um painel de desempenho com FPS e dados do aparelho.">
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
 </head>
@@ -14,6 +14,8 @@
 <div id="touch"></div>
 <div id="stick-hint"></div>
 <div id="stick" hidden><div id="knob"></div></div>
+
+<div id="place" aria-live="polite"></div>
 
 <div id="hud">
   <button id="btn-quality" type="button">Qualidade: médio</button>
@@ -28,7 +30,7 @@
 <div id="start">
   <div class="card">
     <h1>Só Mais Um</h1>
-    <p class="sub">Protótipo de movimentação (etapa 2) · cena provisória</p>
+    <p class="sub">Região inicial: Lapa (etapa 3) · formas provisórias</p>
     <ul>
       <li><b>Esquerda:</b> toque e arraste para andar. Empurre até a borda para correr.</li>
       <li><b>Direita:</b> arraste para olhar.</li>
