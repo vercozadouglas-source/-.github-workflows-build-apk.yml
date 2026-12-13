@@ -84,6 +84,8 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 - APK só em marcos de validação, pedido pelo usuário. Validação do dia a dia pela versão HTML (artifact).
 - Regressão a cada entrega (`npm test` + `npm run test:all`).
 - **Não comparar FPS ao final de cada parte concluída** (pedido de 13/12/2026, depois da 11.3). Desempenho volta a ser medido em marcos (etapa de validação/celular).
+- **Dar estimativa de tempo** sempre que estiver fazendo tarefas (pedido de 13/12/2026).
+- **Recomendar o modelo a cada mudança de fase** (pedido de 13/12/2026): Opus para análise e decisão (plano, auditoria, números, bug difícil, revisão); Sonnet para executar plano aprovado (código com especificação clara, dados, testes, regressão, docs, publicar). Parar na troca de fase e dizer qual usar; quem troca é o usuário (`/model`).
 - Numeração das etapas definida pelo usuário: 8 ritmo · 9 otimização e validação · 10 expansão · 11 evolução visual, ambiental e mecânica.
 
 ### Registro histórico do estado (texto anterior, mantido)

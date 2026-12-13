@@ -68,6 +68,8 @@ Outras regiões, combate elaborado, clima avançado, economia complexa, ciclo di
 - Testar a cada etapa, no celular. Commit a cada passo que funcionar.
 - Validação rápida pela versão HTML offline (artifact). APK só em marcos de validação (workflow manual).
 - Não declarar pronto o que não foi implementado e testado. Diferenciar: implementado, parcial, planejado, não testado.
+- Dar estimativa de tempo ao fazer tarefas.
+- Modelo: a cada mudança de fase, parar e recomendar ao usuário qual usar (Opus para análise, planos e decisões; Sonnet para executar plano aprovado). Quem troca é o usuário.
 - Manter `RESUMO_TECNICO.md` atualizado: arquitetura, arquivos principais, funcionalidades prontas, problemas conhecidos, próximos passos.
 
 ## Etapas
