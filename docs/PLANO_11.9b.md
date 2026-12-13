@@ -1,6 +1,6 @@
 # Plano 11.9b: fase B dos personagens (os outros 5 NPCs com corpo procedural)
 
-Situação: **aprovado pelo usuário (as 7 decisões, 13/12/2026; inclui a aprovação do piloto).** B1 feito (commit 0eaeb39); B2 é o próximo.
+Situação: **aprovado pelo usuário (as 7 decisões, 13/12/2026; inclui a aprovação do piloto).** B1 feito (0eaeb39); B2 feito (d619d91), aguardando o portão visual 1.
 Pré-requisito: **o usuário aprovar o piloto do Seu Jorge (11.9a)**. Sem esse "sim", nada daqui começa.
 Base: `docs/PLANO_11.9a.md` (piloto), protocolo v1.1 (`docs/etapa11_personagens/`, fases B e C), `docs/ARQUITETURA_PERSONAGENS.md`,
 retratos de diálogo (`assets/portraits/`, recortados da prancha; folha em `docs/plano_11.9b/retratos.jpg`), código atual.

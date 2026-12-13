@@ -544,6 +544,16 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 - Nenhum NPC além do Jorge usa o corpo novo ainda (os looks da Cida, Bia, Tião, Neide e Damião não mudaram).
 - Pendente de ajuste no B3: o capuz vê-se alto de frente (a gola caída sobre os ombros), a mochila da Bia é um bloco liso.
 
+## Etapa 11.9b B2: Dona Cida e Bia com corpo procedural (feito; aguardando portão visual 1)
+- Looks em `src/npc/data/cida.js` e `bia.js` (`rig: 'procedural'`). Cida: corpo feminino maduro, turbante azul e lilás com nó atrás (`hatColor2`), blusa lilás de manga curta, avental claro de alças. Bia: corpo jovem e magro, cabelo crespo, regata marrom, jeans, tênis claro, mochila cinza.
+- **Malabares** (`look.juggle`): braços à frente, mãos subindo e descendo alternadas, cabeça para cima; 3 bolinhas num só desenho (`InstancedMesh`, material compartilhado) que seguem as mãos de verdade (posição do osso), em arco de uma mão à outra. Só aparecem na pose. **Na conversa ela para** (postura parada) e volta depois.
+- Capturas no mapa real (Lapa, com luz e chão de verdade): `docs/fase_b_11.9b/b2-cida.jpg`, `b2-bia.jpg`. Script genérico `tests/e2e/capturas-npc.cjs NPC` (volta de câmera, rosto, cada lugar da agenda, andando; a câmera acompanha o chão sob o NPC).
+- 2 rodadas de ajuste: turbante (era uma touca lisa; ficou mais alto, duas cores e nó); câmeras do roteiro (barraca, mirante elevado).
+- **Contagens na Lapa (emulação):** 3 NPCs procedurais = 4 desenhos (3 corpos + bolinhas), 4.366 triângulos de gente (caixas: 528; piloto: 1.846). Orçamento por corpo mantido (Cida 1.490, Bia 1.394).
+- Testes: `characters` (Jorge, Cida e Bia procedurais; os outros de caixas); e2e `animacao` com a Bia (bolinhas visíveis, acima das mãos, em movimento; somem na conversa e voltam).
+- **Teste do estalo trocado (era instável):** a medida antiga do Jorge sentando (salto de osso amostrado de fora da página) variou 0,31-0,84 rad no mesmo código. Agora amostra dentro da página a cada quadro e mede velocidade em janela de ≥ 50 ms: 9,4-12,8 rad/s em 3 rodadas (previsto ~12 para a mistura de 0,25 s); sem a mistura dá 34 (o teste pega o estalo).
+- Notado, não mexido: no mirante a Bia fica de costas para a vista (direção do nó vem da etapa 5, igual no boneco de caixas).
+
 ## Etapa 11.10: reaparecimento por zona (decisão 3 do doc de economia)
 - `src/world/respawn.js` (puro, sem Three.js). Recicláveis e mangas têm 1-2 lugares alternativos no mesmo setor (26 dos 31 itens que voltam);
   ao serem pegos, voltam num deles (hash do id + hora, sem gastar o gerador do save: os outros sorteios não mudam).
@@ -780,7 +790,7 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - 11.5: quem come cedo (aos 50) nunca vê o aviso de fome; quem espera o aviso vê (12 h em 5 dias). Medido só em simulação; confirmar com o jogo no celular.
 - 11.10: item adiado só pela distância (12 m), sem linha de visão; dá para ver um item aparecer a 13 m.
 - Itens no mundo são caixinhas coloridas (provisório), desenhadas juntas num só InstancedMesh (etapa 9).
-- Bonecos dos NPCs ainda são caixas sem rosto (provisório), **exceto o Seu Jorge** (corpo procedural, piloto 11.9a; os outros 5 aguardam a aprovação do piloto). Desde a etapa 9 cada NPC custa 6 draw calls (antes ~12).
+- Bonecos dos NPCs de Santa Teresa (Tião, Neide, Damião) ainda são caixas sem rosto (provisório); na Lapa os 3 já têm corpo procedural (11.9a/b). Desde a etapa 9 cada NPC custa 6 draw calls (antes ~12).
 - NPCs andam pelo grafo sem desviar do jogador (o jogador é que é barrado). Animação de verdade só no Seu Jorge (piloto).
 - Bug antigo do `rebind()` (etapa 5, achado no P4): **corrigido em 13/12/2026**. Salvo no meio da rota, o NPC agora retoma o caminho até o destino ao continuar (antes ficava parado onde estava e, na hora de dormir, dormia na rua). Testes novos em `tests/npc.test.js` (o primeiro falha sem a correção).
 - Chão molhado sem brilho nem reflexo (materiais Lambert, escolha de custo); materiais compartilhados: o chão sob o viaduto também escurece na chuva (11.2c).
@@ -800,7 +810,7 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 
 ## Próximos passos
 1. Usuário ver no jogo a 11.4, 11.5 e 11.10 (link do artifact) e jogar o piloto do Seu Jorge (11.9a).
-2. Depois, na ordem da auditoria: 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos). **Plano da 11.9a aprovado (6 decisões, 13/12/2026): `docs/PLANO_11.9a.md`**; P1-P5 feitos (abaixo); **aguardando o usuário jogar o piloto (Seu Jorge) e aprovar** antes da fase B (outros 5 NPCs). Plano da fase B em `docs/PLANO_11.9b.md`: **aprovado (7 decisões) em 13/12/2026**; B1 feito, B2 (Cida e Bia, portão visual 1) é o próximo. `rebind()` e balanço da fome resolvidos (ver Problemas conhecidos).
+2. Depois, na ordem da auditoria: 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos). **Plano da 11.9a aprovado (6 decisões, 13/12/2026): `docs/PLANO_11.9a.md`**; P1-P5 feitos (abaixo); **aguardando o usuário jogar o piloto (Seu Jorge) e aprovar** antes da fase B (outros 5 NPCs). Plano da fase B em `docs/PLANO_11.9b.md`: **aprovado (7 decisões) em 13/12/2026**; B1 e B2 feitos; **aguardando o portão visual 1 (Cida e Bia)** antes do B3 (Santa Teresa). `rebind()` e balanço da fome resolvidos (ver Problemas conhecidos).
 3. **Validação no celular (pendente, depende do usuário pedir o APK)**: gerar APK novo (workflow manual) com o código atual e jogar o roteiro:
    Etapa 10 (Santa Teresa, pochete A e B, atividades, Méier, viagens, salvar/continuar) e Etapa 11 (luz do dia à noite, Lua, postes,
    relógio fora, nuvens, chuva com aviso e abrigo, gotas e opção de desligar, pássaros/avião). Registrar FPS por qualidade, calor e bateria

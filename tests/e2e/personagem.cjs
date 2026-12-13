@@ -20,31 +20,36 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   await page.evaluate(() => document.querySelector('#dialog .ok')?.click());
   const fail = (m) => { errors.push(m); console.log('FALHA:', m); };
   const mem = () => page.evaluate(() => {
-    const i = SMU.renderer.info; let skinned = 0, meshes = 0, skeletons = new Set();
-    SMU.world.scene.traverse((o) => { if (o.isMesh) meshes++; if (o.isSkinnedMesh) { skinned++; skeletons.add(o.skeleton.uuid); } });
+    const i = SMU.renderer.info; let skinned = 0, meshes = 0, skeletons = new Set(), cena = new Set();
+    SMU.world.scene.traverse((o) => { if (o.geometry) cena.add(o.geometry.uuid); if (o.isMesh) meshes++; if (o.isSkinnedMesh) { skinned++; skeletons.add(o.skeleton.uuid); } });
     const r = SMU.game.npcView.stats();
-    return { regiao: SMU.world.id, geometrias: i.memory.geometries, texturas: i.memory.textures, malhas: meshes, skinned, esqueletos: skeletons.size, rotulos: document.querySelectorAll('.npc-name').length, rigs: r.rigs.join(','), npcs: r.npcs };
+    return { regiao: SMU.world.id, geometrias: i.memory.geometries, geoCena: cena.size, texturas: i.memory.textures, malhas: meshes, skinned, esqueletos: skeletons.size, rotulos: document.querySelectorAll('.npc-name').length, rigs: r.rigs.join(','), npcs: r.npcs };
   });
   const go = (rid) => page.evaluate((rid) => { const s = SMU.game.state; SMU.useRegion(rid); s.region = rid; }, rid);
   await page.waitForTimeout(500);
   const m0 = await mem(); console.log('início:', JSON.stringify(m0));
-  if (!/procedural/.test(m0.rigs) || m0.skinned !== 1) fail('Jorge não carregou com o corpo procedural: ' + JSON.stringify(m0));
+  // um corpo com esqueleto por NPC procedural da região (11.9a: só o Jorge; 11.9b: os da fase B que já entraram)
+  const procs = (m) => m.rigs.split(',').filter((r) => r === 'procedural').length;
+  if (!/procedural/.test(m0.rigs) || m0.skinned !== procs(m0) || m0.esqueletos !== procs(m0)) fail('corpos procedurais não carregaram: ' + JSON.stringify(m0));
 
   // 1) Ida e volta Lapa ⇄ Santa Teresa quatro vezes: memória e objetos voltam ao mesmo número
   const ciclos = [];
   for (let i = 0; i < 4; i++) {
     await go('santaTeresa'); await page.waitForTimeout(700);
     const st = await mem();
-    if (st.skinned !== 0 || /procedural/.test(st.rigs)) fail('corpo do Jorge ficou na região errada: ' + JSON.stringify(st));
+    if (st.skinned !== procs(st) || st.npcs !== st.rigs.split(',').length) fail('corpo ficou na região errada: ' + JSON.stringify(st));
     await go('lapa'); await page.waitForTimeout(700);
     ciclos.push(await mem());
   }
   for (const c of ciclos) console.log('volta à Lapa:', JSON.stringify(c));
   const ref = ciclos[0];
   for (const c of ciclos) {
-    if (c.geometrias !== ref.geometrias || c.malhas !== ref.malhas || c.skinned !== 1 || c.esqueletos !== 1 || c.rotulos !== ref.rotulos) fail('vazamento na ida e volta: ' + JSON.stringify(c));
+    // texturas: o esqueleto de cada corpo procedural guarda os ossos numa textura; se o corpo não for liberado ela vaza (3 por volta, medido)
+    if (c.geometrias !== ref.geometrias || c.texturas !== ref.texturas || c.geoCena !== ref.geoCena || c.malhas !== ref.malhas || c.skinned !== procs(m0) || c.esqueletos !== procs(m0) || c.rotulos !== ref.rotulos) fail('vazamento na ida e volta: ' + JSON.stringify(c));
   }
-  if (ref.geometrias > m0.geometrias + 3) fail('geometrias cresceram em relação ao início: ' + ref.geometrias + ' × ' + m0.geometrias);
+  // Vazamento = o que está na cena muda, ou a GPU cresce de uma volta para outra. O contador da GPU contra o início não serve:
+  // ele só conta o que já foi desenhado uma vez (depende do que estava na tela; medido: 98→96 antes da 11.9b, 88→92 depois, cena igual nos dois).
+  if (ref.geoCena !== m0.geoCena || ref.malhas !== m0.malhas) fail('a cena mudou em relação ao início: ' + ref.geoCena + ' × ' + m0.geoCena);
 
   // 2) Salvar e continuar: Jorge deitado na cama, o corpo volta igual
   await page.evaluate(() => { const s = SMU.game.state; s.events.clima ||= {}; for (let d = 1; d <= 4; d++) s.events.clima[d] = { tipo: 'limpo' }; s.time = 1440 + 23 * 60; Object.assign(SMU.player.pos, { x: 45.5, y: 0.15, z: 25.6 }); SMU.player.yaw = Math.PI; });
