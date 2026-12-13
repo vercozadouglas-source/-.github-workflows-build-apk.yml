@@ -4,8 +4,8 @@ Atualizar a cada etapa concluída.
 
 ## Estado
 - Etapa 1 (análise e arquitetura): concluída e aprovada (ver "Decisões").
-- Etapa 2 (protótipo de movimentação): **implementada, testada só em emulação**. Falta medir FPS em celular Android real.
-- Etapa 3 (região inicial Lapa): **implementada, testada só em emulação** (percurso automático + medição com GPU por software). Falta validar no celular.
+- Etapa 2 (protótipo de movimentação): **implementada e testada** (emulação + celular real, ver medições).
+- Etapa 3 (região inicial Lapa): **implementada e testada** em emulação (percurso automático) e no celular (Galaxy A32, 67,8 FPS no preset alto).
 
 ## Decisões (etapa 1)
 - Stack: HTML5 + JavaScript + Three.js r187 (WebGL2), tudo local em `vendor/`, sem build obrigatório.
@@ -83,7 +83,10 @@ no celular o gargalo provável é a resolução (preenchimento de pixels), que o
 ## Medições em aparelho real
 | Data | Aparelho | Navegador | Qualidade | FPS | p95 ms | Condições |
 |---|---|---|---|---|---|---|
-| (pendente) | | | | | | |
+| 13/12/2026 | Samsung Galaxy A32 (SM-A325M), Mali-G52 MC2, 8 núcleos, 4 GB, Android 13 | WebView do app Claude (Chrome 158), link de artifact | alto (pixelRatio 2, buffer 1672x646) | 67,8 (média 10 s) | 16,7 (pior 56,8) | Etapa 3, na praça, 6/6 setores visíveis, 47 draw calls, 6.542 triângulos, heap JS 26 MB, bateria 19% |
+
+Conclusão: no celular intermediário de referência a etapa 3 roda acima de 60 FPS no preset mais alto.
+O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a stack fica (Godot não é necessário).
 
 ## Problemas conhecidos
 - Texturas em baixa resolução e não seamless: emendas visíveis em pisos grandes.
@@ -95,6 +98,4 @@ no celular o gargalo provável é a resolução (preenchimento de pixels), que o
 - `file://` não funciona (módulos ES exigem HTTP); no APK (Capacitor) não será problema.
 
 ## Próximos passos
-1. Medir no celular (preencher a tabela "aparelho real" com o "Copiar relatório"), de preferência no mirante e na praça.
-2. Ajustar sensibilidade/velocidades conforme o teste real.
-3. Etapa 4: ciclo de sobrevivência (fome, sede, cansaço, saúde, coleta, inventário, uso de itens, descanso) usando os pontos de interesse.
+1. Etapa 4: ciclo de sobrevivência (fome, sede, cansaço, saúde, coleta, inventário, uso de itens, descanso) usando os pontos de interesse.
