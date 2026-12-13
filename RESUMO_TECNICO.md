@@ -33,7 +33,7 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 | 11.2b Clima / chuva de dia | 95fcc87 | sim | sim | **não** | plano e números aprovados |
 | 11.2c Chuva visível | b91ab05 | sim | sim | **não** | pacote liberado |
 | 11.3 Pássaros e aviões | 7adacf7 | sim | sim | **não** | pacote liberado |
-| 11.4 Preenchimento do mapa | 11.4a Lapa: sim | unidade + regressão (emulação) | não | proposta aprovada 13/12/2026 | **11.4a Lapa implementada**; 11.4b (Santa Teresa e Méier) a fazer |
+| 11.4 Preenchimento do mapa | 11.4a Lapa e 11.4b Santa Teresa/Méier: sim | unidade + regressão 26/26 (emulação) | não | proposta aprovada 13/12/2026; construção ainda não vista pelo usuário | **11.4 implementada** (3c81dd1, 59e4036) |
 | 11.5-11.10 | — | não | — | — | planejados (`docs/AUDITORIA_11.0.md`) |
 
 ### Etapa 10 (10.1-10.4): situação real
@@ -50,12 +50,12 @@ headless com GPU por software (não substitui celular) · **validado no celular*
   3) dinheiro como valor + comprador de recicláveis, números antes do código: sim (planejado, 11.5/11.10);
   4) personagens = alternativa A, em código, prontos para GLB (contrato em `docs/ARQUITETURA_PERSONAGENS.md`; **planejado** para 11.9a, nada construído).
 - **A Etapa 11 não está só na 11.1a**: 11.1 (a-d), 11.2 (a-c) e 11.3 estão implementadas e testadas em emulação. Nenhuma foi vista no celular.
-- Em andamento: 11.4. Proposta (`docs/PROPOSTA_11.4.md`) aprovada pelo usuário em 13/12/2026: preenchimento por região, comida grátis reduzida já no 11.4, sem expansão do mapa agora. 11.4a (Lapa) implementada; 11.4b (Santa Teresa e Méier) é a próxima.
+- Em andamento: 11.4. Proposta (`docs/PROPOSTA_11.4.md`) aprovada pelo usuário em 13/12/2026: preenchimento por região, comida grátis reduzida já no 11.4, sem expansão do mapa agora. 11.4a (Lapa) e 11.4b (Santa Teresa e Méier) implementadas e testadas em emulação; falta o usuário ver no jogo. Próximo: 11.10 + 11.5 (documento de economia com números antes do código).
 - Pedido de material aberto: medição de linha de base no Galaxy A32 (opcional; ver auditoria).
 - Cena antes/depois de cada pacote: `docs/CENA_ATUAL.md`. Referência de personagens: `docs/etapa11_personagens/` (só referência; protocolo v1.1).
 
 ### Regressão (estado atual do código, commit 7adacf7)
-- Regressão completa forçada (`node scripts/test-runner.mjs --all --jobs=3`, 13/12/2026, 499 s): **26 aprovados, 0 falhas, 0 pulados**.
+- Regressão completa forçada (`node scripts/test-runner.mjs --all --jobs=3`), 13/12/2026: **26 aprovados, 0 falhas, 0 pulados** em dois momentos: código da 11.3 (499 s) e código da 11.4b, commit 59e4036 (494 s, `npm test` 93/93). A tabela abaixo vale para os dois; na 11.4 a categoria "mundo" ganhou o teste `mapFill`.
 
 | Categoria | unidade | navegador (e2e) | resultado |
 |---|---|---|---|
@@ -475,6 +475,15 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 - Custo (emulação, não é FPS): Lapa 113 → 131 malhas, 9.330 → 11.022 triângulos, 44 → 48 materiais; vista praça → viaduto 25 → 34 draw calls.
 - Teste novo `tests/mapFill.test.js` (categoria "mundo" da regressão): comida da Lapa entre 1,3× e 1,7× o consumo, ST abaixo de 1×; recicláveis ≥ 40/dia; nada novo com colisão nas ligações do grafo dos NPCs (2 encostos antigos listados); "Olhar" não muda a mochila.
 - Correção de teste: `tests/e2e/clouds.cjs` falhava às vezes quando o dia 2 era sorteado nublado/chuva (8h ficava ≥ 0,7). Agora fixa o dia 2 limpo nesse trecho. Era instabilidade do teste desde 11.2b, não da 11.4.
+
+### 11.4b: Santa Teresa e Méier (mesma proposta aprovada)
+- Santa Teresa: ponto do bonde coberto (também abriga da chuva) e canteiro com árvore no Largo, orelhão, vasos; fundo da feirinha com caixotes, sacos, contêiner e carrinho guardado (lugar da futura "xepa" do 11.5); lixeira e vaso na ladeira; banco virado para a vista e vasos no mirante. Tudo conferido contra o grafo dos NPCs (teste `mapFill`, sem encostos novos).
+- Méier (provisório, preenchimento leve): banca de jornal, camelô (pano com mercadoria), lixeiras e sacos nas calçadas; 4 recicláveis.
+- Vazio medido (mesma regra, auditoria atualizada para contar cobertura pequena como marco): Largo 19% → 8%, feirinha 18% → 2%, ladeira 13% → 1%, mirante 11% → 2%, Méier 9% → 1%. As metas da proposta (~12%) foram superadas; sobra só o miolo do largo, onde passam os NPCs.
+- Recicláveis/dia: Santa Teresa 14 → 23; Méier 0 → 6. Comida inalterada (ST ≈ 36 de fome/dia, Méier 0). Itens novos: `st-papelao-3/4`, `st-garrafa-3/4`, `me-garrafa-1/2`, `me-papelao-1/2`.
+- Nota de método: a auditoria da 11.4a contava só peças grossas; a regra nova (cobertura ≤ 12 m² conta) muda o "antes" do Méier de 24% para 9% e a rua comercial da Lapa de 5% para 0%. Comparações da 11.4b usam a regra nova nos dois lados.
+- Capturas: `docs/proposta_11.4/depois-santaTeresa-meier.png`.
+- Ainda não medido: draw calls/triângulos de Santa Teresa e Méier antes/depois (medi só a Lapa).
 
 ## Testes feitos
 - Chromium headless (Playwright), viewport 860x400 com toque emulado, GPU por software (SwiftShader):
