@@ -1,0 +1,38 @@
+{
+  "project": "Só Mais Um",
+  "pack_version": "0.1",
+  "format": "PNG/JPG",
+  "contents": {
+    "atlases": [
+      "atlases/texture_atlas_12.png",
+      "atlases/world_characters_props_ui_atlas.png",
+      "atlases/environment_characters_props_atlas.png"
+    ],
+    "individual_textures": [
+      "asphalt_gritty.jpg",
+      "azulejo_blue_floral.jpg",
+      "brick_old_red.jpg",
+      "cobblestone_moss.jpg",
+      "concrete_cracked.jpg",
+      "concrete_stained.jpg",
+      "corrugated_metal_rust.jpg",
+      "plaster_blue_worn.jpg",
+      "plaster_green_worn.jpg",
+      "plaster_yellow_worn.jpg",
+      "portuguese_pavement_wave.jpg",
+      "wood_weathered.jpg"
+    ],
+    "references": [
+      "references/reference_board_01.png",
+      "references/reference_board_02.png"
+    ]
+  },
+  "limitations": [
+    "2D image assets only",
+    "no 3D meshes or rigs",
+    "no animation clips",
+    "no complete PBR texture sets",
+    "atlas backgrounds are not transparent",
+    "texture tiles are not guaranteed seamless"
+  ]
+}
