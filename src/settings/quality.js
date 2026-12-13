@@ -10,12 +10,18 @@ export const PRESETS = {
 };
 export const ORDER = ['baixo', 'medio', 'alto'];
 
+/** Neblina acompanha a distância de renderização (também chamada ao trocar de região: cena nova). */
+export function applyFog(scene, name) {
+  const q = PRESETS[name] || PRESETS.medio;
+  if (scene.fog) { scene.fog.near = q.far * 0.35; scene.fog.far = q.far; }
+}
+
 export function applyQuality(name, { renderer, camera, scene }) {
   const q = PRESETS[name] || PRESETS.medio;
   renderer.setPixelRatio(q.pixelRatio());
   camera.far = q.far;
   camera.updateProjectionMatrix();
-  if (scene.fog) { scene.fog.near = q.far * 0.35; scene.fog.far = q.far; }
+  applyFog(scene, name);
   setNpcNear(q.npcNear);
   return q;
 }

@@ -36,6 +36,15 @@ export function faint(state) {
   return { why, gotWater, hours: 8 };
 }
 
+/** Viagem (ônibus): o tempo passa sentado, com fome e sede caindo como no resto do jogo. */
+export function travel(state, minutes) {
+  for (let left = minutes; left > 0; left -= 15) {
+    const m = Math.min(15, left);
+    tickNeeds(state, m / 60, { resting: 'sentado' });
+    state.time += m;
+  }
+}
+
 // Itens no mundo: disponível se não houver horário de reaparecimento no futuro.
 export const pickupAvailable = (state, id) => !(state.world.pickups[id] > state.time);
 export function markTaken(state, p) { state.world.pickups[p.id] = state.time + p.respawnH * 60; }

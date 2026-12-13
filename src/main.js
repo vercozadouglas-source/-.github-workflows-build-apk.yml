@@ -4,11 +4,13 @@ import { initTouch } from './input/touch.js';
 import { initKeyboard } from './input/keyboard.js';
 import { createPlayer, updatePlayer } from './player/controller.js';
 import { createFpCamera } from './camera/fpCamera.js';
-import { LAPA, buildRegion } from './world/region.js';
+import { buildRegion, disposeRegion } from './world/region.js';
+import { REGIONS, DEFAULT_REGION, regionDef } from './world/regions.js';
+import { createMaterials } from './world/textures.js';
 import { createSectorManager } from './world/sectorManager.js';
 import { createLocationToast } from './ui/locationToast.js';
 import { loadSettings, saveSettings, DEFAULTS } from './settings/settings.js';
-import { applyQuality, ORDER, PRESETS } from './settings/quality.js';
+import { applyQuality, applyFog, ORDER, PRESETS } from './settings/quality.js';
 import { createPerfOverlay } from './ui/perfOverlay.js';
 import { enterLandscape } from './ui/orientation.js';
 import { createGameplay, createState } from './core/gameplay.js';
@@ -41,17 +43,28 @@ try {
 }
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 70);
 
-// Mundo
+// Mundo: texturas carregadas uma vez; só a região atual fica montada (ao viajar, a anterior é desmontada).
 const status = $('start-status');
-const world = buildRegion(LAPA, 'assets/textures/', (done, total, failed) => {
+const mats = createMaterials('assets/textures/', (done, total, failed) => {
   status.textContent = failed ? `textura não carregou: ${failed}` : (done < total ? `texturas ${done}/${total}` : 'pronto');
 });
-const { scene, colliders, spawn } = world;
-const sectorMgr = createSectorManager(world.sectors);
+let world = null, sectorMgr = null, game = null;
+function useRegion(id) {
+  const def = regionDef(id);
+  if (world?.id === def.id) return world;
+  if (world) { game?.unbindRegion(); disposeRegion(world); }
+  world = buildRegion(def, mats);
+  sectorMgr = createSectorManager(world.sectors);
+  applyFog(world.scene, settings.quality);
+  game?.bindRegion(world);
+  return world;
+}
+useRegion(DEFAULT_REGION);
 const toast = createLocationToast($('place'));
 
 // Estado (dados) separado da renderização
 const actions = createActions();
+const spawn = world.spawn;
 const player = createPlayer(spawn.x, spawn.y, spawn.z, spawn.yaw);
 const fpCam = createFpCamera(camera, player);
 
@@ -62,14 +75,16 @@ initKeyboard(actions);
 const audio = createAudio(settings);
 let playing = false;
 const settingsPanel = $('settings');
-const game = createGameplay({ $, world, scene, player, actions, camera, sfx: (n) => audio.sfx(n), extraPause: () => !settingsPanel.hidden || !$('fatal').hidden });
+game = createGameplay({ $, player, actions, camera, sfx: (n) => audio.sfx(n), extraPause: () => !settingsPanel.hidden || !$('fatal').hidden,
+  onTravel: (id) => useRegion(id) });
+game.bindRegion(world);
 const dialog = createDialog($('dialog'));
 
 // Configurações (no menu e no jogo)
 $('btn-opts').innerHTML = ICONS.gear;
 const qBtn = $('btn-quality');
 function setQuality(name, persist = true) {
-  const q = applyQuality(name, { renderer, camera, scene });
+  const q = applyQuality(name, { renderer, camera, scene: world.scene });
   settings.quality = name; if (persist) saveSettings(settings);
   qBtn.textContent = q.label;
   perf?.reset();
@@ -102,7 +117,7 @@ $('btn-opts').addEventListener('click', () => { audio.sfx('click'); openSettings
 const perf = createPerfOverlay({
   panel: $('perf-panel'), text: $('perf-text'), copyBtn: $('btn-copy'),
   renderer, getQuality: () => PRESETS[settings.quality]?.label || settings.quality,
-  getExtra: () => `setores visíveis ${sectorMgr.stats.visible}/${world.sectors.length} · colisores ${colliders.length} · local ${sectorMgr.current?.name || '-'}`,
+  getExtra: () => `região ${world.name} · setores visíveis ${sectorMgr.stats.visible}/${world.sectors.length} · colisores ${world.colliders.length} · local ${sectorMgr.current?.name || '-'}`,
 });
 perf.visible = settings.showPerf;
 $('btn-perf').addEventListener('click', () => {
@@ -159,7 +174,13 @@ function refreshMenu() {
 }
 async function startGame(data) {
   audio.unlock(); audio.sfx('click');
-  game.load(data ? data.state : createState(), data ? data.player : { x: spawn.x, y: spawn.y, z: spawn.z, yaw: spawn.yaw });
+  // Região do save (saves antigos: Lapa). Região que não existe mais: volta ao começo da Lapa.
+  const known = data && REGIONS[data.state.region || DEFAULT_REGION];
+  const st = data ? data.state : createState();
+  if (data && !known) st.region = DEFAULT_REGION;
+  useRegion(st.region || DEFAULT_REGION);
+  const sp = world.spawn;
+  game.load(st, known ? data.player : { x: sp.x, y: sp.y, z: sp.z, yaw: sp.yaw });
   fpCam.snap?.();
   menu.hidden = true; settingsPanel.hidden = true;
   playing = true; document.body.classList.add('playing');
@@ -172,6 +193,7 @@ async function startGame(data) {
 }
 function backToMenu() {
   save();
+  useRegion(DEFAULT_REGION);   // o menu passeia pela praça da Lapa
   playing = false; document.body.classList.remove('playing'); settingsPanel.hidden = true; menuT = 0;
   refreshMenu();
   menu.hidden = false;
@@ -239,7 +261,7 @@ function frame(now) {
     let left = dt;
     while (left > 1e-6) {
       const h = Math.min(STEP, left);
-      updatePlayer(player, actions, colliders, h);
+      updatePlayer(player, actions, world.colliders, h);
       left -= h;
     }
   } else {
@@ -261,10 +283,11 @@ function frame(now) {
   }
   const entered = sectorMgr.update(dt, playing ? player.pos : camera.position, camera.far + 10);
   if (entered && playing) toast.show(entered.name);
-  renderer.render(scene, camera);
+  renderer.render(world.scene, camera);
   if (playing) perf.frame(dtMs, now);
 }
 requestAnimationFrame(frame);
 
 // Ganchos de depuração (inspeção no console / testes automatizados)
-window.SMU = { player, actions, renderer, settings, colliders, sectorMgr, perf, world, setQuality, game, audio, save, get playing() { return playing; } };
+window.SMU = { player, actions, renderer, settings, perf, setQuality, game, audio, save, useRegion,
+  get world() { return world; }, get colliders() { return world.colliders; }, get sectorMgr() { return sectorMgr; }, get playing() { return playing; } };

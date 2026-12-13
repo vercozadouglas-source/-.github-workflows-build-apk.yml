@@ -82,7 +82,7 @@ Outras regiões, combate elaborado, clima avançado, economia complexa, ciclo di
 9. Otimização e validação (testes técnicos, FPS, estabilidade, compatibilidade Android, funcionamento offline; empacotamento APK)
 10. Expansão (novas regiões, personagens, histórias, atividades e conteúdos)
 
-Começar pela etapa 1 e seguir em ordem. Etapas 1 a 9 implementadas; APK de teste rodou bem no celular (sem números de desempenho registrados ainda).
+Começar pela etapa 1 e seguir em ordem. Etapas 1 a 9 implementadas; APK de teste rodou bem no celular (sem números de desempenho registrados ainda). Etapa 10 em fatias: 10.1 (várias regiões; 2ª região = Méier) implementada, falta testar no celular.
 
 ## Critérios de aceitação
 

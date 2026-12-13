@@ -4,6 +4,7 @@ import { START_MINUTES } from './clock.js';
 export function createState(seed = (Math.random() * 2 ** 32) >>> 0) {
   return {
     version: 1,
+    region: 'lapa',                                          // região onde a pessoa está (src/world/regions.js)
     time: START_MINUTES,                                     // minutos de jogo
     needs: { sede: 80, fome: 75, energia: 85, saude: 100 },  // 0..100 (100 = bem)
     health: { causes: {} },                                  // perda de saúde acumulada por causa

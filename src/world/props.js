@@ -108,3 +108,14 @@ export function barTable(b, x, z, y = S) {
 export function rail(b, mat, x0, z0, x1, z1, y, h = 1.0) {
   b.box(mat, x0, y, z0, x1, y + h, z1);
 }
+
+/** Ponto de ônibus: dois postes, cobertura, painel de fundo e placa. face '+z' ou '-z' = para onde fica a rua. */
+export function busStop(b, x, z, face = '-z', y = S) {
+  const s = face === '-z' ? 1 : -1;                    // fundo do abrigo fica do lado oposto à rua
+  const back = z + 0.9 * s;
+  for (const px of [x - 1.4, x + 1.4]) b.box('steel', px - 0.05, y, back - 0.05, px + 0.05, y + 2.5, back + 0.05);
+  b.box('glass', x - 1.5, y + 0.3, back - 0.03, x + 1.5, y + 2.2, back + 0.03);
+  b.box('steel', x - 1.6, y + 2.5, z - 0.8, x + 1.6, y + 2.6, z + 0.8, false);
+  b.box('wood', x - 1.2, y + 0.45, back - 0.4 * s - 0.15, x + 1.2, y + 0.5, back - 0.4 * s + 0.15, false);
+  b.box('awningY', x + 1.2, y + 2.6, z - 0.75 * s - 0.03, x + 1.9, y + 3.1, z - 0.75 * s + 0.03, false);   // placa "ÔNIBUS"
+}

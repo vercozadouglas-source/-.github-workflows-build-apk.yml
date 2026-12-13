@@ -1,4 +1,4 @@
-import { S, building, barTable, bin, lamp } from '../props.js';
+import { S, building, barTable, bin, lamp, busStop } from '../props.js';
 
 // Rua comercial: asfalto (y = 0), calçada sul, lojas com toldos. Atravessa por baixo do viaduto.
 export default {
@@ -21,6 +21,9 @@ export default {
     for (const x of [-27, -24.5, 9, 11.5]) barTable(b, x, 19.6);
     for (const x of [-38, -14, 20, 34]) bin(b, x, 18.6);
     for (const x of [-40, -26, -12, 2, 16, 30]) lamp(b, x, 18.4);
+
+    // Ponto de ônibus para o Méier (portal da região, ver regions/lapa.js)
+    busStop(b, 26.5, 19.5, '-z');
 
     // Fim da rua a oeste
     building(b, 'brick', -56, 10, -45, 36, 9, '+x', { door: false });

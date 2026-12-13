@@ -94,5 +94,15 @@ export function createNpcSim(profiles, state) {
     for (const e of list) { e.s = state.npcs[e.id]; e.slot = slotAt(e.profile.agenda, state.time); e.path = []; e.moving = false; }
   }
 
-  return { list, byId, update, findNpc, rebind };
+  /** Depois de um tempo fora da região (viagem): cada NPC já está no lugar que a agenda manda agora. */
+  function settle() {
+    for (const e of list) {
+      e.slot = slotAt(e.profile.agenda, state.time);
+      const n = NODES[e.slot.spot];
+      Object.assign(e.s, { spot: e.slot.spot, x: n.x, z: n.z, yaw: n.yaw ?? e.s.yaw });
+      e.path = []; e.moving = false;
+    }
+  }
+
+  return { list, byId, update, findNpc, rebind, settle };
 }

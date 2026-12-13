@@ -10,6 +10,7 @@ const SCENES = {
   viaduto:      { lp: 320,  noise: 0.16, hum: 0.09, cars: 0.8 },
   beco:         { lp: 480,  noise: 0.05, hum: 0,    cars: 0.2 },
   descanso:     { lp: 600,  noise: 0.06, hum: 0,    cars: 0.2 },
+  meierRua:     { lp: 1200, noise: 0.13, hum: 0,    cars: 1 },
   menu:         { lp: 700,  noise: 0.07, hum: 0,    cars: 0.4 },
 };
 

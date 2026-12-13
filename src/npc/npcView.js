@@ -121,6 +121,14 @@ export function createNpcView(scene, sim, staticColliders, camera, labelsRoot) {
 
   const tmp = new THREE.Vector3();
   return {
+    /** Ao sair da região: tira bonecos e nomes (geometrias liberadas; material compartilhado fica). */
+    dispose() {
+      for (const v of views) {
+        v.root.traverse((o) => { o.geometry?.dispose(); if (o.material && o.material !== NPC_MAT) o.material.dispose(); });
+        v.root.removeFromParent(); v.label.remove();
+      }
+      views.length = 0;
+    },
     update(dt, t, playerPos) {
       for (const v of views) {
         const { e, root, label } = v;

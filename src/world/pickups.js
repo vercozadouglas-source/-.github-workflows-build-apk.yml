@@ -10,6 +10,8 @@ const SIZE = { garrafa_vazia: [0.1, 0.3, 0.1], manga: [0.14, 0.12, 0.14], pao: [
   marmita: [0.2, 0.07, 0.15] };
 
 export function createPickupMeshes(scene, pickups) {
+  // Região sem itens: nada a desenhar (sem cor por instância o shader ajustado abaixo não compila).
+  if (!pickups.length) return { sync() {}, dispose() {} };
   // Brilho leve na cor do próprio item (como antes): emissive multiplicado pela cor da instância.
   const mat = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x404040 });
   mat.onBeforeCompile = (sh) => {
@@ -30,6 +32,7 @@ export function createPickupMeshes(scene, pickups) {
   scene.add(mesh);
   const vis = [];
   return {
+    dispose() { mesh.removeFromParent(); mesh.geometry.dispose(); mat.dispose(); mesh.dispose(); },
     sync(state) {
       let changed = false;
       pickups.forEach((p, i) => {

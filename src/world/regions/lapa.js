@@ -1,0 +1,49 @@
+import escadaria from '../sectors/escadaria.js';
+import praca from '../sectors/praca.js';
+import ruaComercial from '../sectors/ruaComercial.js';
+import viaduto from '../sectors/viaduto.js';
+import beco from '../sectors/beco.js';
+import descanso from '../sectors/descanso.js';
+import { LAPA_NPCS } from '../../npc/index.js';
+
+// Região inicial "Lapa" (~110 x 80 m). Cada setor monta o próprio grupo de malhas e colisores;
+// novas regiões seguem o mesmo formato (lista de setores + ambiente + ponto inicial).
+export const LAPA = {
+  id: 'lapa',
+  name: 'Lapa',
+  npcs: LAPA_NPCS,
+  // Onde a pessoa acorda depois de desmaiar nesta região (área de descanso, de frente para a marquise).
+  wake: { x: -47, y: 0.15, z: -19.5, yaw: 0 },
+  sectors: [praca, escadaria, ruaComercial, viaduto, beco, descanso],
+  spawn: { x: 0, y: 0.15, z: 2, yaw: 0 },
+  // Pontos de interesse fixos (os bancos se registram sozinhos ao serem construídos)
+  pois: [
+    { id: 'bebedouro-praca', type: 'agua', sector: 'praca', x: 8, y: 0.15, z: -2 },
+    { id: 'abrigo-zinco', type: 'abrigo', sector: 'viaduto', x: 46.4, y: 0.15, z: -8 },
+    { id: 'marquise-2', type: 'descanso', sector: 'descanso', x: -46.5, y: 0.15, z: -24.2 },
+    { id: 'mirante-leste', type: 'vista', sector: 'escadaria', x: 7.5, y: 6.97, z: -15 },
+    { id: 'mirante-oeste', type: 'vista', sector: 'escadaria', x: -7.5, y: 6.97, z: -15 },
+    // Ponto de ônibus na rua comercial: leva ao Méier (região 2). Passagem ainda sem custo (PROVISÓRIO, ver etapa 10.2).
+    { id: 'onibus-meier', type: 'portal', sector: 'ruaComercial', x: 26.5, y: 0.15, z: 19.5,
+      to: 'meier', minutes: 40, label: 'Pegar o ônibus para o Méier',
+      text: 'O ônibus sobe pela Mem de Sá, pega a Presidente Vargas e segue para o subúrbio. Uns 40 minutos sacolejando.',
+      spot: { x: 1.8, y: 0.15, z: 5.2, yaw: 0 } },
+  ],
+  // Itens coletáveis (PROVISÓRIOS: caixinhas coloridas). respawnH = horas de jogo até reaparecer.
+  pickups: [
+    { id: 'manga-1', item: 'manga', x: -5.5, y: 0.15, z: -4.2, respawnH: 8 },
+    { id: 'manga-2', item: 'manga', x: -10.5, y: 0.15, z: -6.4, respawnH: 8 },
+    { id: 'manga-3', item: 'manga', x: -7.2, y: 0.15, z: -2.5, respawnH: 10 },
+    { id: 'garrafa-1', item: 'garrafa_vazia', x: -37.2, y: 0.15, z: 18.9, respawnH: 6 },
+    { id: 'garrafa-2', item: 'garrafa_vazia', x: 42.3, y: 0.15, z: -21, respawnH: 6 },
+    { id: 'pao-1', item: 'pao', x: -47, y: 0.63, z: -17, respawnH: 12 },
+    { id: 'feijao-1', item: 'lata_feijao', x: -43.5, y: 0.85, z: -24.4, respawnH: 16 },
+    { id: 'papelao-1', item: 'papelao', x: 20.5, y: 0.15, z: 20.3, respawnH: 4 },
+    { id: 'papelao-2', item: 'papelao', x: -30.5, y: 0.15, z: 20.3, respawnH: 4 },
+    { id: 'papelao-3', item: 'papelao', x: 41.5, y: 0.15, z: -19.5, respawnH: 4 },
+    { id: 'pano-1', item: 'pano', x: -38.6, y: 0.85, z: -0.8, respawnH: 12 },
+    // Só aparece quando o evento da marmita acontece (src/events/events.js).
+    { id: 'marmita-1', item: 'marmita', x: -8, y: 0.63, z: -1.2, respawnH: 100000 },
+    { id: 'curativo-1', item: 'curativo', x: 22, y: 0.63, z: 0.6, respawnH: 24 },
+  ],
+};

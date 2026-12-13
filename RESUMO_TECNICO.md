@@ -14,6 +14,9 @@ Atualizar a cada etapa concluída.
   **Implementado e testado em emulação** (36 testes + regressão das etapas 3-7). **Falta jogar no celular para confirmar o equilíbrio.**
 - Etapa 9 (otimização e validação): APK de teste com Capacitor 8 compilado no GitHub Actions e publicado no Release `teste-android`;
   validação em emulação (estabilidade longa, perda de contexto gráfico, arquivos do APK sem internet); otimizações medidas. **Testado no celular pelo usuário (13/12/2026): APK instalou e "rodou liso".** Sem números de FPS, calor e bateria registrados; o relatório de desempenho por qualidade segue pendente (roteiro em `docs/TESTE_ANDROID.md`).
+- Etapa 10 (expansão), em fatias. **10.1 (várias regiões) implementada e testada em emulação**; falta testar no celular.
+  Segunda região escolhida pelo usuário: **Méier** (rua de prédios). Na 10.1 o Méier é só um trecho de rua PROVISÓRIO para testar a troca;
+  conteúdo (NPCs, itens, água, abrigo) é a 10.2. Depois: 10.3 pessoas e histórias, 10.4 atividades.
 - Numeração nova das etapas (definida pelo usuário): 8 ritmo e balanceamento · 9 otimização e validação (testes técnicos, FPS, estabilidade, Android, offline) · 10 expansão.
 
 ## Decisões (etapa 1)
@@ -57,6 +60,11 @@ Atualizar a cada etapa concluída.
 - `src/events/events.js`: eventos do mundo (garoa, marmita, pão da Dona Cida, Bia divide; ser acordado ao relento)
 - `src/core/rng.js`: sorteio determinístico com a semente guardada no estado (save reproduzível, testes fixam a semente)
 - `tests/missions.test.js`: missão (2 caminhos, licença revogada) e eventos
+- `src/world/regions.js`: registro de regiões (`REGIONS`, padrão Lapa). Nova região = arquivo em `src/world/regions/` + uma linha aqui
+- `src/world/regions/lapa.js`: definição da Lapa (setores, pontos de interesse, itens, NPCs, ponto de acordar, ônibus para o Méier)
+- `src/world/regions/meier.js`: Méier (etapa 10.1: rua com prédios e ponto de ônibus de volta; PROVISÓRIO)
+- `src/world/region.js`: `buildRegion` (monta UMA região, com cena própria) e `disposeRegion` (libera as malhas; texturas compartilhadas ficam)
+- `tests/regions.test.js`: portais, ids únicos entre regiões, viagem, NPCs na volta, save com região
 - `src/save/save.js`: salvar/carregar/validar/apagar (localStorage, prefixo `somaisum.`); resumo "Dia 2 · 06:10 · Sob o viaduto"
 - `src/audio/audio.js`: áudio PROVISÓRIO sintetizado com Web Audio (sem arquivos): ambiente por setor, carros ao longe, garoa, passos, sons de ação
 - `src/ui/dialog.js`: diálogo com confirmação (botão principal + cancelar)
@@ -177,6 +185,18 @@ Atualizar a cada etapa concluída.
 - Presets de qualidade (resolução interna 0,75/1/até 2; distância 45/70/110 m). Sombras e antialiasing desligados.
 - Painel de desempenho com dados do aparelho.
 
+## Etapa 10.1: várias regiões (como funciona)
+- Só a região atual fica montada. Ao viajar: tela escura com o texto do trajeto → o tempo passa sentado (40 min, fome/sede caem normalmente)
+  → a região nova é montada e a anterior desmontada (geometrias liberadas) → a pessoa aparece no ponto de chegada.
+- Texturas são carregadas uma vez (`createMaterials` no `main.js`) e servem a todas as regiões.
+- Portal = ponto de interesse `type: 'portal'` com `to`, `minutes`, `label`, `text`, `spot`. Hoje: ponto de ônibus na rua comercial da Lapa ↔ ponto no Méier.
+  Passagem sem custo por enquanto (PROVISÓRIO; a 10.2 decide se custa dinheiro/horário).
+- `state.region` guarda onde a pessoa está; saves antigos (sem região) carregam na Lapa; região desconhecida volta ao começo da Lapa.
+- O menu sempre mostra a praça da Lapa (ao voltar ao menu do Méier, a Lapa é remontada).
+- NPCs pertencem à região (`npcs` na definição). Confiança e memória de todos ficam no estado mesmo longe. Ao voltar de viagem,
+  cada NPC já está no lugar que a agenda manda (`sim.settle`). Desmaio: acorda no ponto `wake` da região atual.
+- Limite atual: o grafo de caminhos dos NPCs (`navgraph.js`) ainda é só da Lapa; NPCs do Méier (10.3) vão precisar de um grafo por região.
+
 ## Testes feitos
 - Chromium headless (Playwright), viewport 860x400 com toque emulado, GPU por software (SwiftShader):
   joystick + olhar com dois dedos ao mesmo tempo, subida da escada até y = 2,19 m, parada na parede do patamar e na parede oeste, aviso em retrato. Sem erros no console.
@@ -240,6 +260,14 @@ Atualizar a cada etapa concluída.
   - Perda de contexto simulada (`WEBGL_lose_context`): salvou, mostrou o aviso, recuperou com texturas; perda sem volta: ofereceu recarregar e o "Continuar" retomou.
   - `www/` (só os arquivos do APK) rodado no navegador offline: missão completa e salvar/continuar funcionam; conferência offline sem endereços externos.
   - Regressão completa (etapas 3-8) com 0 erros. Corrigido durante a etapa: erro de shader nos itens instanciados (cor por instância é vec4 no Three r187).
+
+- Etapa 10.1 (13/12/2026):
+  - `npm test`: 42 testes (6 novos em `tests/regions.test.js`).
+  - Navegador (860x400 e 640x360): Lapa → ônibus → Méier → salvar e voltar ao menu → recarregar → Continuar (volta no Méier) → ônibus → Lapa
+    (NPCs nos lugares da agenda). Viagem = 40 min de jogo. 10 viagens seguidas de ida e volta: geometrias, texturas (11), objetos de cena (134)
+    e nomes de NPC (3) iguais antes e depois, heap 15-17 MB. 0 erros, 0 endereços externos.
+  - Regressão das etapas 3-9 (percurso, sobrevivência, conversas, missão A e B, salvar/apagar, ritmo, perda de contexto): passam, 0 erros.
+  - Méier provisório: 21 draw calls (Lapa: 51-56). FPS não medido à parte (cena bem mais leve que a Lapa).
 
 ## Medições em emulação (não representam celular)
 Chromium headless, GPU por software (SwiftShader, Vulkan), CPU Xeon 2,1 GHz 4 núcleos, janela 860x400, dpr 1.
@@ -308,5 +336,6 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 1. Jogar no celular no ritmo 1,5 e comparar com o original (fome/sede ao andar, tempo para a missão do 1º dia, NPCs andando a 1,73 m/s);
    testar também conversas, missão, menu, salvar/fechar o app/continuar, apagar, som e FPS com NPCs visíveis.
 2. Etapa 9: APK validado no celular ("rodou liso"). Falta registrar FPS por qualidade, calor e bateria (botão "Copiar relatório") para fechar a medição.
-3. Etapa 10: expansão (regiões, personagens, histórias, atividades).
+3. Etapa 10.1 no celular: pegar o ônibus na rua comercial (perto da esquina leste, ponto com placa amarela), ver o Méier, salvar lá, fechar e continuar, voltar.
+   Depois: 10.2 conteúdo do Méier (setores, água, abrigo, itens, passagem), 10.3 pessoas e histórias, 10.4 atividades.
 4. Etapa de arte (pedido do usuário, depois da parte jogável): personagens com formas arredondadas e rosto simples; depois avaliar modelos .glb locais. Medir FPS a cada passo.

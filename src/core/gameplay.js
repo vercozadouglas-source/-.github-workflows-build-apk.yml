@@ -1,5 +1,5 @@
 import { createState } from './state.js';
-import { createSurvival, faint } from './survival.js';
+import { createSurvival, faint, travel } from './survival.js';
 import { movementLimits } from '../needs/needs.js';
 import { sleep, sleepPlace, PLACE_TEXT } from '../needs/rest.js';
 import { useItem, discardItem } from '../inventory/inventory.js';
@@ -10,8 +10,8 @@ import { createHud } from '../ui/hud.js';
 import { createDialog } from '../ui/dialog.js';
 import { createInventoryPanel } from '../ui/inventoryPanel.js';
 import { ICONS } from '../ui/icons.js';
-import { LAPA_NPCS } from '../npc/index.js';
-import { createNpcSim } from '../npc/npcs.js';
+import { ALL_NPCS } from '../npc/index.js';
+import { createNpcSim, initNpcState } from '../npc/npcs.js';
 import { createNpcView } from '../npc/npcView.js';
 import { openConversation, choose } from '../npc/dialogue.js';
 import { createDialoguePanel } from '../ui/dialoguePanel.js';
@@ -19,34 +19,49 @@ import { createMissions } from '../missions/missions.js';
 import { createEvents, nightOf } from '../events/events.js';
 import { hourOf } from './clock.js';
 
-const WAKE_SPOT = { x: -47, z: -19.5, yaw: 0 };   // área de descanso, de frente para a marquise
 
 // Ciclo de sobrevivência ligado ao jogo: estado, HUD, interação, mochila, sono e desmaio.
 // sfx(nome): som de interface/ação (src/audio/audio.js). extraPause(): telas de fora (configurações, menu).
+// A região atual (cena, colisores, itens, NPCs) entra por bindRegion; onTravel(id) pede ao main para montar outra.
 export { createState };
-export function createGameplay({ $, world, scene, player, actions, camera, sfx = () => {}, extraPause = () => false }) {
+const NO_SIM = { list: [], byId: {}, update() {}, findNpc: () => null, rebind() {}, settle() {} };
+export function createGameplay({ $, player, actions, camera, sfx = () => {}, extraPause = () => false, onTravel = () => {} }) {
   const state = createState();
   const survival = createSurvival(state);
-  const interactables = createInteractables(world.pois, world.pickups);
-  const pickups = createPickupMeshes(scene, world.pickups);
+  let world = null, interactables = [], pickups = { sync() {}, dispose() {} }, sim = NO_SIM, npcView = null;
   const hud = createHud({ clock: $('clock'), needs: $('needs'), msg: $('msg'), action: $('action'), objective: $('objective') });
   const dialog = createDialog($('dialog'));
   let busy = false, target = null, pickupTimer = 0;
   let checkpoint = false, lastObjective, safeTimer = 0;
   const safe = { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: player.yaw };
-  const sectorAt = (p) => world.sectors.find(({ area: [x0, z0, x1, z1] }) => p.x >= x0 && p.x <= x1 && p.z >= z0 && p.z <= z1)?.id || null;
+  const sectorAt = (p) => world?.sectors.find(({ area: [x0, z0, x1, z1] }) => p.x >= x0 && p.x <= x1 && p.z >= z0 && p.z <= z1)?.id || null;
 
-  // NPCs: simulação (dados) + bonecos (visual). Colisores dos NPCs entram na lista do jogador.
-  const sim = createNpcSim(LAPA_NPCS, state);
-  const staticColliders = world.colliders.slice();
-  for (const e of sim.list) world.colliders.push(e.box);
-  const npcView = createNpcView(scene, sim, staticColliders, camera, $('npc-labels'));
+  /** Liga o jogo a uma região montada: itens, pontos de interesse, NPCs daquela região (bonecos na cena dela). */
+  function bindRegion(w) {
+    unbindRegion();
+    world = w;
+    interactables = createInteractables(w.pois, w.pickups);
+    pickups = createPickupMeshes(w.scene, w.pickups);
+    // NPCs: simulação (dados) + bonecos (visual). Colisores dos NPCs entram na lista do jogador.
+    sim = w.npcs.length ? createNpcSim(w.npcs, state) : NO_SIM;
+    const staticColliders = w.colliders.slice();
+    for (const e of sim.list) w.colliders.push(e.box);
+    npcView = createNpcView(w.scene, sim, staticColliders, camera, $('npc-labels'));
+    pickups.sync(state);
+    target = null;
+  }
+  function unbindRegion() {
+    if (!world) return;
+    pickups.dispose(); npcView.dispose();
+    pickups = { sync() {}, dispose() {} }; sim = NO_SIM; npcView = null; interactables = []; world = null;
+  }
 
   // Missão inicial e eventos do mundo (etapa 6).
   const missions = createMissions(state);
   const events = createEvents(state, {
-    profiles: Object.fromEntries(LAPA_NPCS.map((p) => [p.id, p])),
-    npcPos: (id) => { const e = sim.byId[id]; return { x: e.s.x, z: e.s.z, hidden: e.hidden }; },
+    profiles: Object.fromEntries(ALL_NPCS.map((p) => [p.id, p])),
+    // NPC de outra região conta como longe/escondido.
+    npcPos: (id) => { const e = sim.byId[id]; return e ? { x: e.s.x, z: e.s.z, hidden: e.hidden } : { x: 1e6, z: 1e6, hidden: true }; },
   });
   let talking = null;
   // NPC ainda a caminho da cama conta como acordado.
@@ -95,7 +110,32 @@ export function createGameplay({ $, world, scene, player, actions, camera, sfx =
     if (r.event === 'pickup') pickups.sync(state);
     if (r.event === 'sit') { player.seated = true; player.vel.x = player.vel.z = 0; }
     if (r.event === 'sleep') doSleep(r.sheltered, target.id);
+    if (r.event === 'travel') { doTravel(target); return; }
     survival.resync();
+  }
+
+  /** Ônibus para outra região: tela escura, o tempo passa sentado, a região nova é montada e a anterior desmontada. */
+  async function doTravel(p) {
+    busy = true; standUp();
+    player.vel.x = player.vel.z = player.vel.y = 0;
+    const veil = $('travel');
+    veil.querySelector('p').textContent = p.text || '';
+    veil.hidden = false;
+    await new Promise((ok) => requestAnimationFrame(() => { veil.classList.add('on'); setTimeout(ok, 450); }));
+    travel(state, p.minutes || 0);
+    state.region = p.to;
+    onTravel(p.to);                // main monta a região nova e chama bindRegion
+    sim.settle();                  // tempo passou fora daqui: NPCs já no lugar da agenda
+    const s = p.spot;
+    Object.assign(player.pos, { x: s.x, y: s.y, z: s.z });
+    player.yaw = s.yaw; player.pitch = 0; player.onGround = true;
+    Object.assign(safe, s);
+    survival.resync(); pickups.sync(state);
+    await new Promise((ok) => setTimeout(ok, 1500));
+    veil.classList.remove('on');
+    setTimeout(() => { veil.hidden = true; }, 450);
+    hud.message(`Chegou: ${world.name}.`);
+    busy = false; checkpoint = true;
   }
 
   /** poiId: lugar de dormir (barraco, marquise...) ou null para "dormir aqui". */
@@ -133,22 +173,24 @@ export function createGameplay({ $, world, scene, player, actions, camera, sfx =
   async function doFaint() {
     busy = true; standUp();
     const r = faint(state);
-    Object.assign(player.pos, { x: WAKE_SPOT.x, y: 0.15, z: WAKE_SPOT.z });
-    player.yaw = WAKE_SPOT.yaw; player.pitch = 0; player.vel.x = player.vel.z = player.vel.y = 0; player.onGround = true;
-    const text = `Você acordou ${r.hours} horas depois, na área de descanso. ${r.why}`
+    const W = world.wake;
+    Object.assign(player.pos, { x: W.x, y: W.y, z: W.z });
+    player.yaw = W.yaw; player.pitch = 0; player.vel.x = player.vel.z = player.vel.y = 0; player.onGround = true;
+    const text = `Você acordou ${r.hours} horas depois, ${world.id === 'lapa' ? 'na área de descanso' : 'na calçada, perto de onde caiu'}. ${r.why}`
       + (r.gotWater ? ' Alguém deixou uma garrafa d\'água do seu lado.' : '')
       + ' Beba água e coma alguma coisa antes que o corpo chegue ao limite de novo.';
     await dialog.show({ title: 'Você desmaiou', text, button: 'Levantar' });
     survival.resync(); pickups.sync(state);
-    Object.assign(safe, { x: WAKE_SPOT.x, y: 0.15, z: WAKE_SPOT.z, yaw: WAKE_SPOT.yaw });
+    Object.assign(safe, { x: W.x, y: W.y, z: W.z, yaw: W.yaw });
     busy = false; checkpoint = true;
   }
 
-  pickups.sync(state);
-
   return {
     state,
-    sim,
+    get sim() { return sim; },
+    get world() { return world; },
+    bindRegion,
+    unbindRegion,
     missions,
     events,
     paused,
@@ -187,7 +229,7 @@ export function createGameplay({ $, world, scene, player, actions, camera, sfx =
         if (talking) sim.update(0, player.pos, talking.id);
         hud.setAction(null);
       }
-      npcView.update(dt, now / 1000, player.pos);
+      npcView?.update(dt, now / 1000, player.pos);
       hud.update(state, now);
       if (!busy) {
         const o = missions.objective();
@@ -209,6 +251,8 @@ export function createGameplay({ $, world, scene, player, actions, camera, sfx =
     load(newState, spot) {
       for (const k of Object.keys(state)) delete state[k];
       Object.assign(state, JSON.parse(JSON.stringify(newState)));
+      state.region ||= 'lapa';                         // saves de antes da etapa 10
+      initNpcState(state, ALL_NPCS);                   // relações de todos, mesmo os de outra região
       sim.rebind(); missions.init(); events.reset(); survival.resync();
       pickups.sync(state);
       talk.close(); talking = null; bag.close(); dialog.close(); busy = false; target = null;

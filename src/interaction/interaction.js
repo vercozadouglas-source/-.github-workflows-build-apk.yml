@@ -32,10 +32,10 @@ export function findTarget(list, state, pos, yaw) {
 
 export function actionLabel(t) {
   if (t.kind === 'pickup') return 'Pegar ' + lower(t.item);
-  return ACTIONS[t.type].label;
+  return t.label || ACTIONS[t.type].label;
 }
 
-/** Executa a ação. Retorna { text, event? ('sit' | 'sleep' | 'pickup'), sheltered? }. */
+/** Executa a ação. Retorna { text, event? ('sit' | 'sleep' | 'pickup' | 'travel'), sheltered? }. */
 export function perform(t, state) {
   if (t.kind === 'pickup') {
     if (!pickupAvailable(state, t.id)) return { text: '' };
@@ -67,6 +67,8 @@ const ACTIONS = {
   assento: { label: 'Sentar', run: () => ({ text: 'Sentou. Mexa o joystick para levantar.', event: 'sit' }) },
   abrigo: { label: 'Dormir', run: () => ({ text: '', event: 'sleep', sheltered: true }) },
   descanso: { label: 'Dormir', run: () => ({ text: '', event: 'sleep', sheltered: true }) },
+  // Portal para outra região (ponto de ônibus): a viagem em si fica no gameplay.
+  portal: { label: 'Viajar', run: () => ({ text: '', event: 'travel' }) },
   vista: { label: 'Parar e olhar', run: () => ({ text: 'Daqui de cima, a cidade parece outra. Por um instante, tudo desacelera.' }) },
 };
 
