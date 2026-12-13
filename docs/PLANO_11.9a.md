@@ -1,7 +1,7 @@
 # Plano 11.9a: piloto de personagem (1 NPC com corpo arredondado, feito em código)
 
-Situação: **rascunho para revisão e aprovação.** Nenhum código foi alterado. Escrito em 13/12/2026 pelo Sonnet, a pedido do usuário;
-é trabalho de análise, então a recomendação é **revisar com o Opus antes de aprovar**.
+Situação: **revisado (Opus), aguardando as 6 decisões do usuário.** Nenhum código foi alterado. Rascunho escrito em 13/12/2026 pelo Sonnet;
+revisão do Opus no mesmo dia (correções na seção 13).
 Base: decisão 4 (alternativa A, `docs/ARQUITETURA_PERSONAGENS.md`), protocolo v1.1 (`docs/etapa11_personagens/`), prancha de referência, código atual (`src/npc/npcView.js`).
 
 ## 1. Escopo
@@ -27,7 +27,7 @@ mais gente na rua (11.6). O NPC-piloto não muda agenda, falas, trocas, colisão
 | Cida | Fica 6,5 h parada na barraca (fácil de ver de perto); arquétipo "comerciante". | Só anda e fica em pé: testa pouco. |
 | Damião (Santa Teresa) | Quatro poses. | Outra região: o piloto mexeria em transição de regiões, que é fase C. |
 
-**Área real reduzida (fase A do protocolo):** a Lapa real inteira, com todos os sistemas ligados (luz, clima, colisão, navegação, save, diálogo), mas
+**Área real reduzida (fase A do protocolo):** o protocolo permite carregar só o trecho; aqui a Lapa real é carregada **inteira** (mais rigoroso, sem custo extra), com todos os sistemas ligados (luz, clima, colisão, navegação, save, diálogo), mas
 o jogador testa só **rua comercial, beco e viaduto**, onde o Jorge vive. Os outros NPCs seguem com o rig de caixas **ao mesmo tempo**: isso
 prova a convivência dos dois rigs e que a troca é reversível (basta tirar uma linha do `look`).
 
@@ -43,6 +43,8 @@ src/npc/view/
 - Interface `CharacterRig`: `create(look)`, `object3d`, `setAnimation(state, { speed })`, `update(dt)`, `setLOD(n)`, `dispose()`.
 - **Estados de animação decididos no diretor** (a simulação nunca chama animação): `idle` (em pé), `walk` (`e.moving`), `sit`, `lie`, `talk` (conversa aberta com esse NPC; o diretor passa a saber o `talkingId`), `juggle` (só rig de caixas por enquanto; no procedural cai em `idle`).
 - `characterView.js` mantém o que `npcView.js` faz hoje: altura do chão por colisores estáticos, nome flutuante só de perto, `dispose` ao trocar de região.
+- Conversa: o jogo pausa a simulação durante a conversa, mas o desenho continua sendo atualizado (`gameplay.js`). Basta passar o `talkingId` para o diretor.
+- Pausa sem conversa (mochila, diálogo): hoje um NPC que estava andando fica "andando no lugar". O diretor passa a usar `idle` nessa situação (correção pequena, no P3).
 
 ## 5. O corpo procedural: decisões técnicas
 **Meta visual:** formas arredondadas, proporções humanas (cabeça ≈ 1/7 da altura, ombros e quadril marcados), mãos e pés simples, rosto simples,
@@ -57,7 +59,16 @@ Recomendação: **(b)**. Mais trabalho no começo (pesos por código), mas é a 
 
 **Decisão B: rosto.** Olhos, sobrancelhas, nariz e boca como pequenas peças com cor por vértice, juntas na malha da cabeça (sem textura, sem material novo). Sem expressões animadas no piloto (a prancha as traz só como referência). Alternativa: textura pequena desenhada em canvas na hora (offline, mas 1 material por NPC). Recomendação: cor por vértice.
 
-**Orçamento por NPC:** ≤ 1.500 triângulos, ≤ 2 draw calls, 1 material compartilhado com cor por vértice, geometria compartilhada entre NPCs do mesmo tipo de corpo (a cor muda por instância via atributo; ossos são por NPC). Altura 1,55-1,85 m (a do `look`); colisão continua a caixa da simulação.
+**Orçamento por NPC:** ≤ 1.500 triângulos, 1 draw call (2 se o chapéu/sacola precisar de material à parte), 1 material compartilhado com cor por vértice.
+Forma, pesos e ossos podem ser compartilhados entre NPCs do mesmo tipo de corpo, mas **a cor não**: a cor por vértice mora na geometria. Cada NPC terá a sua
+geometria, que reaproveita os mesmos atributos de posição/normal/pesos e só tem o atributo de cor próprio. No piloto (1 NPC) isso não pesa; vale para a fase B.
+
+**Como os pesos são feitos (método):** o corpo é montado por partes arredondadas (cápsula, esfera, torno) já posicionadas em pose "T" relaxada; cada parte
+pertence a um osso (antebraço → osso do antebraço). Só os vértices perto de uma junta (cotovelo, joelho, ombro, quadril, pescoço) misturam os dois ossos,
+com peso pela distância ao longo do eixo do membro. Esferas nas juntas cobrem a dobra. Tudo junto numa malha só.
+
+**Recorte de visibilidade:** a esfera de contorno de uma malha com esqueleto não acompanha a pose (deitado, o corpo sai da esfera e pode sumir na borda da tela).
+Com 1-6 NPCs, desligar o recorte (`frustumCulled = false`, como já é feito nos itens do chão) é barato e evita o problema. Altura 1,55-1,85 m (a do `look`); colisão continua a caixa da simulação.
 
 **Animações em código (rotações de osso por função de tempo), mesmos nomes de um clipe GLB futuro:**
 - `idle`: respiração leve, troca de peso, cabeça olhando em volta (como hoje, mas suave);
@@ -67,6 +78,12 @@ Recomendação: **(b)**. Mais trabalho no começo (pesos por código), mas é a 
 - transição entre estados com mistura curta (~0,2 s), sem estalo.
 
 **LOD:** de perto (< 15 m) animação completa a 60 Hz; de 15 a 45 m, animação a ~15 Hz e sem olhar em volta; além de 45 m a simulação já os deixa em modo abstrato e o diretor não atualiza o rig.
+
+### Expectativa realista (importante para a decisão)
+A prancha mostra personagens no nível de um filme de animação. **Um corpo feito em código, sem modelador, não chega lá.** O resultado esperado é um boneco
+estilizado de formas lisas e arredondadas, com proporção humana, rosto simples (olhos, sobrancelhas, nariz, boca) e roupa por cor, legível de longe.
+Bem melhor que as caixas e coerente com o cenário atual (também de formas simples), mas **longe da prancha**. Chegar perto da prancha exige modelo GLB
+feito por artista (a arquitetura já fica pronta para isso). O portão visual do P2 existe para você ver isso cedo, antes de gastar tempo com animação.
 
 ## 6. Aparência do Jorge (para você aprovar ou ajustar)
 Hoje: pele 0x7a5236, camisa bege 0xa08a68, calça cinza, cabelo grisalho, chapéu, altura 1,72 m.
@@ -90,12 +107,12 @@ Pessoa em situação de rua desenhada como indivíduo: sem caricatura, sem piada
 ## 9. Passos, estimativas e portões
 | Passo | O que entra | Estimativa | Modelo sugerido | Portão |
 |---|---|---|---|---|
-| **P1** | Refatorar `npcView.js` em `characterView` + `rigs/boxes.js`, **sem mudança visual**; testes de unidade do diretor | ~45 min | Sonnet | regressão 29/29 e mesmas contagens de draw calls |
-| **P2** | Rig procedural estático (esqueleto, malha única, pesos, rosto, aparência do Jorge) + capturas de frente/lado/costas com e sem pose | ~90 min | **Opus** (julgamento visual e proporções) | **você vê as capturas e aprova ou pede ajuste** |
+| **P1** | Refatorar `npcView.js` em `characterView` + `rigs/boxes.js`, **sem mudança visual**; testes de unidade do diretor | ~45 min | Sonnet | regressão 29/29; mesmas contagens (draw calls, triângulos, geometrias) na mesma cena. Não dá para comparar pixel a pixel: o balanço de cada boneco começa num ponto sorteado; passa a vir do id do NPC (determinístico), mudança imperceptível |
+| **P2** | Rig procedural estático (esqueleto, malha única, pesos, rosto, aparência do Jorge) + capturas de frente/lado/costas, de dia e de noite, e em poses extremas (sentado, deitado, joelho e cotovelo dobrados) | ~2 h 30 min (inclui 2 rodadas de ajuste) | **Opus** (julgamento visual e proporções) | **você vê as capturas e aprova ou pede ajuste** |
 | **P3** | Animações (`idle`, `walk`, `sit`, `lie`, `talk`), mistura, LOD, ligação ao diretor | ~60 min | Sonnet | e2e das 4 poses |
 | **P4** | Testes (unidade e e2e `personagem`), medição de contagens, conversa, save, ida e volta de região | ~50 min | Sonnet | regressão completa |
 | **P5** | RESUMO, doc do piloto com o que foi medido e **não** medido, publicar no artifact, relatório | ~25 min | Sonnet | você joga e aprova o piloto |
-Total aproximado: **4 h 30 min de trabalho** (mais ~9 min por regressão completa). Só depois da sua aprovação do piloto entram os outros 5 NPCs (fase B).
+Total aproximado: **5 h 30 min a 6 h de trabalho** (mais ~9 min por regressão completa). O rascunho dizia 4 h 30; a revisão aumentou o P2, que era otimista para corpo + pesos + rosto + 2 rodadas de ajuste visual. Só depois da sua aprovação do piloto entram os outros 5 NPCs (fase B).
 
 ## 10. Riscos
 - **Aparência "boneco" mesmo arredondado**: código gera formas simples. Mitigação: portão visual no P2, antes de gastar tempo em animação; se não ficar bom, voltar a opção para você decidir (por exemplo esperar GLB).
@@ -120,3 +137,13 @@ Total aproximado: **4 h 30 min de trabalho** (mais ~9 min por regressão complet
 - ALTERNATIVA: se, depois do piloto, você preferir modelos GLB, o formato e os limites estão em `ARQUITETURA_PERSONAGENS.md` (≤ 3 mil triângulos, 1 material, textura ≤ 512 px, licença documentada).
 - IMPACTO: sem material, o piloto segue normalmente.
 - Opcional (medição): rodar o botão "Copiar relatório" no celular antes e depois do piloto, para ter números reais além da emulação.
+
+## 13. Revisão do Opus (13/12/2026): o que mudou em relação ao rascunho
+1. **Cor por NPC**: o rascunho dizia "geometria compartilhada, cor por instância via atributo". Errado para malha com esqueleto: a cor mora na geometria. Corrigido (seção 5): cada NPC tem a sua geometria com atributos de forma compartilhados.
+2. **Método dos pesos** explicitado (partes por osso, mistura só nas juntas). Sem isso o P2 não tinha como ser estimado.
+3. **Recorte de visibilidade** de malha com esqueleto (sumiria deitado na borda da tela): desligado, como nos itens do chão.
+4. **Conversa e pausa**: o desenho já roda durante a conversa (conferido em `gameplay.js`); falta passar o `talkingId`. NPC "andando no lugar" com a mochila aberta: corrigido no P3.
+5. **P1 sem mudança visual**: a verificação é por contagens, não pixel a pixel (o balanço começa num ponto sorteado). Passa a ser determinístico.
+6. **Expectativa visual** registrada (seção 5): código não chega no nível da prancha; o portão do P2 é a proteção.
+7. **Estimativa**: 4 h 30 → 5 h 30 a 6 h.
+Recomendações mantidas: Jorge como piloto; malha única com esqueleto; rosto por cor de vértice; portão visual no P2.
