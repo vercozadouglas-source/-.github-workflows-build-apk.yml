@@ -1,0 +1,41 @@
+import { MINUTES_PER_REAL_SECOND } from './clock.js';
+import { tickNeeds, levels, alertsFor, explainHealthLoss } from '../needs/needs.js';
+import { addItem } from '../inventory/inventory.js';
+
+// Liga relógio, necessidades, avisos e desmaio. Sem renderização: testável no Node.
+export function createSurvival(state) {
+  let prev = levels(state);
+  return {
+    /** realDt em segundos. ctx: { running, resting }. Retorna { alerts, causes, fainted }. */
+    update(realDt, ctx = {}) {
+      const minutes = realDt * MINUTES_PER_REAL_SECOND;
+      state.time += minutes;
+      const causes = tickNeeds(state, minutes / 60, ctx);
+      const now = levels(state);
+      const alerts = alertsFor(prev, now, causes);
+      prev = now;
+      return { alerts, causes, fainted: state.needs.saude <= 0 };
+    },
+    /** Depois de dormir/usar item, recomeça a comparação de níveis a partir do estado atual. */
+    resync() { prev = levels(state); },
+  };
+}
+
+/** Desmaio: não é morte. O tempo passa, a pessoa acorda na área de descanso com o mínimo para seguir. */
+export function faint(state) {
+  const why = explainHealthLoss(state);
+  state.time += 8 * 60;
+  const n = state.needs;
+  n.sede = Math.max(n.sede, 25);
+  n.fome = Math.max(n.fome, 25);
+  n.energia = 45;
+  n.saude = 30;
+  state.health.causes = {};
+  state.stats.desmaios++;
+  const gotWater = addItem(state.inventory, 'garrafa_agua', 1) > 0;
+  return { why, gotWater, hours: 8 };
+}
+
+// Itens no mundo: disponível se não houver horário de reaparecimento no futuro.
+export const pickupAvailable = (state, id) => !(state.world.pickups[id] > state.time);
+export function markTaken(state, p) { state.world.pickups[p.id] = state.time + p.respawnH * 60; }

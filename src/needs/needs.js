@@ -1,0 +1,87 @@
+import { NEEDS, RULES, MESSAGES, CAUSE_TEXT } from './config.js';
+
+const clamp = (v) => (v < 0 ? 0 : v > 100 ? 100 : v);
+
+/**
+ * Avança as necessidades por `hours` horas de jogo.
+ * ctx: { running, resting: null | 'sentado' | 'dormindo', place: 'abrigo'|'papelao'|'chao', agasalho }
+ * Retorna as causas que tiraram saúde neste intervalo.
+ */
+export function tickNeeds(state, hours, ctx = {}) {
+  const n = state.needs;
+  const sleeping = ctx.resting === 'dormindo';
+  const slow = sleeping ? RULES.sleepDecayMult : 1;
+
+  n.sede = clamp(n.sede - NEEDS.sede.decay * hours * slow);
+  n.fome = clamp(n.fome - NEEDS.fome.decay * hours * slow);
+
+  if (sleeping) {
+    let gain = RULES.sleepEnergy[ctx.place] ?? RULES.sleepEnergy.chao;
+    if (ctx.agasalho && ctx.place !== 'abrigo') gain += RULES.agasalhoBonus;
+    n.energia = clamp(n.energia + gain * hours);
+  } else if (ctx.resting === 'sentado') {
+    n.energia = clamp(n.energia + RULES.sitEnergy * hours);
+  } else {
+    let loss = NEEDS.energia.decay * (ctx.running ? RULES.runEnergyMult : 1);
+    if (n.fome < RULES.hungryBelow) loss *= RULES.hungryEnergyMult;
+    n.energia = clamp(n.energia - loss * hours);
+  }
+
+  // Saúde: só cai por causas identificáveis
+  const causes = [];
+  if (n.sede <= 0) causes.push('sede');
+  if (n.fome <= 0) causes.push('fome');
+  if (n.energia <= 0) causes.push('exaustao');
+  if (causes.length) {
+    for (const c of causes) {
+      const d = RULES.damage[c] * hours;
+      n.saude = clamp(n.saude - d);
+      state.health.causes[c] = (state.health.causes[c] || 0) + d;
+    }
+  } else if (n.sede > RULES.regenAbove && n.fome > RULES.regenAbove && n.energia > RULES.regenAbove) {
+    const r = sleeping && ctx.place === 'abrigo' ? RULES.regenSleepAbrigo : RULES.regen;
+    n.saude = clamp(n.saude + r * hours);
+  }
+  return causes;
+}
+
+export function levelOf(need, value) {
+  const c = NEEDS[need];
+  return value <= c.crit ? 'critico' : value <= c.warn ? 'aviso' : 'ok';
+}
+
+export function levels(state) {
+  const out = {};
+  for (const k of Object.keys(NEEDS)) out[k] = levelOf(k, state.needs[k]);
+  return out;
+}
+
+const RANK = { ok: 0, aviso: 1, critico: 2 };
+
+/** Compara níveis antigos e novos; devolve mensagens só quando algo piora. */
+export function alertsFor(prev, now, causes = []) {
+  const msgs = [];
+  for (const k of Object.keys(now)) {
+    if (RANK[now[k]] <= RANK[prev[k] ?? 'ok']) continue;
+    if (k === 'saude') {
+      const why = causes.length ? ': ' + causes.map((c) => CAUSE_TEXT[c]).join(' e ') + '.' : '.';
+      msgs.push({ need: k, level: now[k], text: MESSAGES.saude[now[k]] + why });
+    } else {
+      msgs.push({ need: k, level: now[k], text: MESSAGES[k][now[k]] });
+    }
+  }
+  return msgs;
+}
+
+/** Efeito do cansaço no movimento. */
+export function movementLimits(state) {
+  const tired = state.needs.energia < RULES.lowEnergy;
+  return { canRun: !tired, speedMult: tired ? RULES.lowEnergySpeed : 1 };
+}
+
+/** Explica, em texto, por que a saúde caiu (para o desmaio). */
+export function explainHealthLoss(state) {
+  const entries = Object.entries(state.health.causes).filter(([, v]) => v > 0.5).sort((a, b) => b[1] - a[1]);
+  if (!entries.length) return 'Seu corpo chegou ao limite.';
+  return 'Causas: ' + entries.map(([c, v]) => `${CAUSE_TEXT[c] || c} (−${Math.round(v)} de saúde)`).join(', ') + '.';
+}

@@ -1,0 +1,14 @@
+// Definições de itens. use: efeitos ao usar; becomes: item que sobra depois de usar.
+// color: cor provisória do objeto no mundo.
+export const ITEMS = {
+  garrafa_vazia: { name: 'Garrafa PET vazia', stack: 3, color: 0xcfe3ea, desc: 'Dá para encher no bebedouro.' },
+  garrafa_agua:  { name: 'Garrafa com água', stack: 3, color: 0x6fb7d9, verb: 'Beber', use: { sede: 35 }, becomes: 'garrafa_vazia', desc: 'Mata a sede. A garrafa fica com você.' },
+  manga:         { name: 'Manga', stack: 5, color: 0xe7a72c, verb: 'Comer', use: { fome: 18, sede: 6 }, desc: 'Caiu da mangueira da praça. Um pouco de comida e de água.' },
+  pao:           { name: 'Pão', stack: 4, color: 0xc89455, verb: 'Comer', use: { fome: 25 }, desc: 'Pão francês embrulhado.' },
+  lata_feijao:   { name: 'Lata de feijão', stack: 3, color: 0x9b3b2e, verb: 'Comer', use: { fome: 40, sede: -6 }, desc: 'Alimenta bem, mas é salgado: dá sede.' },
+  papelao:       { name: 'Papelão', stack: 4, color: 0xa98257, desc: 'Material. Dois viram uma cama.' },
+  pano:          { name: 'Pano limpo', stack: 3, color: 0xd9d2c4, desc: 'Material.' },
+  curativo:      { name: 'Curativo', stack: 3, color: 0xe9e6df, verb: 'Usar', use: { saude: 20 }, desc: 'Ajuda a recuperar a saúde.' },
+  cama_papelao:  { name: 'Cama de papelão', stack: 1, color: 0xa98257, desc: 'Com ela, dormir fora do abrigo descansa mais.' },
+  agasalho:      { name: 'Agasalho improvisado', stack: 1, color: 0x7f6a8a, desc: 'Descansa mais ao dormir fora do abrigo.' },
+};

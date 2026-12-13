@@ -1,0 +1,84 @@
+import { ITEMS } from '../inventory/items.js';
+import { addItem, count, room } from '../inventory/inventory.js';
+import { pickupAvailable, markTaken } from '../core/survival.js';
+
+const REACH = 1.8;        // alcance (m)
+const NEAR = 0.9;         // perto assim, não precisa estar olhando
+const FACING = 0.45;      // cosseno mínimo entre o olhar e o objeto
+
+/** Junta pontos de interesse (bebedouro, bancos, abrigos...) e itens coletáveis numa lista só. */
+export function createInteractables(pois, pickups) {
+  return [
+    ...pois.filter((p) => ACTIONS[p.type]).map((p) => ({ kind: 'poi', ...p })),
+    ...pickups.map((p) => ({ kind: 'pickup', type: 'item', ...p })),
+  ];
+}
+
+/** Alvo mais próximo à frente do jogador, ou null. */
+export function findTarget(list, state, pos, yaw) {
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+  let best = null, bestD = Infinity;
+  for (const t of list) {
+    if (t.kind === 'pickup' && !pickupAvailable(state, t.id)) continue;
+    const dx = t.x - pos.x, dz = t.z - pos.z;
+    const d = Math.hypot(dx, dz);
+    if (d > REACH || Math.abs((t.y ?? pos.y) - pos.y) > 1.6) continue;
+    if (d > NEAR && (dx * fx + dz * fz) / d < FACING) continue;
+    if (d < bestD) { best = t; bestD = d; }
+  }
+  return best;
+}
+
+export function actionLabel(t) {
+  if (t.kind === 'pickup') return 'Pegar ' + ITEMS[t.item].name.toLowerCase();
+  return ACTIONS[t.type].label;
+}
+
+/** Executa a ação. Retorna { text, event? ('sit' | 'sleep' | 'pickup'), sheltered? }. */
+export function perform(t, state) {
+  if (t.kind === 'pickup') {
+    if (!pickupAvailable(state, t.id)) return { text: '' };
+    if (room(state.inventory, t.item) < 1) return { text: 'Mochila cheia. Descarte ou use algo antes.' };
+    addItem(state.inventory, t.item, 1);
+    markTaken(state, t);
+    return { text: `Pegou: ${ITEMS[t.item].name.toLowerCase()}.`, event: 'pickup' };
+  }
+  return ACTIONS[t.type].run(state, t);
+}
+
+const ACTIONS = {
+  agua: {
+    label: 'Beber',
+    run(state) {
+      state.needs.sede = Math.min(100, state.needs.sede + 40);
+      const empty = count(state.inventory, 'garrafa_vazia');
+      if (empty) {
+        // enche todas as garrafas vazias
+        const inv = state.inventory;
+        for (const it of inv.items) if (it.id === 'garrafa_vazia') it.id = 'garrafa_agua';
+        // reagrupa pilhas iguais que agora podem ter ficado separadas
+        merge(inv);
+        return { text: `Bebeu água (sede +40) e encheu ${empty} garrafa${empty > 1 ? 's' : ''}.` };
+      }
+      return { text: 'Bebeu água (sede +40).' };
+    },
+  },
+  assento: { label: 'Sentar', run: () => ({ text: 'Sentou. Mexa o joystick para levantar.', event: 'sit' }) },
+  abrigo: { label: 'Dormir', run: () => ({ text: '', event: 'sleep', sheltered: true }) },
+  descanso: { label: 'Dormir', run: () => ({ text: '', event: 'sleep', sheltered: true }) },
+  vista: { label: 'Parar e olhar', run: () => ({ text: 'Daqui de cima, a cidade parece outra. Por um instante, tudo desacelera.' }) },
+};
+
+function merge(inv) {
+  const out = [];
+  for (const it of inv.items) {
+    const max = ITEMS[it.id].stack;
+    let left = it.qty;
+    for (const o of out) {
+      if (o.id !== it.id || left <= 0) continue;
+      const put = Math.min(max - o.qty, left); o.qty += put; left -= put;
+    }
+    if (left > 0) out.push({ id: it.id, qty: left });
+  }
+  inv.items = out;
+}

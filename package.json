@@ -1,0 +1,10 @@
+{
+  "name": "so-mais-um",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Só Mais Um: simulador narrativo de sobrevivência urbana (Three.js, offline).",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\""
+  }
+}
