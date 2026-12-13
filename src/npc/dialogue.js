@@ -3,6 +3,8 @@ import { count, addItem, removeItem, room } from '../inventory/inventory.js';
 import { hourOf } from '../core/clock.js';
 import { remember, trustOf, band, recentMemory, oncePerDay, doneToday } from './relationship.js';
 import { offersFor, canTrade, doTrade, describe } from '../economy/trade.js';
+import { SHOPS } from '../economy/config.js';
+import { shopOffers, buy, fmtMoney, moneyOf } from '../economy/money.js';
 
 // Conversa por templates condicionais (sem geração online).
 // ctx = { npc (estado do NPC: rel, slot), profile, state (jogador), now, hooks? }
@@ -46,6 +48,7 @@ function baseOptions(ctx) {
   if (!doneToday(npc.rel, 'pedir', now)) o.push({ id: 'pedir', label: 'Pedir ajuda' });
   if (state.inventory.items.length) o.push({ id: 'oferecer', label: 'Oferecer algo' });
   if (profile.trades) o.push({ id: 'negociar', label: 'Negociar' });
+  if (SHOPS[profile.id] && b !== 'desconfiado') o.push({ id: 'comprar', label: 'Comprar' });
   o.push({ id: 'grosso', label: 'Ser grosso' });
   o.push({ id: 'tchau', label: 'Tchau' });
   return o;
@@ -141,15 +144,26 @@ export function choose(ctx, id) {
     if (!offers.length) return next(pick(npc, L.semTroca));
     return { line: 'O que você tem pra trocar?', note: '', mood: b,
       options: [...offers.map((o, i) => {
-        const c = canTrade(state, o);
-        return { id: 'trocar:' + i, label: `Dar ${describe(o.give)} por ${describe(o.get)}`, disabled: !c.ok };
+        const c = canTrade(state, o, rel.flags);
+        return { id: 'trocar:' + i, label: `Dar ${describe(o.give)} por ${describe(o.get)}${c.stock ? ' (acabou por hoje)' : ''}`, disabled: !c.ok };
       }), { id: 'voltar', label: 'Voltar' }] };
   }
   if (id.startsWith('trocar:')) {
     const offer = offersFor(profile, b)[+id.slice(7)];
-    const r = offer ? doTrade(state, offer) : { ok: false, text: '' };
+    const r = offer ? doTrade(state, offer, rel.flags) : { ok: false, text: '' };
     if (r.ok) remember(rel, profile, 'negociou', now);
-    return next(r.ok ? pick(npc, L.trocaFeita) : r.text, { hud: r.ok ? r.text : '' });
+    return next(r.ok ? pick(npc, L.trocaFeita) : (L.semEstoque && canTrade(state, offer, rel.flags).stock ? L.semEstoque : r.text), { hud: r.ok ? r.text : '' });
+  }
+  // 11.5: comprar com dinheiro (pão e café da Cida, manga da Neide), com limite por dia.
+  if (id === 'comprar') {
+    const offers = shopOffers(profile.id, state, rel.flags);
+    return { line: L.vende || 'O que vai ser?', note: `Você tem ${fmtMoney(moneyOf(state))}.`, mood: b,
+      options: [...offers.map((o) => ({ id: 'compra:' + o.i, label: `${ITEMS[o.item].name}: ${fmtMoney(o.price)}${o.why ? ` (${o.why.toLowerCase()})` : ''}`, disabled: !!o.why })),
+        { id: 'voltar', label: 'Voltar' }] };
+  }
+  if (id.startsWith('compra:')) {
+    const r = buy(profile.id, state, rel.flags, +id.slice(7));
+    return next(r.ok ? (L.vendeu || 'Taí. Bom proveito.') : r.text, { hud: r.ok ? r.text : '' });
   }
   if (id === 'grosso') {
     const before = b;

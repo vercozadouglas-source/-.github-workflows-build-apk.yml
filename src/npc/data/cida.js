@@ -15,7 +15,7 @@ export default {
   ],
   wants: { garrafa_vazia: 5, manga: 4, pao: 1 },
   trades: [
-    { give: { garrafa_vazia: 2 }, get: { pao: 1 }, amigo: { garrafa_vazia: 1 } },
+    { give: { garrafa_vazia: 2 }, get: { pao: 1 }, amigo: { garrafa_vazia: 1 }, perDayAmigo: 2 },   // 11.5: 1 por dia (amiga: 2)
     { give: { manga: 2 }, get: { cafe: 1 } },
   ],
   help: {
@@ -47,6 +47,9 @@ export default {
     obrigado: ['Ah, obrigada! Isso aqui me ajuda mais do que você imagina.', 'Que gentileza. Fica com Deus.'],
     semTroca: ['Hoje não tô trocando nada.'],
     trocaFeita: ['Negócio fechado. Volta sempre.'],
+    semEstoque: 'Pão eu só separo um por dia pra quem me traz garrafa, meu bem. Se quiser mais, eu vendo: um real.',
+    vende: 'Pão a um real, café a um e cinquenta. Fresquinho.',
+    vendeu: 'Taí. Bom proveito, meu bem.',
     ofendido: {
       amigo: ['Eu não acredito que você falou assim comigo.'],
       neutro: ['Olha o respeito! Eu tô trabalhando.'],

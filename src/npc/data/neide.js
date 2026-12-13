@@ -53,6 +53,9 @@ export default {
     obrigado: ['Ah, obrigada! Isso me ajuda.', 'Que gentileza. Volta amanhã que eu separo alguma coisa.'],
     semTroca: ['Hoje não tô trocando, a banca tá vazia.'],
     trocaFeita: ['Fechado! Escolhe a mais bonita.'],
+    semEstoque: 'Por hoje já troquei, querido. Papelão eu preciso, mas fruta não dá pra dar toda.',
+    vende: 'Manga a um e cinquenta. Tá doce que é uma beleza.',
+    vendeu: 'Leva, que tá no ponto.',
     ofendido: {
       amigo: ['Logo você? Fiquei chateada.'],
       neutro: ['Ô, respeita! Eu tô trabalhando.'],

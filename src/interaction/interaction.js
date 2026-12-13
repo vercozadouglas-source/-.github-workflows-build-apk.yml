@@ -2,6 +2,7 @@ import { ITEMS, lower } from '../inventory/items.js';
 import { addItem, count, room } from '../inventory/inventory.js';
 import { pickupAvailable, markTaken } from '../core/survival.js';
 import { runActivity } from '../activities/activities.js';
+import { sellAll } from '../economy/money.js';
 
 const REACH = 1.8;        // alcance (m)
 const NEAR = 0.9;         // perto assim, não precisa estar olhando
@@ -74,6 +75,8 @@ const ACTIONS = {
   atividade: { label: 'Ajudar', run: (state, t) => runActivity(state, t) },
   // 11.4: canto onde outra pessoa dorme. Dá para olhar; pegar não (furto é assunto do 11.7/11.8).
   alheio: { label: 'Olhar', run: (state, t) => ({ text: t.text || 'São as coisas de alguém. Melhor não mexer.' }) },
+  // 11.5: ferro-velho (compra latinha, garrafa PET e papelão; preços e limites em src/economy/config.js).
+  venda: { label: 'Vender recicláveis', run: (state) => { const r = sellAll(state); return { text: r.text, event: r.cents ? 'sell' : undefined }; } },
   vista: { label: 'Parar e olhar', run: () => ({ text: 'Daqui de cima, a cidade parece outra. Por um instante, tudo desacelera.' }) },
 };
 

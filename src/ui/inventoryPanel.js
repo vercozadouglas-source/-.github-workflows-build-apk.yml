@@ -3,6 +3,7 @@ import { RECIPES, canCraft } from '../crafting/recipes.js';
 import { levels } from '../needs/needs.js';
 import { ICONS } from './icons.js';
 import { RULES } from '../needs/config.js';
+import { fmtMoney, moneyOf } from '../economy/money.js';
 
 const NAMES = { sede: 'Sede', fome: 'Fome', energia: 'Energia', saude: 'Saúde' };
 const LV = { ok: '', aviso: 'atenção', critico: 'crítico' };
@@ -52,7 +53,7 @@ export function createInventoryPanel(root, { onUse, onDiscard, onCraft, onSleepH
       ${missions ? `<section><h3>Objetivo</h3>${missions}</section>` : ''}
       <section><h3>Como você está</h3>${needs}${eff ? `<ul class="eff">${eff}</ul>` : ''}
         <button type="button" data-act="sleep" class="ghost">${sleepLabel(s)}</button></section>
-      <section><h3>Mochila (${s.inventory.items.length}/${s.inventory.slots})</h3><div class="slots">${slots.join('')}</div>${detail}</section>
+      <section><h3>Mochila (${s.inventory.items.length}/${s.inventory.slots}) · <span class="money">${fmtMoney(moneyOf(s))}</span></h3><div class="slots">${slots.join('')}</div>${detail}</section>
       <section><h3>Improvisar</h3>${recipes}</section>`;
   }
 

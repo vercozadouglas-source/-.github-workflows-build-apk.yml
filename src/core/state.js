@@ -15,5 +15,6 @@ export function createState(seed = (Math.random() * 2 ** 32) >>> 0) {
     missions: {},                                            // progresso das missões (etapa 6)
     rng: seed >>> 0,                                         // semente do sorteio (src/core/rng.js)
     stats: { desmaios: 0 },
+    money: 0,                                                // 11.5: centavos (save antigo sem o campo: 0)
   };
 }

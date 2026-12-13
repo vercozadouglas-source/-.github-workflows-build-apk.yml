@@ -37,6 +37,7 @@ export function validate(data) {
   if (!s.inventory || !Array.isArray(s.inventory.items)) return 'mochila inválida';
   if (!s.world || typeof s.world.pickups !== 'object') return 'mundo inválido';
   if (s.region !== undefined && typeof s.region !== 'string') return 'região inválida';   // saves antigos não têm: Lapa
+  if (s.money !== undefined && !num(s.money)) return 'dinheiro inválido';                // 11.5: saves antigos não têm: 0
   return null;
 }
 

@@ -56,6 +56,7 @@ export default {
     obrigado: ['Valeu, de coração.', 'Isso vai me segurar hoje. Obrigado.'],
     semTroca: ['Agora não.'],
     trocaFeita: ['Fechou.'],
+    semEstoque: 'Hoje não. Um por dia, que pão também me custa.',
     ofendido: {
       amigo: ['Pensei que você era diferente.'],
       neutro: ['Tá bom. Segue teu caminho.'],

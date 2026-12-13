@@ -226,6 +226,16 @@ export function belongings(b, x, z, alongX = false, y = S) {
   b.box('posterB', x - ox * 0.5 - 0.2, y + 0.14, z - oz * 0.5 - 0.15, x - ox * 0.5 + 0.2, y + 0.4, z - oz * 0.5 + 0.15, false);  // sacola
 }
 
+/** Banca do ferro-velho (11.5): bancada, balança, fardos de papelão amarrados e placa. face = lado de quem vende. */
+export function scrapStand(b, x, z, y = S) {
+  b.box('wood', x - 1.2, y, z - 0.4, x + 1.2, y + 0.9, z + 0.4);
+  b.box('steel', x - 0.35, y + 0.9, z - 0.25, x + 0.35, y + 0.98, z + 0.25, false);       // prato da balança
+  b.box('iron', x - 0.05, y + 0.98, z - 0.05, x + 0.05, y + 1.3, z + 0.05, false);
+  b.box('cardboard', x + 1.5, y, z - 0.45, x + 2.6, y + 1.1, z + 0.45);                     // fardos
+  b.box('iron', x + 1.5, y + 0.5, z - 0.46, x + 2.6, y + 0.54, z + 0.46, false);
+  b.box('awningY', x - 0.9, y + 1.6, z + 0.35, x + 0.9, y + 2.1, z + 0.42, false);         // placa
+}
+
 /** Carrinho de ambulante fechado, coberto com lona amarrada (de dia guardado na praça). */
 export function vendorCart(b, x, z, alongX = true, y = S) {
   const [hx, hz] = alongX ? [0.8, 0.5] : [0.5, 0.8];

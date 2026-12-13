@@ -1,4 +1,4 @@
-import { S, crate, cardboard, mattress, lamp, belongings, clothesline, posters, poster, skip, dumpster, catadorCart, trashBag, pallet } from '../props.js';
+import { S, crate, cardboard, mattress, lamp, belongings, clothesline, posters, poster, skip, dumpster, catadorCart, trashBag, pallet, scrapStand } from '../props.js';
 
 // Trecho sob o viaduto: tabuleiro de concreto sobre pilares, cruzando a rua comercial.
 // Embaixo: barraco de zinco (abrigo), caixotes, papelão.
@@ -59,5 +59,7 @@ export default {
     catadorCart(b, 41.6, 33.6, true);
     pallet(b, 41, 31.2);
     trashBag(b, 40.3, 31.6, S + 0.14); trashBag(b, 38.5, 34.4, S, 0.9);
+    // 11.5: ferro-velho encostado no muro do fundo (ponto 'venda' em regions/lapa.js)
+    scrapStand(b, 46.4, 34.2);
   },
 };

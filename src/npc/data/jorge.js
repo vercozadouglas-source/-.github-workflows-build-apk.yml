@@ -18,7 +18,7 @@ export default {
   tradeMin: 'neutro',
   trades: [
     { give: { manga: 2 }, get: { curativo: 1 } },
-    { give: { garrafa_vazia: 2 }, get: { papelao: 1 }, amigo: { garrafa_vazia: 1 } },
+    { give: { garrafa_vazia: 2 }, get: { papelao: 1 }, amigo: { garrafa_vazia: 1 }, perDay: 2 },
     { give: { latinha: 6 }, get: { lata_feijao: 1 }, amigo: { latinha: 4 } },   // etapa 10.4: ele junta latinha para vender
   ],
   help: {
@@ -52,6 +52,7 @@ export default {
     obrigado: ['…Valeu. Sério.', 'Isso aqui vai me segurar o dia todo. Obrigado.'],
     semTroca: ['Eu não faço negócio com quem eu não conheço.'],
     trocaFeita: ['Fechado. Troca justa.'],
+    semEstoque: 'Hoje já fechei esse negócio contigo, parceiro. Amanhã tem mais.',
     ofendido: {
       amigo: ['Pensei que você era diferente.'],
       neutro: ['Tá bom. Segue teu caminho.'],

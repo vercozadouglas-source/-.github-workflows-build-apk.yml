@@ -40,6 +40,8 @@ export const LAPA = {
       to: 'meier', minutes: 40, label: 'Pegar o ônibus para o Méier',
       text: 'O ônibus sobe pela Mem de Sá, pega a Presidente Vargas e segue para o subúrbio. Uns 40 minutos sacolejando.',
       spot: { x: 1.8, y: 0.15, z: 5.2, yaw: 0 } },
+    // 11.5: ferro-velho. Compra latinha, garrafa PET e papelão das 8h às 17h, com limite por dia (src/economy/config.js).
+    { id: 'ferro-velho', type: 'venda', sector: 'viaduto', x: 46.4, y: 0.15, z: 33.1 },
     // 11.4: cantos de outras pessoas sob o viaduto. Olhar, não mexer.
     { id: 'moradia-viaduto-1', type: 'alheio', sector: 'viaduto', x: 47.4, y: 0.15, z: 1.5,
       text: 'Colchão arrumado, sacola amarrada, um radinho em cima do caixote. Alguém mora aqui e não está agora. Você deixa tudo como está.' },
