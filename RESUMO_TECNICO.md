@@ -61,7 +61,7 @@ Atualizar a cada etapa concluída.
   Único "http://" no Three.js é o namespace XHTML usado em createElementNS (não faz requisição).
 - Números da emulação (SwiftShader, não representam celular): 12 draw calls, 624 triângulos, 12 texturas, ~10 MB de heap JS.
 
-- Etapa 3, percurso automático (Playwright, 13/12/2026): 30 waypoints passando pelos 6 setores, incluindo subir/descer a escadaria,
+- Etapa 3, percurso automático (Playwright, 13/12/2026): 32 waypoints passando pelos 6 setores, incluindo subir/descer a escadaria,
   os dois mirantes, entrar e sair do barraco, beco e marquise: todos alcançados. Tentativas de sair do mapa em 7 direções: todas barradas.
   Offline com bloqueio de rede: 0 requisições externas, 0 erros.
   Falha encontrada e corrigida: poste no eixo da escadaria bloqueava a subida.
