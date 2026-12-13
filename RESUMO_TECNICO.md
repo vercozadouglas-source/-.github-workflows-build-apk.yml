@@ -2,7 +2,77 @@
 
 Atualizar a cada etapa concluída.
 
-## Estado
+## Estado (verificado em 13/12/2026 no repositório: commits, código e testes)
+
+Legenda: **implementado** = código no repositório (commit indicado) · **testado (emulação)** = testes automáticos passando no Chromium
+headless com GPU por software (não substitui celular) · **validado no celular** = jogado no aparelho real pelo usuário ·
+**aprovado** = decisão ou plano aceito pelo usuário · **em andamento** = começado, não terminado · **planejado** = só no plano.
+
+### Visão geral
+| Etapa | Commit | Implementado | Testado (emulação) | Celular | Aprovado pelo usuário |
+|---|---|---|---|---|---|
+| 1 Análise e arquitetura | 8df2cb8 | sim | — | — | sim |
+| 2 Movimentação | 41d14e3 | sim | sim | sim (Galaxy A32) | sim |
+| 3 Região Lapa | f5db5b3, 971f2a8 | sim | sim | sim (A32, 67,8 FPS no alto) | sim |
+| 4 Sobrevivência | a1e717b, d5afcd5 | sim | sim | sim (balanço aprovado) | sim |
+| 5 NPCs | 5dd01b1, 30a7a32 | sim | sim | só dentro do APK da etapa 9 ("rodou liso"); sem roteiro próprio | — |
+| 6 História e eventos | 7fd08ca | sim | sim | idem | — |
+| 7 Interface, áudio, save | a2858b6 | sim (áudio provisório) | sim | idem | — |
+| 8 Ritmo 1,5 min/s | f1a841e | sim | sim | idem; equilíbrio no ritmo novo não confirmado | — |
+| 9 Otimização e APK | 0279f85 … 5b2a141 | sim | sim | **sim**: APK build 2 instalado, "rodou liso"; sem números de FPS/calor/bateria | sim (validação) |
+| 10.1 Várias regiões (Méier provisório) | 1bfa1c5 | sim | sim | **não** | escolha do Méier sim |
+| 10.2 Santa Teresa | 8bccf73 | sim | sim | **não** | — |
+| 10.3 Pessoas e histórias | 21bb714 | sim | sim (caminhos A e B) | **não** | — |
+| 10.4 Atividades | 872dddc | sim | sim | **não** | — |
+| 11.0 Auditoria | a875ccd | sim (documento) | — | — | sim (decisões 1-4) |
+| 11.1a Ciclo de luz | fda2946 | sim | sim | **não** | pacote liberado |
+| 11.1b Sol, Lua, estrelas | 1368148 | sim | sim | **não** | pacote liberado |
+| 11.1c Postes e janelas | dd604c9 | sim | sim | **não** | pacote liberado |
+| 11.1d Sem relógio | 8ac07c0 | sim | sim | **não** | decisão 1 |
+| 11.2a Nuvens | cc8848d | sim | sim | **não** | pacote liberado |
+| 11.2b Clima / chuva de dia | 95fcc87 | sim | sim | **não** | plano e números aprovados |
+| 11.2c Chuva visível | b91ab05 | sim | sim | **não** | pacote liberado |
+| 11.3 Pássaros e aviões | 7adacf7 | sim | sim | **não** | pacote liberado |
+| 11.4 Preenchimento do mapa | — | não | — | — | **próximo**: proposta por região antes de código |
+| 11.5-11.10 | — | não | — | — | planejados (`docs/AUDITORIA_11.0.md`) |
+
+### Etapa 10 (10.1-10.4): situação real
+- **Encerrada no código e testada em emulação; NÃO validada no celular.** Nenhum APK foi gerado depois da 10.1 (ver "Build e Android").
+- 10.1: Lapa + Méier (trecho de rua **provisório**, sem gente), ônibus, save com região. 10.2: Santa Teresa (5 setores, a pé pela escadaria).
+  10.3: Seu Tião, Neide, Damião e a missão "A pochete da feira" com **dois caminhos** (A: devolver à Neide; B: deixar com o Seu Tião).
+  10.4: ajudar na feira, catar latinha/papelão, latinha nas trocas, 2 receitas.
+- Os dois caminhos da 10.3 têm teste de unidade (`tests/santaTeresa.test.js`: "caminho A" e "caminho B") e percurso no navegador
+  (`tests/e2e/st103.cjs A` e `B`), ambos na regressão (resultado abaixo).
+
+### Etapa 11: onde está
+- Especificação `docs/Etapa_11_SO_MAIS_UM_v1.pdf`; **autorizada em 13/12/2026**. Auditoria e plano em `docs/AUDITORIA_11.0.md`.
+- Decisões do usuário: 1) tirar o relógio: sim (feito, 11.1d); 2) chuva de dia com efeito moderado: sim (feito, 11.2b);
+  3) dinheiro como valor + comprador de recicláveis, números antes do código: sim (planejado, 11.5/11.10);
+  4) personagens = alternativa A, em código, prontos para GLB (contrato em `docs/ARQUITETURA_PERSONAGENS.md`; **planejado** para 11.9a, nada construído).
+- **A Etapa 11 não está só na 11.1a**: 11.1 (a-d), 11.2 (a-c) e 11.3 estão implementadas e testadas em emulação. Nenhuma foi vista no celular.
+- Em andamento: nada com código pendente. Próximo: 11.4 (proposta por região com mapa e capturas, para aprovar antes de construir).
+- Pedido de material aberto: medição de linha de base no Galaxy A32 (opcional; ver auditoria).
+- Cena antes/depois de cada pacote: `docs/CENA_ATUAL.md`. Referência de personagens: `docs/etapa11_personagens/` (só referência; protocolo v1.1).
+
+### Regressão (estado atual do código, commit 7adacf7)
+- Regressão completa forçada (`node scripts/test-runner.mjs --all --jobs=3`) **em execução** neste momento; resultado entra no próximo commit.
+
+### Build e Android
+- Build web (`npm run build:web`, 13/12/2026, commit 7adacf7): `www/` com 100 arquivos, 2,1 MB; conferência offline: nenhum endereço externo.
+- APK: workflow `.github/workflows/somaisum-apk.yml` **só manual** desde 755f23c. Execuções registradas no GitHub:
+  build 1 (0279f85) falhou (limite do Maven Central, 429) · build 2 (eb876b3, etapa 9) sucesso, **testado no celular pelo usuário** ·
+  build 3 (1bfa1c5, etapa 10.1) sucesso, gerado automaticamente antes do workflow virar manual; **é o APK publicado hoje** no Release `teste-android`, e não foi testado no celular.
+- **Não existe APK das etapas 10.2-10.4 nem da Etapa 11.** A versão jogável atual está no artifact HTML (link privado do claude.ai).
+- Validação Android pendente: Etapas 5-8 (só dentro do APK da etapa 9, sem roteiro próprio), 10.1-10.4, 11.1-11.3; números de FPS, calor e bateria
+  por qualidade (roteiro em `docs/TESTE_ANDROID.md`). Única medição real com números: Galaxy A32, etapa 3.
+
+### Regras de trabalho registradas (do usuário)
+- APK só em marcos de validação, pedido pelo usuário. Validação do dia a dia pela versão HTML (artifact).
+- Regressão a cada entrega (`npm test` + `npm run test:all`).
+- **Não comparar FPS ao final de cada parte concluída** (pedido de 13/12/2026, depois da 11.3). Desempenho volta a ser medido em marcos (etapa de validação/celular).
+- Numeração das etapas definida pelo usuário: 8 ritmo · 9 otimização e validação · 10 expansão · 11 evolução visual, ambiental e mecânica.
+
+### Registro histórico do estado (texto anterior, mantido)
 - Etapa 1 (análise e arquitetura): concluída e aprovada (ver "Decisões").
 - Etapa 2 (protótipo de movimentação): **implementada e testada** (emulação + celular real, ver medições).
 - Etapa 3 (região inicial Lapa): **implementada e testada** em emulação (percurso automático) e no celular (Galaxy A32, 67,8 FPS no preset alto).
@@ -34,6 +104,7 @@ Atualizar a cada etapa concluída.
   (agenda, posição, pose, memória) já é separado do desenho, então trocar o boneco não mexe em agenda, diálogo nem save.
 - APK: desde a 10.1 o workflow só roda manualmente (marcos de validação); a validação do dia a dia é pela versão HTML (artifact).
 - Numeração nova das etapas (definida pelo usuário): 8 ritmo e balanceamento · 9 otimização e validação (testes técnicos, FPS, estabilidade, Android, offline) · 10 expansão.
+
 
 ## Decisões (etapa 1)
 - Stack: HTML5 + JavaScript + Three.js r187 (WebGL2), tudo local em `vendor/`, sem build obrigatório.
@@ -92,14 +163,20 @@ Atualizar a cada etapa concluída.
 - `src/world/cityLights.js`: halos dos postes (1 Points por região) e luz no chão (1 InstancedMesh), sem luzes reais (11.1c)
 - `src/world/sky.js`: cúpula do céu (shader: degradê, Sol, Lua com fase, estrelas), desenhada só onde aparece céu
 - `tests/daylight.test.js`: ciclo contínuo, ordem de claridade, piso noturno, direção do Sol
+- `src/core/clock.js`: tempo de jogo, ritmo; `periodOf`/`formatDayPeriod` (11.1d); `formatClock` só para depuração
+- `src/world/clouds.js`: cobertura de nuvens e efeito na luz (11.2a; puro)
+- `src/weather/weather.js`: clima do dia, chuva, cobertura, áreas cobertas, o que cai e chão molhado (11.2b/c; puro)
+- `src/world/rain.js`: gotas de chuva e garoa (11.2c; uma malha, movimento no shader)
+- `src/world/skyLifeRules.js` (quando) e `src/world/skyLife.js` (desenho): pássaros e aviões (11.3; só visual)
+- `tests/clock.test.js`, `tests/clouds.test.js`, `tests/weather.test.js`, `tests/skyLife.test.js`: testes da Etapa 11
 - `scripts/test-runner.mjs` (`npm run test:all`): regressão em grupos por prioridade (críticas → saves → NPCs → mundo → iluminação), com progresso
   por categoria, acompanhamento de testes lentos/travados, relatório final (aprovados/falharam/pulados/pendentes) em `tests/e2e/out/relatorio.md`.
   Pula um percurso do navegador só se nada do que ele exercita mudou desde a última aprovação; `flow`, `savetest` e `savecompat` rodam sempre;
   `--all` força tudo; `--only=luz,saves` escolhe grupos; `--jobs=N` paralelo (FPS em paralelo não é medição).
-- `tests/e2e/`: 15 percursos no navegador (Playwright); `tests/fixtures/save-etapa9.json`: save real gerado pelo código da etapa 9
+- `tests/e2e/`: 23 scripts no navegador (Playwright; eram 15 na 11.0): 19 na regressão (21 execuções, com os caminhos A e B); `layout`, `offline`, `shots` e `soak` rodam à mão; `tests/fixtures/save-etapa9.json`: save real gerado pelo código da etapa 9
 - `tests/saveCompat.test.js` + `tests/e2e/savecompat.cjs`: save da etapa 9 carrega, joga, viaja e salva de novo na versão atual
 - `tests/regions.test.js`: portais, ids únicos entre regiões, viagem, NPCs na volta, save com região
-- `src/save/save.js`: salvar/carregar/validar/apagar (localStorage, prefixo `somaisum.`); resumo "Dia 2 · 06:10 · Sob o viaduto"
+- `src/save/save.js`: salvar/carregar/validar/apagar (localStorage, prefixo `somaisum.`); resumo "Dia 2, de manhã · Sob o viaduto" (era "Dia 2 · 06:10 · ..." até a 11.1d)
 - `src/audio/audio.js`: áudio PROVISÓRIO sintetizado com Web Audio (sem arquivos): ambiente por setor, carros ao longe, garoa, passos, sons de ação
 - `src/ui/dialog.js`: diálogo com confirmação (botão principal + cancelar)
 - `tests/save.test.js`: salvar/carregar igual, save corrompido/versão, apagar tudo, sem armazenamento
@@ -590,16 +667,19 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 ## Problemas conhecidos
 - Texturas em baixa resolução e não seamless: emendas visíveis em pisos grandes.
 - Sem rampas/superfícies inclinadas (só caixas).
-- Ciclo de luz contínuo (11.1a), mas ainda sem Sol/Lua visíveis, sem postes acesos e sem sombras.
+- Sem sombras projetadas (decisão de custo). Sol, Lua, estrelas e postes acesos existem desde 11.1b/c.
 - Colisão testa todos os colisores a cada subpasso (lista única); se a região crescer muito, filtrar por setor.
 - Props sem variação: mesmas formas repetidas.
 - Itens no mundo são caixinhas coloridas (provisório), desenhadas juntas num só InstancedMesh (etapa 9).
 - Bonecos dos NPCs ainda são caixas sem rosto (provisório). Desde a etapa 9 cada NPC custa 6 draw calls (antes ~12).
 - NPCs andam pelo grafo sem desviar do jogador (o jogador é que é barrado); sem animação de verdade.
-- Garoa só existe nas mensagens e nas regras: sem chuva visível nem som (clima avançado e áudio estão adiados).
+- Chão molhado sem brilho nem reflexo (materiais Lambert, escolha de custo); materiais compartilhados: o chão sob o viaduto também escurece na chuva (11.2c).
+- Na garoa, dormir "aqui" sob o viaduto continua molhando (regra antiga mantida); na chuva de dia o viaduto protege. Diferença conhecida, não corrigida.
+- O sorteio diário do clima (11.2b) usa o gerador do save: a partir do 2º dia, outros sorteios (marmita, acordar) caem em momentos diferentes de antes.
 - Duas missões (uma por região com NPCs); o Méier segue sem gente (provisório).
 - Grafo da Lapa: a aresta praça → barraca roça o poste da barraca (-12,3; 5,3); o NPC passa por dentro do poste por um instante. Não corrigido (vem da etapa 5);
   o teste de paredes cobre só Santa Teresa.
+- Regressão completa leva ~10 min com 2 em paralelo; usar `--jobs=3`.
 - Áudio sintetizado é provisório: sem trilha, sem vozes, sem gravações reais do Rio. Não testado no alto-falante do celular.
 - No link de artifact (iframe) o localStorage pode ser separado ou limpo pelo app; no APK (etapa 9) o armazenamento é do próprio app.
 - Save só local (um espaço de save). Sem nuvem, por definição (jogo offline).
@@ -609,6 +689,15 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - `file://` não funciona (módulos ES exigem HTTP); no APK (Capacitor) não será problema.
 
 ## Próximos passos
+1. **11.4 (preenchimento do mapa)**: proposta por região com mapa e capturas dos espaços vazios, para aprovação antes de construir.
+2. Depois, na ordem da auditoria: 11.10 + 11.5 (documento de economia com números antes do código) → 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos).
+3. **Validação no celular (pendente, depende do usuário pedir o APK)**: gerar APK novo (workflow manual) com o código atual e jogar o roteiro:
+   Etapa 10 (Santa Teresa, pochete A e B, atividades, Méier, viagens, salvar/continuar) e Etapa 11 (luz do dia à noite, Lua, postes,
+   relógio fora, nuvens, chuva com aviso e abrigo, gotas e opção de desligar, pássaros/avião). Registrar FPS por qualidade, calor e bateria
+   (botão "Copiar relatório") nesse marco.
+4. Pendências antigas que seguem valendo: jogar no ritmo 1,5 e comparar com o original; testar som no alto-falante do celular.
+
+### Próximos passos (registro anterior, mantido)
 1. Jogar no celular no ritmo 1,5 e comparar com o original (fome/sede ao andar, tempo para a missão do 1º dia, NPCs andando a 1,73 m/s);
    testar também conversas, missão, menu, salvar/fechar o app/continuar, apagar, som e FPS com NPCs visíveis.
 2. Etapa 9: APK validado no celular ("rodou liso"). Falta registrar FPS por qualidade, calor e bateria (botão "Copiar relatório") para fechar a medição.
