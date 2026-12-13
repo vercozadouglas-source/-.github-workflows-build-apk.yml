@@ -78,10 +78,11 @@ Outras regiões, combate elaborado, clima avançado, economia complexa, ciclo di
 5. Interação e NPCs
 6. História e eventos
 7. Interface, áudio e salvamento
-8. Otimização e validação em Android
-9. Expansão
+8. Ritmo do tempo e balanceamento (padrão 1,5 min de jogo por segundo real; o ritmo original, 1 min/s, continua nas configurações. Nenhum sistema é removido ou simplificado para isso)
+9. Otimização e validação (testes técnicos, FPS, estabilidade, compatibilidade Android, funcionamento offline; empacotamento APK)
+10. Expansão (novas regiões, personagens, histórias, atividades e conteúdos)
 
-Começar pela etapa 1 e seguir em ordem.
+Começar pela etapa 1 e seguir em ordem. Etapas 1 a 8 implementadas; falta testar 5 a 8 no celular.
 
 ## Critérios de aceitação
 
