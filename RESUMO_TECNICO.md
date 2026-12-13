@@ -34,7 +34,9 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 | 11.2c Chuva visível | b91ab05 | sim | sim | **não** | pacote liberado |
 | 11.3 Pássaros e aviões | 7adacf7 | sim | sim | **não** | pacote liberado |
 | 11.4 Preenchimento do mapa | 11.4a Lapa e 11.4b Santa Teresa/Méier: sim | unidade + regressão 26/26 (emulação) | não | proposta aprovada 13/12/2026; construção ainda não vista pelo usuário | **11.4 implementada** (3c81dd1, 59e4036) |
-| 11.5-11.10 | — | não | — | — | planejados (`docs/AUDITORIA_11.0.md`) |
+| 11.5 Dinheiro e ferro-velho | 24cc6f0 | sim | unidade + farming + e2e `economia` (emulação) | não | doc de economia aprovado 13/12/2026 (4 decisões) | **implementada** |
+| 11.10 Reaparecimento por zona | f38fb92 | sim | unidade (8) + e2e `respawn` (emulação) | não | decisão 3 do doc de economia | **implementada** |
+| 11.6-11.9 | — | não | — | — | planejados (`docs/AUDITORIA_11.0.md`) |
 
 ### Etapa 10 (10.1-10.4): situação real
 - **Encerrada no código e testada em emulação; NÃO validada no celular.** Nenhum APK foi gerado depois da 10.1 (ver "Build e Android").
@@ -47,22 +49,23 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 ### Etapa 11: onde está
 - Especificação `docs/Etapa_11_SO_MAIS_UM_v1.pdf`; **autorizada em 13/12/2026**. Auditoria e plano em `docs/AUDITORIA_11.0.md`.
 - Decisões do usuário: 1) tirar o relógio: sim (feito, 11.1d); 2) chuva de dia com efeito moderado: sim (feito, 11.2b);
-  3) dinheiro como valor + comprador de recicláveis, números antes do código: sim (planejado, 11.5/11.10);
+  3) dinheiro como valor + comprador de recicláveis, números antes do código: sim (feito, 11.5/11.10, depois do doc `docs/ECONOMIA_11.5.md` aprovado);
   4) personagens = alternativa A, em código, prontos para GLB (contrato em `docs/ARQUITETURA_PERSONAGENS.md`; **planejado** para 11.9a, nada construído).
 - **A Etapa 11 não está só na 11.1a**: 11.1 (a-d), 11.2 (a-c) e 11.3 estão implementadas e testadas em emulação. Nenhuma foi vista no celular.
-- Em andamento: 11.4. Proposta (`docs/PROPOSTA_11.4.md`) aprovada pelo usuário em 13/12/2026: preenchimento por região, comida grátis reduzida já no 11.4, sem expansão do mapa agora. 11.4a (Lapa) e 11.4b (Santa Teresa e Méier) implementadas e testadas em emulação; falta o usuário ver no jogo. 11.10 + 11.5: documento de economia entregue (`docs/ECONOMIA_11.5.md`), aguardando 4 decisões; achado: trocas sem limite com Cida/Jorge/Damião levam a comida teórica da Lapa a ≈ 5,4× o consumo mesmo após a 11.4.
+- Feito nesta rodada: 11.4 (preenchimento por região, comida grátis da Lapa reduzida), 11.5 (dinheiro, ferro-velho, compras com a Cida e a Neide, trocas com estoque por dia) e 11.10 (reaparecimento por zona). Tudo testado só em emulação; nada visto no celular nem pelo usuário no jogo. Achado de balanço em aberto: o jogador "honesto" (só o chão + 3 h de catação) nunca chega à fome em aviso (detalhe na seção 11.5).
 - Pedido de material aberto: medição de linha de base no Galaxy A32 (opcional; ver auditoria).
 - Cena antes/depois de cada pacote: `docs/CENA_ATUAL.md`. Referência de personagens: `docs/etapa11_personagens/` (só referência; protocolo v1.1).
 
-### Regressão (estado atual do código, commit 7adacf7)
-- Regressão completa forçada (`node scripts/test-runner.mjs --all --jobs=3`), 13/12/2026: **26 aprovados, 0 falhas, 0 pulados** em dois momentos: código da 11.3 (499 s) e código da 11.4b, commit 59e4036 (494 s, `npm test` 93/93). A tabela abaixo vale para os dois; na 11.4 a categoria "mundo" ganhou o teste `mapFill`.
+### Regressão (estado atual do código, commit f38fb92)
+- Regressão completa forçada (`node scripts/test-runner.mjs --all --jobs=3`), 13/12/2026, sempre 0 falhas e 0 pulados: código da 11.3 26/26 (499 s); 11.4b, commit 59e4036, 26/26 (494 s, `npm test` 93/93); 11.5, commit 24cc6f0, 28/28 (`npm test` 104/104); **11.10, commit f38fb92, 29/29 (507 s, `npm test` 112/112)**. A tabela abaixo é a da 11.10.
 
 | Categoria | unidade | navegador (e2e) | resultado |
 |---|---|---|---|
 | Críticas | survival, save, clock (20 testes) | ctxtest, flow, savetest | 4/4 |
 | Compatibilidade de saves | saveCompat (2) | savecompat | 2/2 |
 | NPCs e missões | npc, missions, santaTeresa (24) | npcflow, missionflow A, missionflow B, **st103 A**, **st103 B** | 6/6 |
-| Sistemas do mundo | regions, activities (16) | regiontest, sttest, stloop, st104, ratetest | 6/6 |
+| Sistemas do mundo | regions, activities, mapFill (22) | regiontest, sttest, stloop, st104, ratetest | 6/6 |
+| Economia 11.5 + reaparecimento 11.10 | economy, farming, respawn (19) | economia, respawn | 3/3 |
 | Céu, luz e clima 11.1-11.3 | daylight, clouds, weather, skyLife (25) | daylight, sky, citylights, clouds, weather, rainfx, skylife | 8/8 |
 
 - Etapa 10.3, os dois caminhos da missão da pochete: e2e **st103 A** (devolver a pochete pela Neide) e **st103 B** (pelo Seu Tião) passaram; testes de unidade "Missão da pochete: caminho A" e "caminho B" passaram (`npm test` 87/87).
@@ -485,6 +488,35 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 - Capturas: `docs/proposta_11.4/depois-santaTeresa-meier.png`.
 - Ainda não medido: draw calls/triângulos de Santa Teresa e Méier antes/depois (medi só a Lapa).
 
+## Etapa 11.5: dinheiro, ferro-velho e compras (doc de economia aprovado em 13/12/2026)
+- Números e decisões em `docs/ECONOMIA_11.5.md` (seção 9 = resultado e desvios). Todos os preços e limites em `src/economy/config.js`.
+- `src/economy/money.js`: saldo em centavos (`state.money`; save antigo abre com 0; `validate` recusa valor não numérico), `fmtMoney` ("R$ 2,10"),
+  venda no ferro-velho (8h-17h; por dia, 10 unidades de cada a preço cheio e mais 10 pela metade, depois não compra: latinha R$ 0,10, garrafa R$ 0,12, papelão R$ 0,20),
+  compras com estoque diário (`flags.vendaN`). `src/economy/trade.js`: trocas com estoque por dia (`flags.trocaN`, 1/dia; Cida amiga 2 pães; Jorge 2/dia).
+- Ferro-velho: banca provisória sob o viaduto (`scrapStand`, x 46,4 z 34,2), ação "Vender recicláveis". Saldo aparece só no cabeçalho da mochila (sem HUD nova).
+- Diálogos: opção "Comprar" com a Cida e a Neide (não com desconfiança), "(acabou por hoje)" quando a troca esgota, falas novas de estoque.
+- Testes: `tests/economy.test.js` (9), `tests/farming.test.js` (2), e2e `tests/e2e/economia.cjs` (venda fechada às 7h e aberta às 10h por R$ 1,80,
+  saldo na mochila, pão comprado da Cida, troca esgotada, save com dinheiro). Categoria nova "economia" na regressão.
+- Farming ganancioso (7 dias, Lapa): R$ 2,76 no 1º dia e R$ 4,14-4,60 nos seguintes, saldo final R$ 24,23; comida grátis 119-184/dia (limite 208).
+  A mochila de 8 espaços é o que segura o acúmulo.
+- **Achado (não corrigido, precisa de decisão)**: jogador honesto (só chão + 3 h de catação, 5 dias) fica com saúde 100, fome mínima 50 e
+  0 horas com fome em aviso. O plano previa passar pela faixa de aviso pelo menos uma vez; o teste registra o valor em vez de exigir.
+
+## Etapa 11.10: reaparecimento por zona (decisão 3 do doc de economia)
+- `src/world/respawn.js` (puro, sem Three.js). Recicláveis e mangas têm 1-2 lugares alternativos no mesmo setor (26 dos 31 itens que voltam);
+  ao serem pegos, voltam num deles (hash do id + hora, sem gastar o gerador do save: os outros sorteios não mudam).
+- Janelas: `garrafa-1` (rua comercial) só das 5h às 11h, reaparece a cada 2 h; papelão da feira (`st-papelao-1/2`) só das 14h30 à meia-noite, a cada 3 h.
+  Totais por dia mantidos: Lapa 41 recicláveis, Santa Teresa 23, Méier 6; comida inalterada.
+- Cota por zona (setor) e categoria por dia, igual à soma dos itens da zona: cheia, o próximo só volta às 6h do dia seguinte.
+- Na hora de voltar: a menos de 12 m do jogador adia 15 min; na chuva (ao relento ou não) pausa 30 min. Pular tempo (dormir, viajar) não passa por essa regra.
+- Save: `world.lugar` (índice do lugar) e `world.zonas` (conta do dia), opcionais; save antigo abre com tudo no lugar original.
+- Itens desenhados: uma matriz por lugar no mesmo InstancedMesh (nenhum draw call novo).
+- Testes: `tests/respawn.test.js` (8: janelas, cota, sorteio sem gastar o gerador, adiar perto/chuva, coleta pelo jogo, todos os lugares no setor certo,
+  em cima de chão e fora de colisores, save antigo) e e2e `tests/e2e/respawn.cjs` (manga pega, adia com o jogador perto, pausa na chuva, volta no lugar novo
+  e só lá dá para pegar). `mapFill`, `economy` e `scripts/audit-map.mjs` passaram a contar por dia com as janelas (`perDay`).
+- Correção achada pelo teste de lugares: `st-garrafa-4` (11.4b) estava dentro da área de uma lixeira; foi para x 29,4.
+- Diferenças do plano: lugares por item em vez de um "pool" comum da zona; sem teste de linha de visão (só distância); manga por estação não feita (não há estação).
+
 ## Testes feitos
 - Chromium headless (Playwright), viewport 860x400 com toque emulado, GPU por software (SwiftShader):
   joystick + olhar com dois dedos ao mesmo tempo, subida da escada até y = 2,19 m, parada na parede do patamar e na parede oeste, aviso em retrato. Sem erros no console.
@@ -702,6 +734,9 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - Colisão testa todos os colisores a cada subpasso (lista única); se a região crescer muito, filtrar por setor.
 - Props sem variação: mesmas formas repetidas. Peças da 11.4 também são caixas provisórias; cartazes são retângulos lisos (sem imagem).
 - Os dois cantos de outras pessoas sob o viaduto ainda não têm dono no jogo (NPC); fica para 11.6.
+- 11.5: o ferro-velho é uma banca provisória (caixas), sem dono visível. Passagem de ônibus e curativo seguem grátis (decisão 4).
+- 11.5: o jogador honesto nunca chega à fome em aviso (ver seção 11.5); balanço a decidir com o jogo no celular.
+- 11.10: item adiado só pela distância (12 m), sem linha de visão; dá para ver um item aparecer a 13 m.
 - Itens no mundo são caixinhas coloridas (provisório), desenhadas juntas num só InstancedMesh (etapa 9).
 - Bonecos dos NPCs ainda são caixas sem rosto (provisório). Desde a etapa 9 cada NPC custa 6 draw calls (antes ~12).
 - NPCs andam pelo grafo sem desviar do jogador (o jogador é que é barrado); sem animação de verdade.
@@ -721,8 +756,8 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - `file://` não funciona (módulos ES exigem HTTP); no APK (Capacitor) não será problema.
 
 ## Próximos passos
-1. **11.4b**: Santa Teresa (ponto do bonde coberto, canteiro, orelhão, feirinha, mirante, ladeira) e Méier (banca, camelô, lixeiras, recicláveis), como na proposta aprovada.
-2. Depois, na ordem da auditoria: 11.10 + 11.5 (documento de economia com números antes do código) → 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos).
+1. Usuário ver no jogo a 11.4, 11.5 e 11.10 (link do artifact) e decidir o achado do jogador honesto (fome nunca em aviso).
+2. Depois, na ordem da auditoria: 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos).
 3. **Validação no celular (pendente, depende do usuário pedir o APK)**: gerar APK novo (workflow manual) com o código atual e jogar o roteiro:
    Etapa 10 (Santa Teresa, pochete A e B, atividades, Méier, viagens, salvar/continuar) e Etapa 11 (luz do dia à noite, Lua, postes,
    relógio fora, nuvens, chuva com aviso e abrigo, gotas e opção de desligar, pássaros/avião). Registrar FPS por qualidade, calor e bateria

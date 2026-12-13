@@ -1,8 +1,8 @@
 # Economia e reaparecimento (11.5 + 11.10): documento de números
 
-Situação: **proposta para aprovação.** Nenhum código foi alterado por este documento. Os números "hoje" foram medidos no código atual
-(commit aea692f); os números "proposto" são sugestões para o usuário aprovar ou ajustar antes de construir.
-Medições em emulação, só leitura das definições (sem FPS). Nada aqui foi testado no celular.
+Situação: **aprovado pelo usuário em 13/12/2026 (as 4 decisões: sim) e implementado** (11.5: commit 24cc6f0; 11.10: commit f38fb92).
+Testado em emulação (unidade + navegador headless). **Não testado no celular.** Resultado da construção e desvios do plano na seção 9.
+Os números "hoje" das seções 1 e 2 foram medidos antes da construção (commit aea692f).
 
 ## 1. Como é hoje (medido)
 
@@ -148,3 +148,36 @@ Hoje cada item tem um relógio próprio fixo (`respawnH`). Proposta, em duas cam
 2. **Limitar as trocas** como na seção 3.5 e abrir as compras da seção 3.4?
 3. **Reaparecimento por zona** (seção 4) junto, ou deixar para depois do dinheiro?
 4. **Passagem de ônibus** e curativo continuam grátis nesta rodada? (recomendado: sim)
+
+## 9. Resultado da construção (13/12/2026)
+
+### O que entrou
+- **11.5a**: dinheiro em `state.money` (centavos; save antigo sem o campo abre com 0), saldo no cabeçalho da mochila, ferro-velho sob o viaduto
+  (ponto "Vender recicláveis", 8h-17h), preços e limites da seção 3.3 em `src/economy/config.js`.
+- **11.5b**: compras com a Cida (pão R$ 1,00, 4/dia; café R$ 1,50, 2/dia) e a Neide (manga R$ 1,50, 4/dia), só sem desconfiança;
+  troca com estoque por dia (1/dia; Cida amiga 2 pães; Jorge garrafa→papelão 2/dia); botão "(acabou por hoje)".
+- **11.5c**: `tests/economy.test.js` (9) e `tests/farming.test.js` (2: ganancioso 7 dias, honesto 5 dias); e2e `economia`.
+- **11.10**: `src/world/respawn.js`. Os recicláveis e as mangas têm lugar original + 1 ou 2 alternativos no mesmo setor; ao ser pego, volta num deles
+  (sorteio por hash, sem gastar o gerador do save). Janelas: garrafa da rua comercial (`garrafa-1`) só das 5h às 11h; papelão da feira
+  (`st-papelao-1/2`) só das 14h30 à meia-noite. Cota diária por zona (setor) e categoria = soma do que os itens da zona dão;
+  cota cheia, o próximo só volta às 6h do dia seguinte. Não volta a menos de 12 m do jogador (adia 15 min) e pausa 30 min na chuva.
+  Save: `world.lugar` e `world.zonas`, opcionais. Testes: `tests/respawn.test.js` (8) e e2e `respawn`.
+
+### Números medidos (emulação, simulação com os módulos reais)
+- Farming ganancioso, 7 dias na Lapa (pega tudo assim que aparece, lixeiras sem parar, todas as trocas e vendas):
+  ganho R$ 2,76 no 1º dia e R$ 4,14-4,60 nos seguintes (teto de R$ 6,50 respeitado); comida grátis 119-184 de fome/dia (limite 208);
+  saldo final R$ 24,23; saúde 100. A mochila de 8 espaços segura o acúmulo (o simulador descarta excesso: até 5 de cada comida).
+- Jogador honesto, 5 dias (só o chão + 3 h de catação): saúde 100, fome mínima 50, **0 horas com fome em aviso**, saldo R$ 6,54.
+- Recicláveis por dia (com janelas): Lapa 41, Santa Teresa 23, Méier 6. Comida da Lapa no chão inalterada (≈ 126/dia).
+
+### Diferenças em relação ao plano (seções 4 e 5)
+- **Lugares por item, não um "pool" compartilhado da zona**: cada item tem seus lugares alternativos (26 dos 31 itens que reaparecem; pão, feijão, panos e curativo ficam fixos, no lugar de sempre).
+  Mesmo efeito para o jogador (o item muda de lugar dentro da zona), sem ids novos no save. A cota da zona é a camada comum.
+- **"Nem à vista"**: só a distância (12 m) foi feita; não há teste de linha de visão (custo por quadro). Atrás de você a 5 m, também espera.
+- **Manga conforme a estação**: não feito (não há estação no sorteio do dia). Fica para quando houver.
+- **Lixo de bar de madrugada**: só a garrafa da rua comercial ganhou janela; a latinha continua vindo das lixeiras (catar), que já
+  rendem mais de manhã (10.4).
+- **Teste honesto**: o plano pedia que o jogador honesto passasse pela "fome em aviso" pelo menos uma vez. **Não passa** (fome mínima 50).
+  O teste registra o valor em vez de exigir; é um achado de balanço: só com o chão da Lapa e um pouco de catação a fome não aperta.
+  Ajustar exige decisão do usuário (ex.: menos comida no chão ou fome mais rápida); nada foi mudado.
+- Correção encontrada pelo teste de lugares: a garrafa `st-garrafa-4` (11.4b) estava dentro da área de uma lixeira; foi para o lado (x 29,4).
