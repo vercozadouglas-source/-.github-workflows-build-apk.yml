@@ -47,6 +47,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
 
       - name: Dependências
         run: npm ci
@@ -64,7 +65,12 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          # O Maven Central às vezes responde 429 (muitas requisições): tenta de novo com espera.
+          for i in 1 2 3 4; do
+            ./gradlew assembleDebug --no-daemon --stacktrace && exit 0
+            echo "Tentativa $i falhou; aguardando $((i*45)) s"; sleep $((i*45))
+          done
+          exit 1
 
       - name: Conferir o APK
         run: |
