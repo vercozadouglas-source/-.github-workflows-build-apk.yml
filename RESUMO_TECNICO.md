@@ -552,6 +552,8 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 - **Contagens na Lapa (emulação):** 3 NPCs procedurais = 4 desenhos (3 corpos + bolinhas), 4.366 triângulos de gente (caixas: 528; piloto: 1.846). Orçamento por corpo mantido (Cida 1.490, Bia 1.394).
 - Testes: `characters` (Jorge, Cida e Bia procedurais; os outros de caixas); e2e `animacao` com a Bia (bolinhas visíveis, acima das mãos, em movimento; somem na conversa e voltam).
 - **Teste do estalo trocado (era instável):** a medida antiga do Jorge sentando (salto de osso amostrado de fora da página) variou 0,31-0,84 rad no mesmo código. Agora amostra dentro da página a cada quadro e mede velocidade em janela de ≥ 50 ms: 9,4-12,8 rad/s em 3 rodadas (previsto ~12 para a mistura de 0,25 s); sem a mistura dá 34 (o teste pega o estalo).
+- **Teste `personagem` corrigido:** contava 1 corpo com esqueleto (só valia para o piloto); agora conta um por NPC procedural da região. A folga "+3 geometrias contra o início" era frágil: o contador da GPU só conta o que já foi desenhado (medido com a cena idêntica: 98→96 antes da 11.9b, 88→92 depois). Vazamento agora = cena mudou, ou geometrias/**texturas** crescem entre voltas. Achado ao testar o teste: sem liberar os corpos, as geometrias não vazam (a troca de região descarta a cena), mas a **textura dos ossos de cada esqueleto vaza** (3 por volta); a checagem nova pega isso (conferido desligando a liberação numa cópia).
+- Regressão completa **32/32** (0 falhas, 0 pulados; `npm test` 130/130), commit b280fbd.
 - Notado, não mexido: no mirante a Bia fica de costas para a vista (direção do nó vem da etapa 5, igual no boneco de caixas).
 
 ## Etapa 11.10: reaparecimento por zona (decisão 3 do doc de economia)
