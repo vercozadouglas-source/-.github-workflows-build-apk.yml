@@ -6,6 +6,7 @@ Atualizar a cada etapa concluída.
 - Etapa 1 (análise e arquitetura): concluída e aprovada (ver "Decisões").
 - Etapa 2 (protótipo de movimentação): **implementada e testada** (emulação + celular real, ver medições).
 - Etapa 3 (região inicial Lapa): **implementada e testada** em emulação (percurso automático) e no celular (Galaxy A32, 67,8 FPS no preset alto).
+- Etapa 4 (ciclo de sobrevivência): **implementada, testada em emulação** (13 testes unitários + fluxo completo no navegador + layout em 3 telas). Falta jogar no celular.
 
 ## Decisões (etapa 1)
 - Stack: HTML5 + JavaScript + Three.js r187 (WebGL2), tudo local em `vendor/`, sem build obrigatório.
@@ -21,7 +22,19 @@ Atualizar a cada etapa concluída.
 ## Arquivos principais
 - `index.html`: página, importmap de `three` → `vendor/three/three.module.min.js`
 - `css/style.css`: HUD, joystick, telas de início e de "gire o aparelho"
+- `package.json`: só para `npm test` (testes da lógica com `node --test`); o jogo não tem build nem dependências npm
 - `src/main.js`: inicialização e loop (subpassos fixos de 1/60 s)
+- `src/core/clock.js`: relógio do jogo (1 s real = 1 min de jogo; dia = 24 min; começa às 7h)
+- `src/core/state.js`: estado único serializável (relógio, necessidades, causas de saúde, inventário, itens do mundo) — base do save
+- `src/core/survival.js`: avança relógio + necessidades, avisos, desmaio, reaparecimento de itens (sem Three.js)
+- `src/core/gameplay.js`: liga o ciclo ao jogo (HUD, ação contextual, mochila, sentar, dormir, desmaio)
+- `src/needs/config.js`: todos os números de balanço e textos de aviso · `needs.js`: taxas, níveis, causas · `rest.js`: dormir por lugar
+- `src/inventory/items.js`, `inventory.js`: 10 itens, mochila de 8 espaços com pilhas, usar/descartar
+- `src/crafting/recipes.js`: 2 receitas (cama de papelão, agasalho improvisado)
+- `src/interaction/interaction.js`: alvo à frente (até 1,8 m), rótulo e execução das ações
+- `src/world/pickups.js`: itens no mundo (caixinhas provisórias), somem ao pegar e reaparecem
+- `src/ui/hud.js`, `icons.js`, `inventoryPanel.js`, `dialog.js`: HUD contextual, ícones SVG, mochila, diálogos
+- `tests/survival.test.js`: testes unitários (`npm test`)
 - `src/input/actions.js`, `touch.js`, `keyboard.js`: ações abstratas, joystick dinâmico + arrastar para olhar (multitoque), WASD
 - `src/player/controller.js`: velocidade, aceleração, gravidade, colisão círculo×AABB, sobe degraus até 0,36 m
 - `src/camera/fpCamera.js`: câmera 1ª pessoa, suavização de degraus, balanço leve ao andar
@@ -45,8 +58,22 @@ Atualizar a cada etapa concluída.
   - Sob o viaduto: tabuleiro a 7 m, 16 pilares, barraco de zinco com porta (dá para entrar), colchonetes, papelão, caixotes.
   - Beco: 3 m de largura, paralelepípedo, prédios de 12-13 m, lixeiras, caixotes; liga a rua à área de descanso.
   - Área de descanso: pátio com marquise, colchonetes, paletes, bancos, árvore, vasos.
-- Pontos de interesse em dados (água, abrigo, descanso, assento, vista) para a etapa 4. Sem interação ainda.
+- Pontos de interesse: bebedouro, barraco (abrigo), 2 colchonetes da marquise, 2 mirantes; bancos se registram sozinhos.
 - Setores fora da distância de renderização ficam ocultos; nome do lugar aparece ao entrar.
+- Ciclo de sobrevivência (etapa 4):
+  - Relógio: 1 s real = 1 min de jogo, relógio discreto no canto.
+  - Necessidades 0-100 por hora de jogo: sede −6, fome −4, energia −4 (×2 correndo, ×1,5 com fome < 25). Saúde só cai com causa:
+    sede 0 (−4/h), fome 0 (−2/h), energia 0 (−1/h); recupera +1/h com tudo acima de 50 (+2/h dormindo abrigado).
+  - Avisos com causa e solução (ex.: "Tem um bebedouro na praça") quando um nível piora; indicadores só aparecem quando importam.
+  - Energia < 20: não corre e anda a 80%.
+  - Saúde 0 = desmaio (não morte): 8 h depois acorda na área de descanso com o mínimo, a causa explicada e uma garrafa d'água deixada por alguém.
+  - Ação contextual: um botão grande (Beber, Pegar…, Sentar, Dormir, Parar e olhar) quando há algo à frente. Teclado: E.
+  - Bebedouro: sede +40 e enche garrafas vazias.
+  - 12 itens no mundo (mangas, garrafas, pão, lata de feijão, papelões, pano, curativo) que reaparecem em 4-24 h.
+  - Mochila (8 espaços): necessidades em detalhe e efeitos ativos, usar/descartar, receitas, "dormir aqui". Pausa o jogo. Teclado: I.
+  - Sentar: câmera baixa, energia +6/h; mexer o joystick levanta.
+  - Dormir: até encher a energia (máx. 8 h); abrigo +16/h, cama de papelão +11/h, chão +7/h, agasalho +3/h fora do abrigo; fome e sede caem a 60%.
+- Interface reorganizada: botões Mochila e Opções (qualidade/desempenho) no canto superior direito.
 - Andar (1,9 m/s) e correr (3,9 m/s, joystick no limite ou Shift), olhar com pitch limitado a ±85°.
 - Colisão com paredes (desliza), sobe e desce degraus/meio-fio, cai de bordas.
 - Presets de qualidade (resolução interna 0,75/1/até 2; distância 45/70/110 m). Sombras e antialiasing desligados.
@@ -66,6 +93,15 @@ Atualizar a cada etapa concluída.
   Offline com bloqueio de rede: 0 requisições externas, 0 erros.
   Falha encontrada e corrigida: poste no eixo da escadaria bloqueava a subida.
 
+- Etapa 4 (13/12/2026):
+  - `npm test`: 13 testes da lógica, todos passam.
+  - Fluxo no navegador (offline): pegar garrafa → beber e encher no bebedouro → pegar manga, 2 papelões, pano → comer na mochila →
+    fazer cama de papelão → sentar (energia sobe) → dormir no barraco (5,3 h, energia 20 → 100) → desmaio forçado por sede (acorda na área de
+    descanso, causa explicada, ganha água). 0 erros, 0 requisições externas.
+  - Layout com o pior caso (4 necessidades críticas + aviso + nome do lugar + botão de ação + joystick) em 836x323 (janela real do A32 no app),
+    640x360 e 915x412: sem sobreposições, nada fora da tela; mochila cabe (rola em telas baixas).
+    Corrigido: em telas baixas os indicadores encostavam no joystick (agora em grade 2x2) e o aviso cobria os indicadores (desceu).
+
 ## Medições em emulação (não representam celular)
 Chromium headless, GPU por software (SwiftShader, Vulkan), CPU Xeon 2,1 GHz 4 núcleos, janela 860x400, dpr 1.
 Caminhando e girando na praça por 12 s (todos os 6 setores visíveis):
@@ -76,6 +112,10 @@ Caminhando e girando na praça por 12 s (todos os 6 setores visíveis):
 | 3 | médio | 860x400 | 55,7 | 17,9 | 33,3 | 45 | 5.222 | 11 MB |
 | 3 | alto (= médio com dpr 1) | 860x400 | 55,1 | 18,1 | 33,3 | 44 | 5.210 | 11 MB |
 | 3 | alto, mirante (vista geral) | 860x400 | 44,8 | — | 33,4 | 40 | 4.454 | — |
+| 4 | baixo | 645x300 | 60,0 | 16,7 | 16,8 | 36 | 4.250 | 10 MB |
+| 4 | médio | 860x400 | 56,1 | 17,8 | 33,3 | 49 | 5.270 | 10 MB |
+| 4 | alto (= médio com dpr 1) | 860x400 | 56,3 | 17,8 | 33,3 | 49 | 5.270 | 10 MB |
+| 4 | alto, mirante (vista geral) | 860x400 | 46,9 | — | 33,4 | 42 | 4.478 | — |
 
 Leitura: geometria leve (≤ 45 draw calls, ~5 mil triângulos). Os frames de 33 ms vêm da GPU por software;
 no celular o gargalo provável é a resolução (preenchimento de pixels), que o preset controla.
@@ -94,8 +134,13 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - Iluminação fixa de fim de tarde; sem ciclo dia/noite (adiado).
 - Colisão testa todos os colisores a cada subpasso (lista única); se a região crescer muito, filtrar por setor.
 - Props sem variação: mesmas formas repetidas.
+- Itens no mundo são caixinhas coloridas (provisório); 1 draw call por item visível (12 no total).
+- Balanço das necessidades ainda não foi jogado de verdade; números em `src/needs/config.js` para ajuste.
+- Sem save ainda: recarregar a página recomeça (salvamento é a etapa 7; o estado já está pronto para serializar).
+- Dormir é seguro em qualquer lugar por enquanto; riscos (roubo, ser acordado) ficam para os eventos da etapa 6.
 - No link de artifact (iframe), tela cheia e trava de orientação podem não funcionar.
 - `file://` não funciona (módulos ES exigem HTTP); no APK (Capacitor) não será problema.
 
 ## Próximos passos
-1. Etapa 4: ciclo de sobrevivência (fome, sede, cansaço, saúde, coleta, inventário, uso de itens, descanso) usando os pontos de interesse.
+1. Jogar a etapa 4 no celular e ajustar o balanço (taxas, quantidade de itens, tempo de reaparecimento).
+2. Etapa 5: interação e NPCs (2-3 NPCs com rotina dia/noite, personalidade, memória simples, diálogos por template, troca/doação de itens).

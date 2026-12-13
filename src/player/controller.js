@@ -15,7 +15,7 @@ export const PLAYER = {
 };
 
 export function createPlayer(x, y, z, yaw = 0) {
-  return { pos: { x, y, z }, vel: { x: 0, y: 0, z: 0 }, yaw, pitch: 0, onGround: true, speed: 0 };
+  return { pos: { x, y, z }, vel: { x: 0, y: 0, z: 0 }, yaw, pitch: 0, onGround: true, speed: 0, seated: false };
 }
 
 export function updatePlayer(p, a, colliders, dt) {
@@ -27,7 +27,7 @@ export function updatePlayer(p, a, colliders, dt) {
   // Velocidade desejada no plano (câmera olha para -Z com yaw 0)
   const sin = Math.sin(p.yaw), cos = Math.cos(p.yaw);
   const mag = Math.min(1, Math.hypot(a.moveX, a.moveY));
-  const top = (a.run ? PLAYER.run : PLAYER.walk);
+  const top = (a.run ? PLAYER.run : PLAYER.walk) * (a.speedMult ?? 1);
   let tx = 0, tz = 0;
   if (mag > 0) {
     // direita = (cos, -sin), frente = (-sin, -cos)

@@ -12,3 +12,6 @@ export const ITEMS = {
   cama_papelao:  { name: 'Cama de papelão', stack: 1, color: 0xa98257, desc: 'Com ela, dormir fora do abrigo descansa mais.' },
   agasalho:      { name: 'Agasalho improvisado', stack: 1, color: 0x7f6a8a, desc: 'Descansa mais ao dormir fora do abrigo.' },
 };
+
+/** Nome no meio da frase: só a primeira letra minúscula (preserva siglas como PET). */
+export const lower = (id) => ITEMS[id].name[0].toLowerCase() + ITEMS[id].name.slice(1);

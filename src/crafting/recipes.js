@@ -1,4 +1,4 @@
-import { ITEMS } from '../inventory/items.js';
+import { ITEMS, lower } from '../inventory/items.js';
 import { count, addItem, removeItem, room } from '../inventory/inventory.js';
 
 // Receitas simples e coerentes com o que se acha na rua.
@@ -12,7 +12,7 @@ export const RECIPES = [
 export function canCraft(state, r) {
   if (count(state.inventory, r.gives) >= ITEMS[r.gives].stack) return { ok: false, why: 'Você já tem um.' };
   for (const [id, q] of Object.entries(r.needs)) {
-    if (count(state.inventory, id) < q) return { ok: false, why: `Falta ${ITEMS[id].name.toLowerCase()}.` };
+    if (count(state.inventory, id) < q) return { ok: false, why: `Falta ${lower(id)}.` };
   }
   return { ok: true };
 }

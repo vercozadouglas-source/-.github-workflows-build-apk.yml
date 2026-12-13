@@ -7,8 +7,12 @@ import { boxGeometry, mergeGeometries } from './geometry.js';
 export function createSectorBuilder(mats) {
   const groups = {};
   const colliders = [];
+  const pois = [];
   return {
     colliders,
+    pois,
+    /** Ponto interativo (banco, cama...) registrado junto com a geometria. */
+    poi(type, x, y, z, extra = {}) { pois.push({ type, x, y, z, ...extra }); },
     box(mat, x0, y0, z0, x1, y1, z1, collide = true) {
       if (x1 < x0) [x0, x1] = [x1, x0];
       if (z1 < z0) [z0, z1] = [z1, z0];
@@ -24,7 +28,7 @@ export function createSectorBuilder(mats) {
         mesh.matrixAutoUpdate = false;
         group.add(mesh);
       }
-      return { group, colliders };
+      return { group, colliders, pois };
     },
   };
 }

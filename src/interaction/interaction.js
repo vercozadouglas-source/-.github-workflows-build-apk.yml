@@ -1,4 +1,4 @@
-import { ITEMS } from '../inventory/items.js';
+import { ITEMS, lower } from '../inventory/items.js';
 import { addItem, count, room } from '../inventory/inventory.js';
 import { pickupAvailable, markTaken } from '../core/survival.js';
 
@@ -30,7 +30,7 @@ export function findTarget(list, state, pos, yaw) {
 }
 
 export function actionLabel(t) {
-  if (t.kind === 'pickup') return 'Pegar ' + ITEMS[t.item].name.toLowerCase();
+  if (t.kind === 'pickup') return 'Pegar ' + lower(t.item);
   return ACTIONS[t.type].label;
 }
 
@@ -41,7 +41,7 @@ export function perform(t, state) {
     if (room(state.inventory, t.item) < 1) return { text: 'Mochila cheia. Descarte ou use algo antes.' };
     addItem(state.inventory, t.item, 1);
     markTaken(state, t);
-    return { text: `Pegou: ${ITEMS[t.item].name.toLowerCase()}.`, event: 'pickup' };
+    return { text: `Pegou: ${lower(t.item)}.`, event: 'pickup' };
   }
   return ACTIONS[t.type].run(state, t);
 }

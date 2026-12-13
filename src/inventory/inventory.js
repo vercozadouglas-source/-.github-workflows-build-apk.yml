@@ -1,4 +1,4 @@
-import { ITEMS } from './items.js';
+import { ITEMS, lower } from './items.js';
 
 // Inventário por espaços (slots); itens iguais empilham até `stack`.
 export function count(inv, id) {
@@ -57,11 +57,11 @@ export function useItem(state, id) {
     parts.push(`${LABEL[k]} ${v > 0 ? '+' : '−'}${Math.abs(v)}`);
   }
   if (def.becomes) addItem(state.inventory, def.becomes, 1);
-  return { ok: true, text: `${def.verb === 'Comer' ? 'Comeu' : def.verb === 'Beber' ? 'Bebeu' : 'Usou'}: ${def.name.toLowerCase()} (${parts.join(', ')}).` };
+  return { ok: true, text: `${def.verb === 'Comer' ? 'Comeu' : def.verb === 'Beber' ? 'Bebeu' : 'Usou'}: ${lower(id)} (${parts.join(', ')}).` };
 }
 
 export function discardItem(state, id) {
-  return removeItem(state.inventory, id, 1) ? { ok: true, text: `Descartou: ${ITEMS[id].name.toLowerCase()}.` } : { ok: false, text: 'Você não tem isso.' };
+  return removeItem(state.inventory, id, 1) ? { ok: true, text: `Descartou: ${lower(id)}.` } : { ok: false, text: 'Você não tem isso.' };
 }
 
 export const LABEL = { sede: 'sede', fome: 'fome', energia: 'energia', saude: 'saúde' };

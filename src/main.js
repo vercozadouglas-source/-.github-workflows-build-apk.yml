@@ -11,6 +11,8 @@ import { loadSettings, saveSettings } from './settings/settings.js';
 import { applyQuality, ORDER, PRESETS } from './settings/quality.js';
 import { createPerfOverlay } from './ui/perfOverlay.js';
 import { enterLandscape } from './ui/orientation.js';
+import { createGameplay } from './core/gameplay.js';
+import { ICONS } from './ui/icons.js';
 
 const $ = (id) => document.getElementById(id);
 const settings = loadSettings();
@@ -35,6 +37,13 @@ const fpCam = createFpCamera(camera, player);
 
 initTouch($('touch'), actions, settings, { stick: $('stick'), knob: $('knob') });
 initKeyboard(actions);
+
+// Ciclo de sobrevivência (necessidades, interação, mochila, sono)
+const game = createGameplay({ $, world, scene, player, actions });
+
+// Opções (qualidade e desempenho) num menu pequeno
+$('btn-opts').innerHTML = ICONS.gear;
+$('btn-opts').addEventListener('click', () => { $('opts-panel').hidden = !$('opts-panel').hidden; });
 
 // Qualidade
 const qBtn = $('btn-quality');
@@ -84,8 +93,9 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dtMs = now - last; last = now;
   const dt = Math.min(dtMs / 1000, 0.1);
-  if (playing) {
+  if (playing && !game.paused()) {
     combineMove(actions);
+    game.beforeMove();
     // Subpassos fixos: colisão estável mesmo com frames lentos.
     let left = dt;
     while (left > 1e-6) {
@@ -96,6 +106,7 @@ function frame(now) {
   } else {
     actions.lookDX = actions.lookDY = 0;
   }
+  if (playing) game.update(dt, now);
   fpCam.update(dt, settings);
   const entered = sectorMgr.update(dt, player.pos, camera.far + 10);
   if (entered && playing) toast.show(entered.name);
@@ -105,4 +116,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Ganchos de depuração (inspeção no console / testes automatizados)
-window.SMU = { player, actions, renderer, settings, colliders, sectorMgr, perf, world, setQuality };
+window.SMU = { player, actions, renderer, settings, colliders, sectorMgr, perf, world, setQuality, game };

@@ -66,6 +66,7 @@ export function bench(b, x, z, alongX = true, y = S) {
   put('wood', -1, 1, -0.25, 0.25, y + 0.4, y + 0.48);
   put('concrete', -0.9, -0.75, -0.2, 0.2, y, y + 0.4, false);
   put('concrete', 0.75, 0.9, -0.2, 0.2, y, y + 0.4, false);
+  b.poi?.('assento', x, y, z);
 }
 
 export function lamp(b, x, z, y = S) {

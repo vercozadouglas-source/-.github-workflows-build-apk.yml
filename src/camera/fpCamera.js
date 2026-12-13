@@ -1,5 +1,6 @@
 // Câmera em primeira pessoa: segue o estado do jogador (sem alterá-lo).
 const EYE = 1.6;          // altura dos olhos (m)
+const EYE_SEATED = 1.12;  // sentado
 const BOB_AMP = 0.022;    // balanço leve ao andar
 const BOB_STRIDE = 1.5;   // metros por ciclo
 
@@ -9,7 +10,7 @@ export function createFpCamera(camera, player) {
 
   return {
     update(dt, settings) {
-      const target = player.pos.y + EYE;
+      const target = player.pos.y + (player.seated ? EYE_SEATED : EYE);
       const diff = target - st.eyeY;
       // Suaviza degraus; quedas grandes acompanham direto.
       st.eyeY = Math.abs(diff) > 0.7 ? target : st.eyeY + diff * (1 - Math.exp(-16 * dt));
