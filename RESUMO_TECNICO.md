@@ -13,7 +13,7 @@ Atualizar a cada etapa concluída.
 - Etapa 8 (ritmo do tempo e balanceamento): ritmo padrão passou a **1,5 min de jogo por segundo real** (dia = 16 min reais); o original (1 min/s) segue disponível em Configurações.
   **Implementado e testado em emulação** (36 testes + regressão das etapas 3-7). **Falta jogar no celular para confirmar o equilíbrio.**
 - Etapa 9 (otimização e validação): APK de teste com Capacitor 8 compilado no GitHub Actions e publicado no Release `teste-android`;
-  validação em emulação (estabilidade longa, perda de contexto gráfico, arquivos do APK sem internet); otimizações medidas. **Falta o teste no celular (roteiro em `docs/TESTE_ANDROID.md`).**
+  validação em emulação (estabilidade longa, perda de contexto gráfico, arquivos do APK sem internet); otimizações medidas. **Testado no celular pelo usuário (13/12/2026): APK instalou e "rodou liso".** Sem números de FPS, calor e bateria registrados; o relatório de desempenho por qualidade segue pendente (roteiro em `docs/TESTE_ANDROID.md`).
 - Numeração nova das etapas (definida pelo usuário): 8 ritmo e balanceamento · 9 otimização e validação (testes técnicos, FPS, estabilidade, Android, offline) · 10 expansão.
 
 ## Decisões (etapa 1)
@@ -307,6 +307,6 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 ## Próximos passos
 1. Jogar no celular no ritmo 1,5 e comparar com o original (fome/sede ao andar, tempo para a missão do 1º dia, NPCs andando a 1,73 m/s);
    testar também conversas, missão, menu, salvar/fechar o app/continuar, apagar, som e FPS com NPCs visíveis.
-2. Etapa 9 no celular: instalar o APK do Release `teste-android` e seguir `docs/TESTE_ANDROID.md`; registrar FPS por qualidade, calor e bateria; corrigir o que aparecer.
+2. Etapa 9: APK validado no celular ("rodou liso"). Falta registrar FPS por qualidade, calor e bateria (botão "Copiar relatório") para fechar a medição.
 3. Etapa 10: expansão (regiões, personagens, histórias, atividades).
 4. Etapa de arte (pedido do usuário, depois da parte jogável): personagens com formas arredondadas e rosto simples; depois avaliar modelos .glb locais. Medir FPS a cada passo.
