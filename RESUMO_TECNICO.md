@@ -36,7 +36,7 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 | 11.4 Preenchimento do mapa | 11.4a Lapa e 11.4b Santa Teresa/Méier: sim | unidade + regressão 26/26 (emulação) | não | proposta aprovada 13/12/2026; construção ainda não vista pelo usuário | **11.4 implementada** (3c81dd1, 59e4036) |
 | 11.5 Dinheiro e ferro-velho | 24cc6f0 | sim | unidade + farming + e2e `economia` (emulação) | não | doc de economia aprovado 13/12/2026 (4 decisões) | **implementada** |
 | 11.10 Reaparecimento por zona | f38fb92 | sim | unidade (8) + e2e `respawn` (emulação) | não | decisão 3 do doc de economia | **implementada** |
-| 11.9a P1 Separar desenho e comportamento (NPC) | 7a9711c | sim | unidade (4) + e2e `npccount` + regressão 30/30 (emulação) | não | plano `docs/PLANO_11.9a.md` aprovado (6 decisões) em 13/12/2026 | **P1 feito**; P2-P5 planejados |
+| 11.9a P1 Separar desenho e comportamento (NPC) | 7a9711c | sim | unidade (4) + e2e `npccount` + regressão 30/30 (emulação) | não | plano `docs/PLANO_11.9a.md` aprovado (6 decisões) em 13/12/2026 | **P1 feito; P2 feito (corpo parado), aguardando o portão visual**; P3-P5 planejados |
 | 11.6-11.9 (resto) | — | não | — | — | planejados (`docs/AUDITORIA_11.0.md`) |
 
 ### Etapa 10 (10.1-10.4): situação real
@@ -515,6 +515,17 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 - Testes: `tests/characters.test.js` (4) e e2e `tests/e2e/npccount.cjs` (contagens + contrato do rig), na categoria "NPCs". `npm test` 116/116; regressão completa **30/30** (8 min 30 s), commit 7a9711c.
 - **Não feito (P2-P5):** rig procedural, animações novas, o Seu Jorge com corpo novo, medição de FPS no portão final.
 
+## Etapa 11.9a P2: corpo procedural do Seu Jorge (feito, parado; aguardando portão visual)
+- `src/npc/view/rigs/procedural.js`: malha única com esqueleto (`SkinnedMesh`, 18 ossos com nomes fixos para um GLB futuro), partes arredondadas (torno e elipsoides), pesos só nas juntas (cotovelo e joelho), cor por vértice, 1 material compartilhado, recorte de visibilidade desligado.
+- Aparência do Jorge (aprovada no plano): chapéu de aba mole cor de areia, cabelo e barba curta grisalhos, jaqueta de trabalho com a gola da camiseta aparecendo, calça cinza, sapatos, sacola de ráfia atrás do quadril com alça cruzada. Campos novos no `look` dele: `hatColor`, `beard`, `beardColor`, `bag` (o rig de caixas ignora).
+- Posturas **paradas** (o movimento é do P3): em pé, andando (um quadro do passo), sentado no chão com joelhos e cotovelos dobrados, deitado de costas. Sentado e deitado assentam no chão pela forma já dobrada (caixa da malha com os ossos aplicados).
+- **Medido (emulação):** 1.498 triângulos (orçamento 1.500), 1 malha, 18 ossos; altura 1,775 m com chapéu (corpo 1,72); pé no chão em pé, sentado (0 a 1,185 m) e deitado (0 a 0,46 m); geometrias liberadas no dispose. Contra o boneco de caixas (6 malhas, ~176 triângulos): menos desenhos, mais triângulos.
+- **O Jorge continua com caixas para quem joga.** O corpo novo só aparece com `SMU.setRig('jorge', 'procedural')` (gancho de teste); vira padrão depois do portão visual.
+- Capturas no mapa real (praça ao meio-dia, viaduto à noite, beco, cama, andando): `docs/piloto_11.9a/p2-jorge-folha.jpg`, `p2-jorge-rosto.jpg`, `antes-depois-sentado.jpg`, `antes-depois-deitado.jpg`. Scripts: `tests/e2e/piloto.cjs`, `tests/e2e/capturas-jorge.cjs`.
+- 3 rodadas de ajuste visual: mancha da camiseta (cor interpolada em triângulos grandes) virou gola; transição jaqueta/calça nítida (anel duplo no perfil); ombros mais baixos; olhos menores; barba cinza; sacola para trás; braços ao longo do corpo deitado.
+- Testes: contrato do corpo procedural no e2e `npccount`. `npm test` 116/116; regressão completa **30/30** (8 min 28 s), commit 88a7a2e.
+- Limites conhecidos: parece boneco estilizado, longe da prancha (esperado, registrado no plano); a pelve fica um pouco mais clara que as pernas com sol baixo; sentar é sempre no chão (banco fica para a fase B, Tião e Damião).
+
 ## Etapa 11.10: reaparecimento por zona (decisão 3 do doc de economia)
 - `src/world/respawn.js` (puro, sem Three.js). Recicláveis e mangas têm 1-2 lugares alternativos no mesmo setor (26 dos 31 itens que voltam);
   ao serem pegos, voltam num deles (hash do id + hora, sem gastar o gerador do save: os outros sorteios não mudam).
@@ -770,7 +781,7 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 
 ## Próximos passos
 1. Usuário ver no jogo a 11.4, 11.5 e 11.10 (link do artifact) e decidir o achado do jogador honesto (fome nunca em aviso).
-2. Depois, na ordem da auditoria: 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos). **Plano da 11.9a aprovado (6 decisões, 13/12/2026): `docs/PLANO_11.9a.md`**; P1 feito (abaixo); falta P2 (corpo procedural do Seu Jorge, **com Opus**, portão visual), P3-P5.
+2. Depois, na ordem da auditoria: 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos). **Plano da 11.9a aprovado (6 decisões, 13/12/2026): `docs/PLANO_11.9a.md`**; P1 e P2 feitos (abaixo); **aguardando o usuário aprovar o portão visual do P2** antes do P3 (animações).
 3. **Validação no celular (pendente, depende do usuário pedir o APK)**: gerar APK novo (workflow manual) com o código atual e jogar o roteiro:
    Etapa 10 (Santa Teresa, pochete A e B, atividades, Méier, viagens, salvar/continuar) e Etapa 11 (luz do dia à noite, Lua, postes,
    relógio fora, nuvens, chuva com aviso e abrigo, gotas e opção de desligar, pássaros/avião). Registrar FPS por qualidade, calor e bateria
