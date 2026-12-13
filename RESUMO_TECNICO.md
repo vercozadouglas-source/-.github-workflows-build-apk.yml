@@ -36,7 +36,8 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 | 11.4 Preenchimento do mapa | 11.4a Lapa e 11.4b Santa Teresa/Méier: sim | unidade + regressão 26/26 (emulação) | não | proposta aprovada 13/12/2026; construção ainda não vista pelo usuário | **11.4 implementada** (3c81dd1, 59e4036) |
 | 11.5 Dinheiro e ferro-velho | 24cc6f0 | sim | unidade + farming + e2e `economia` (emulação) | não | doc de economia aprovado 13/12/2026 (4 decisões) | **implementada** |
 | 11.10 Reaparecimento por zona | f38fb92 | sim | unidade (8) + e2e `respawn` (emulação) | não | decisão 3 do doc de economia | **implementada** |
-| 11.6-11.9 | — | não | — | — | planejados (`docs/AUDITORIA_11.0.md`) |
+| 11.9a P1 Separar desenho e comportamento (NPC) | 7a9711c | sim | unidade (4) + e2e `npccount` + regressão 30/30 (emulação) | não | plano `docs/PLANO_11.9a.md` aprovado (6 decisões) em 13/12/2026 | **P1 feito**; P2-P5 planejados |
+| 11.6-11.9 (resto) | — | não | — | — | planejados (`docs/AUDITORIA_11.0.md`) |
 
 ### Etapa 10 (10.1-10.4): situação real
 - **Encerrada no código e testada em emulação; NÃO validada no celular.** Nenhum APK foi gerado depois da 10.1 (ver "Build e Android").
@@ -56,14 +57,14 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 - Pedido de material aberto: medição de linha de base no Galaxy A32 (opcional; ver auditoria).
 - Cena antes/depois de cada pacote: `docs/CENA_ATUAL.md`. Referência de personagens: `docs/etapa11_personagens/` (só referência; protocolo v1.1).
 
-### Regressão (estado atual do código, commit f38fb92)
-- Regressão completa forçada (`node scripts/test-runner.mjs --all --jobs=3`), 13/12/2026, sempre 0 falhas e 0 pulados: código da 11.3 26/26 (499 s); 11.4b, commit 59e4036, 26/26 (494 s, `npm test` 93/93); 11.5, commit 24cc6f0, 28/28 (`npm test` 104/104); **11.10, commit f38fb92, 29/29 (507 s, `npm test` 112/112)**. A tabela abaixo é a da 11.10.
+### Regressão (estado atual do código, commit 7a9711c)
+- Regressão completa forçada (`node scripts/test-runner.mjs --all --jobs=3`), 13/12/2026, sempre 0 falhas e 0 pulados: código da 11.3 26/26 (499 s); 11.4b, commit 59e4036, 26/26 (494 s, `npm test` 93/93); 11.5, commit 24cc6f0, 28/28 (`npm test` 104/104); 11.10, commit f38fb92, 29/29 (507 s, `npm test` 112/112); **11.9a P1, commit 7a9711c, 30/30 (510 s, `npm test` 116/116)**. A tabela abaixo é a da 11.9a P1.
 
 | Categoria | unidade | navegador (e2e) | resultado |
 |---|---|---|---|
 | Críticas | survival, save, clock (20 testes) | ctxtest, flow, savetest | 4/4 |
 | Compatibilidade de saves | saveCompat (2) | savecompat | 2/2 |
-| NPCs e missões | npc, missions, santaTeresa (24) | npcflow, missionflow A, missionflow B, **st103 A**, **st103 B** | 6/6 |
+| NPCs e missões | npc, missions, santaTeresa, characters (28) | npcflow, missionflow A, missionflow B, **st103 A**, **st103 B**, npccount | 7/7 |
 | Sistemas do mundo | regions, activities, mapFill (22) | regiontest, sttest, stloop, st104, ratetest | 6/6 |
 | Economia 11.5 + reaparecimento 11.10 | economy, farming, respawn (19) | economia, respawn | 3/3 |
 | Céu, luz e clima 11.1-11.3 | daylight, clouds, weather, skyLife (25) | daylight, sky, citylights, clouds, weather, rainfx, skylife | 8/8 |
@@ -504,6 +505,16 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 - **Achado (não corrigido, precisa de decisão)**: jogador honesto (só chão + 3 h de catação, 5 dias) fica com saúde 100, fome mínima 50 e
   0 horas com fome em aviso. O plano previa passar pela faixa de aviso pelo menos uma vez; o teste registra o valor em vez de exigir.
 
+## Etapa 11.9a P1: desenho dos NPCs separado do comportamento (feito, sem mudança visual)
+- `src/npc/npcView.js` foi removido. Agora: `src/npc/view/characterView.js` (diretor por região: posição no chão, nome flutuante, estado de animação), `animationState.js` (função pura: pose da simulação → postura + `talking`; fase do balanço pelo id), `looks.js` (leitura do `look` com padrões; `look.rig` escolhe o corpo, padrão `boxes`) e `rigs/boxes.js` (o boneco de caixas de antes, movido sem mudar).
+- Interface do rig: `object3d`, `height`, `setAnimation(postura, { talking })`, `update(dt, t)`, `setLOD(n)`, `dispose()`. Posturas: `idle`, `walk`, `sit`, `lie`, `juggle`. Conversa não é postura (quem está sentado conversa sentado).
+- O desenho passa a receber o `talkingId` (antes só a simulação recebia). `SMU.game.npcView.stats()` expõe contagens para testes.
+- Mudança pequena e intencional: a fase do balanço de cada NPC vem do id (antes era sorteada a cada carga da região).
+- **Contagens (emulação, Lapa, mesma hora e câmera, antes = depois):** 3 NPCs, 18 malhas visíveis, 420 triângulos, 18 geometrias, 1 material. Não é FPS (decisão do usuário: FPS só no portão final do piloto).
+- **Imagens (Jorge sentado no beco e deitado no viaduto, mapa real):** código antigo × novo sem diferença além de ruído de renderização (±1 de nível de cor em 377 pixels, o mesmo número que aparece entre duas rodadas do mesmo código; faixa do céu varia com pássaros/nuvens). Capturas "antes" em `docs/piloto_11.9a/` e script `tests/e2e/capturas-jorge.cjs`.
+- Testes: `tests/characters.test.js` (4) e e2e `tests/e2e/npccount.cjs` (contagens + contrato do rig), na categoria "NPCs". `npm test` 116/116; regressão completa **30/30** (8 min 30 s), commit 7a9711c.
+- **Não feito (P2-P5):** rig procedural, animações novas, o Seu Jorge com corpo novo, medição de FPS no portão final.
+
 ## Etapa 11.10: reaparecimento por zona (decisão 3 do doc de economia)
 - `src/world/respawn.js` (puro, sem Three.js). Recicláveis e mangas têm 1-2 lugares alternativos no mesmo setor (26 dos 31 itens que voltam);
   ao serem pegos, voltam num deles (hash do id + hora, sem gastar o gerador do save: os outros sorteios não mudam).
@@ -759,7 +770,7 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 
 ## Próximos passos
 1. Usuário ver no jogo a 11.4, 11.5 e 11.10 (link do artifact) e decidir o achado do jogador honesto (fome nunca em aviso).
-2. Depois, na ordem da auditoria: 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos). **Plano da 11.9a escrito (rascunho, aguardando revisão e as 6 decisões): `docs/PLANO_11.9a.md`**; nenhum código da 11.9a foi feito.
+2. Depois, na ordem da auditoria: 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos). **Plano da 11.9a aprovado (6 decisões, 13/12/2026): `docs/PLANO_11.9a.md`**; P1 feito (abaixo); falta P2 (corpo procedural do Seu Jorge, **com Opus**, portão visual), P3-P5.
 3. **Validação no celular (pendente, depende do usuário pedir o APK)**: gerar APK novo (workflow manual) com o código atual e jogar o roteiro:
    Etapa 10 (Santa Teresa, pochete A e B, atividades, Méier, viagens, salvar/continuar) e Etapa 11 (luz do dia à noite, Lua, postes,
    relógio fora, nuvens, chuva com aviso e abrigo, gotas e opção de desligar, pássaros/avião). Registrar FPS por qualidade, calor e bateria
