@@ -29,7 +29,7 @@ export const FLAT = {
   // 11.1c: acendem à noite (emissive controlado por applyDaylight). glassLit = janela que pode acender (de dia igual a glass).
   bulb: 0x6a6458, glassLit: 0x2c3a44,
   // 11.4: preenchimento (sacos de lixo, caçamba, cartazes colados). PROVISÓRIAS.
-  bag: 0x24282b, cacamba: 0xb8641f, posterA: 0xd6c9a6, posterB: 0xb0483c, posterC: 0x3f6f8c,
+  cacamba: 0xb8641f, posterA: 0xd6c9a6, posterB: 0xb0483c, posterC: 0x3f6f8c,
 };
 
 export function createMaterials(basePath, onProgress) {

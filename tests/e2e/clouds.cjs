@@ -45,7 +45,8 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   console.log('nuvens andam:', !a.equals(b));
   if (a.equals(b)) errors.push('nuvens paradas');
   // Cobertura automática (sem forçar) e garoa da 1ª noite: céu fecha antes das 22h
-  await page.evaluate(() => SMU.setCover(null));
+  // Dia 2 limpo de propósito: o sorteio do clima (11.2b) podia cair nublado/chuva e o céu das 8h não abria (teste instável).
+  await page.evaluate(() => { SMU.setCover(null); SMU.game.state.events.clima ||= {}; SMU.game.state.events.clima[2] = { tipo: 'limpo' }; });
   const cov = [];
   for (const h of [8, 14, 19.2, 21, 22.5, 3 + 24, 8 + 24]) {
     await page.evaluate((h) => { SMU.game.state.time = h * 60; }, h);

@@ -33,7 +33,7 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 | 11.2b Clima / chuva de dia | 95fcc87 | sim | sim | **não** | plano e números aprovados |
 | 11.2c Chuva visível | b91ab05 | sim | sim | **não** | pacote liberado |
 | 11.3 Pássaros e aviões | 7adacf7 | sim | sim | **não** | pacote liberado |
-| 11.4 Preenchimento do mapa | — | não | — | — | **proposta entregue, aguardando aprovação** (`docs/PROPOSTA_11.4.md`); nada construído |
+| 11.4 Preenchimento do mapa | 11.4a Lapa: sim | unidade + regressão (emulação) | não | proposta aprovada 13/12/2026 | **11.4a Lapa implementada**; 11.4b (Santa Teresa e Méier) a fazer |
 | 11.5-11.10 | — | não | — | — | planejados (`docs/AUDITORIA_11.0.md`) |
 
 ### Etapa 10 (10.1-10.4): situação real
@@ -50,7 +50,7 @@ headless com GPU por software (não substitui celular) · **validado no celular*
   3) dinheiro como valor + comprador de recicláveis, números antes do código: sim (planejado, 11.5/11.10);
   4) personagens = alternativa A, em código, prontos para GLB (contrato em `docs/ARQUITETURA_PERSONAGENS.md`; **planejado** para 11.9a, nada construído).
 - **A Etapa 11 não está só na 11.1a**: 11.1 (a-d), 11.2 (a-c) e 11.3 estão implementadas e testadas em emulação. Nenhuma foi vista no celular.
-- Em andamento: 11.4, proposta entregue (`docs/PROPOSTA_11.4.md`, mapas e capturas em `docs/proposta_11.4/`, auditoria `scripts/audit-map.mjs` + `scripts/audit-map-draw.py`). Aguarda 3 decisões: preenchimento por região, reduzir comida grátis já no 11.4 (Lapa ≈ 261 de fome/dia no chão, 3,1× o consumo de ≈ 83), sem expansão do mapa agora.
+- Em andamento: 11.4. Proposta (`docs/PROPOSTA_11.4.md`) aprovada pelo usuário em 13/12/2026: preenchimento por região, comida grátis reduzida já no 11.4, sem expansão do mapa agora. 11.4a (Lapa) implementada; 11.4b (Santa Teresa e Méier) é a próxima.
 - Pedido de material aberto: medição de linha de base no Galaxy A32 (opcional; ver auditoria).
 - Cena antes/depois de cada pacote: `docs/CENA_ATUAL.md`. Referência de personagens: `docs/etapa11_personagens/` (só referência; protocolo v1.1).
 
@@ -465,6 +465,17 @@ headless com GPU por software (não substitui celular) · **validado no celular*
   avião = 1 malha pequena + 3 pontos. Sem textura, sem luz, sem transparência; nada no céu = nada desenhado.
   Ficam além da distância de desenho: a profundidade é presa logo antes do fundo (prédios tampam, o céu não pinta por cima). Surgem e somem encolhendo, longe.
 - Cores pela luz do céu (silhueta escura dos pássaros; avião claro de dia).
+## Etapa 11.4a: preenchimento da Lapa (proposta aprovada em 13/12/2026)
+- Auditoria: `node scripts/audit-map.mjs a.json` (vazio por setor, manchas, comida/recicláveis por dia) e `scripts/audit-map-draw.py` (mapas). Proposta e imagens em `docs/PROPOSTA_11.4.md` e `docs/proposta_11.4/` (`depois-lapa.png` = mesmas vistas depois).
+- Peças novas em `src/world/props.js`, todas PROVISÓRIAS (caixas mescladas por material): saco de lixo, contêiner, caçamba, cartaz/lambe-lambe, varal, carrinho de catador, vaso, orelhão, carrinho de ambulante, pertences (colchão + papelão + caixote + rádio + sacola). Cores novas: `cacamba`, `posterA/B/C`; roupas, sacos e rodas reaproveitam cores existentes para gastar menos desenhos.
+- Onde: sob o viaduto (2 cantos de outras pessoas com varal, cartazes no muro e pilares, caçamba na ponta norte, contêiner + carrinho de catador na ponta sul); praça (leste: bancos, lixeira, árvore, ambulante; norte: orelhão, vasos, sacos, cartazes); alto da escadaria (banco, vasos, sacos, lixeira) e mirante oeste (banco, vaso); rua comercial (cartazes entre lojas, caixotes, papelão, sacos; calçada com 1,9 m livres); beco (sacos).
+- Pertences de outras pessoas: ponto novo `alheio` (`src/interaction/interaction.js`): botão "Olhar", só texto, não mexe na mochila. Furto fica para 11.7/11.8.
+- Vazio por setor (auditoria): viaduto 43% → 14%, escadaria 24% → 7%, praça 21% → 7%; rua comercial, beco e descanso iguais. O que sobra sob o viaduto é o corredor dos NPCs.
+- Comida no chão (fome reposta/dia): ≈ 261 → ≈ 126 (1,5× o consumo de ≈ 83). Manga a cada 20/20/24 h (era 8/8/10), pão 24 h (era 12), feijão 24 h (era 16). Recicláveis 26 → 42/dia (5 pontos novos de garrafa/papelão). Saves antigos: tempos novos valem para o futuro; itens novos aparecem disponíveis.
+- Custo (emulação, não é FPS): Lapa 113 → 131 malhas, 9.330 → 11.022 triângulos, 44 → 48 materiais; vista praça → viaduto 25 → 34 draw calls.
+- Teste novo `tests/mapFill.test.js` (categoria "mundo" da regressão): comida da Lapa entre 1,3× e 1,7× o consumo, ST abaixo de 1×; recicláveis ≥ 40/dia; nada novo com colisão nas ligações do grafo dos NPCs (2 encostos antigos listados); "Olhar" não muda a mochila.
+- Correção de teste: `tests/e2e/clouds.cjs` falhava às vezes quando o dia 2 era sorteado nublado/chuva (8h ficava ≥ 0,7). Agora fixa o dia 2 limpo nesse trecho. Era instabilidade do teste desde 11.2b, não da 11.4.
+
 ## Testes feitos
 - Chromium headless (Playwright), viewport 860x400 com toque emulado, GPU por software (SwiftShader):
   joystick + olhar com dois dedos ao mesmo tempo, subida da escada até y = 2,19 m, parada na parede do patamar e na parede oeste, aviso em retrato. Sem erros no console.
@@ -680,7 +691,8 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - Sem rampas/superfícies inclinadas (só caixas).
 - Sem sombras projetadas (decisão de custo). Sol, Lua, estrelas e postes acesos existem desde 11.1b/c.
 - Colisão testa todos os colisores a cada subpasso (lista única); se a região crescer muito, filtrar por setor.
-- Props sem variação: mesmas formas repetidas.
+- Props sem variação: mesmas formas repetidas. Peças da 11.4 também são caixas provisórias; cartazes são retângulos lisos (sem imagem).
+- Os dois cantos de outras pessoas sob o viaduto ainda não têm dono no jogo (NPC); fica para 11.6.
 - Itens no mundo são caixinhas coloridas (provisório), desenhadas juntas num só InstancedMesh (etapa 9).
 - Bonecos dos NPCs ainda são caixas sem rosto (provisório). Desde a etapa 9 cada NPC custa 6 draw calls (antes ~12).
 - NPCs andam pelo grafo sem desviar do jogador (o jogador é que é barrado); sem animação de verdade.
@@ -700,7 +712,7 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - `file://` não funciona (módulos ES exigem HTTP); no APK (Capacitor) não será problema.
 
 ## Próximos passos
-1. **11.4 (preenchimento do mapa)**: proposta entregue em `docs/PROPOSTA_11.4.md`; construir 11.4a (Lapa) e 11.4b (Santa Teresa e Méier) só após aprovação.
+1. **11.4b**: Santa Teresa (ponto do bonde coberto, canteiro, orelhão, feirinha, mirante, ladeira) e Méier (banca, camelô, lixeiras, recicláveis), como na proposta aprovada.
 2. Depois, na ordem da auditoria: 11.10 + 11.5 (documento de economia com números antes do código) → 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos).
 3. **Validação no celular (pendente, depende do usuário pedir o APK)**: gerar APK novo (workflow manual) com o código atual e jogar o roteiro:
    Etapa 10 (Santa Teresa, pochete A e B, atividades, Méier, viagens, salvar/continuar) e Etapa 11 (luz do dia à noite, Lua, postes,

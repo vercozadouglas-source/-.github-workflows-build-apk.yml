@@ -1,6 +1,7 @@
 # Proposta 11.4: preenchimento do mapa e distribuição de objetos
 
-Situação: **proposta, aguardando aprovação.** Nada foi construído no jogo. Esta proposta só acrescenta a ferramenta de
+Situação: **aprovada pelo usuário em 13/12/2026** (as 3 decisões da seção 8: sim). 11.4a (Lapa) implementada; 11.4b a fazer.
+Na praça, a borda norte ganhou orelhão em vez de outra banca (já existe uma banca a 5 m). Esta proposta só acrescenta a ferramenta de
 auditoria (`scripts/audit-map.mjs`, que lê as definições das regiões e não muda o jogo) e as imagens em `docs/proposta_11.4/`.
 
 ## 1. Método (o que foi medido)
