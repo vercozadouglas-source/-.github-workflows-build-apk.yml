@@ -43,7 +43,7 @@ export default {
       const where = [];
       if (state.world.permissoes[BARRACO]) where.push('no barraco do Jorge (viaduto)');
       if (state.world.permissoes[MARQUISE]) where.push('na marquise, ao lado da Bia');
-      return `Dormir ${where.join(' ou ')}, à noite (depois das 19h).`;
+      return `Dormir ${where.join(' ou ')}, quando escurecer.`;
     }
     const parts = ['Arrumar um lugar coberto para a noite.'];
     if (st.jorge === 'garrafas') parts.push(`O Jorge quer ${GARRAFAS} garrafas PET vazias.`);

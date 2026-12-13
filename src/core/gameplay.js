@@ -25,11 +25,19 @@ import { hourOf } from './clock.js';
 // A região atual (cena, colisores, itens, NPCs) entra por bindRegion; onTravel(id) pede ao main para montar outra.
 export { createState };
 const NO_SIM = { list: [], byId: {}, update() {}, findNpc: () => null, rebind() {}, settle() {} };
+/** Quanto dormiu, em palavras (11.1d: sem números de hora na tela). */
+function sleptFor(hours, night) {
+  if (hours < 1.5) return 'Cochilou um pouco';
+  if (hours < 4) return 'Dormiu algumas horas';
+  if (!night) return 'Dormiu boa parte do dia';
+  return hours >= 6 ? 'Dormiu a noite toda' : 'Dormiu boa parte da noite';
+}
+
 export function createGameplay({ $, player, actions, camera, sfx = () => {}, extraPause = () => false, onTravel = () => {} }) {
   const state = createState();
   const survival = createSurvival(state);
   let world = null, interactables = [], pickups = { sync() {}, dispose() {} }, sim = NO_SIM, npcView = null;
-  const hud = createHud({ clock: $('clock'), needs: $('needs'), msg: $('msg'), action: $('action'), objective: $('objective') });
+  const hud = createHud({ needs: $('needs'), msg: $('msg'), action: $('action'), objective: $('objective') });
   const dialog = createDialog($('dialog'));
   let busy = false, target = null, pickupTimer = 0;
   let checkpoint = false, lastObjective, safeTimer = 0;
@@ -174,7 +182,7 @@ export function createGameplay({ $, player, actions, camera, sfx = () => {}, ext
     const maxH = night ? Math.min(ev.maxHours, Math.max(1, (30 - hourOf(startedAt)) % 24)) : Math.min(ev.maxHours, 8);
     const r = sleep(state, place, maxH, { wakeWhenRested: !night });
     const b = r.before, a = r.after;
-    let text = `Dormiu ${r.hours.toFixed(r.hours % 1 ? 1 : 0)} h ${wet ? 'na garoa' : PLACE_TEXT[place]}. Energia ${Math.round(b.energia)} → ${Math.round(a.energia)}. `
+    let text = `${sleptFor(r.hours, night)} ${wet ? 'na garoa' : PLACE_TEXT[place]}. Energia ${Math.round(b.energia)} → ${Math.round(a.energia)}. `
       + `Sede ${Math.round(a.sede)}, fome ${Math.round(a.fome)}.`;
     if (ev.notes.length) text += ' ' + ev.notes.join(' ');
     else if (place === 'chao') text += ' Dormir no chão descansa pouco: uma cama de papelão ou um abrigo ajudam.';
@@ -195,7 +203,7 @@ export function createGameplay({ $, player, actions, camera, sfx = () => {}, ext
     const W = world.wake;
     Object.assign(player.pos, { x: W.x, y: W.y, z: W.z });
     player.yaw = W.yaw; player.pitch = 0; player.vel.x = player.vel.z = player.vel.y = 0; player.onGround = true;
-    const text = `Você acordou ${r.hours} horas depois, ${world.id === 'lapa' ? 'na área de descanso' : 'na calçada, perto de onde caiu'}. ${r.why}`
+    const text = `Você acordou muitas horas depois, ${world.id === 'lapa' ? 'na área de descanso' : 'na calçada, perto de onde caiu'}. ${r.why}`
       + (r.gotWater ? ' Alguém deixou uma garrafa d\'água do seu lado.' : '')
       + ' Beba água e coma alguma coisa antes que o corpo chegue ao limite de novo.';
     await dialog.show({ title: 'Você desmaiou', text, button: 'Levantar' });

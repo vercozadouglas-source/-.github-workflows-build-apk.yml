@@ -65,7 +65,7 @@ reversível com `git revert fda2946`.
   - missões (noite para dormir);
   - atividades (horários da feira);
   - áudio (ambiente de noite);
-  - HUD (relógio "Dia N · hh:mm", que sai na 11.1d);
+  - HUD (relógio "Dia N · hh:mm", removido na 11.1d);
   - e, desde a 11.1a, a luz (`daylight.js`).
 - A luz só **lê** a hora. Não muda taxas, agenda nem save.
 
@@ -74,7 +74,7 @@ reversível com `git revert fda2946`.
 state.time ──► daylight.js (cálculo) ──► region.applyDaylight ──► céu / neblina / luzes da cena
           ├─► npcs.js / schedule.js ──► npcView (desenho)
           ├─► events.js (garoa, eventos) ──► audio.js
-          └─► hud.js (relógio, a remover na 11.1d)
+          └─► hud.js (relógio removido na 11.1d)
 settings.quality ──► quality.js ──► pixelRatio, camera.far, fog near/far, alcance dos NPCs ativos
 buildRegion(def, mats) ──► scene, colliders, sectors, pois, pickups, npcs, lights
 ```
@@ -98,3 +98,10 @@ buildRegion(def, mats) ──► scene, colliders, sectors, pois, pickups, npcs,
 - `src/world/textures.js`: materiais `bulb` e `glassLit`; `builder.js`: `b.light()`; `props.js`: lâmpada no poste e janelas que acendem;
 - `src/world/daylight.js`: `cityLightLevels`; `region.js`: junta os postes, aplica níveis; `main.js`: escala do halo por quadro;
 - testes: 2 novos em `tests/daylight.test.js`, `tests/e2e/citylights.cjs`.
+
+## 10. Arquivos alterados pela 11.1d
+- `index.html`: sai o `#clock`; `css/style.css`: sai a regra do relógio, objetivo vai para o canto, necessidades descem 10 px;
+- `src/ui/hud.js`: não atualiza mais relógio; `src/core/clock.js`: `periodOf` e `formatDayPeriod` (`formatClock` só para depuração);
+- `src/save/save.js`: resumo "Dia N, período · lugar"; `src/core/gameplay.js`: textos de sono e desmaio sem horas;
+- `src/missions/noite.js`: "quando escurecer"; `src/main.js`: hora exata no painel de desempenho;
+- testes: `tests/clock.test.js` (novo), `save.test.js`, e2e `flow`, `layout`, `soak`.

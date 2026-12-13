@@ -1,5 +1,4 @@
 import { ICONS } from './icons.js';
-import { formatClock } from '../core/clock.js';
 import { levels } from '../needs/needs.js';
 
 const NAMES = { sede: 'Sede', fome: 'Fome', energia: 'Energia', saude: 'Saúde' };
@@ -7,12 +6,12 @@ const KEYS = ['sede', 'fome', 'energia', 'saude'];
 const SHOW_AFTER_CHANGE = 3500; // ms visível depois de melhorar
 
 // HUD contextual: relógio discreto; necessidades só aparecem quando importam; um botão de ação.
-export function createHud({ clock, needs, msg, action, objective }) {
+export function createHud({ needs, msg, action, objective }) {
   needs.innerHTML = KEYS.map((k) => `<div class="need" id="need-${k}" hidden>${ICONS[k]}<span class="bar"><i></i></span></div>`).join('');
   const chips = Object.fromEntries(KEYS.map((k) => [k, needs.querySelector('#need-' + k)]));
   for (const k of KEYS) chips[k].setAttribute('aria-label', NAMES[k]);
   const last = {}, shownAt = {};
-  let clockText = '', queue = [], msgTimer = 0, onAction = null, objText = null;
+  let queue = [], msgTimer = 0, onAction = null, objText = null;
 
   // Objetivo: aparece como aviso quando muda; depois fica só um botão discreto que mostra de novo.
   objective?.addEventListener('click', () => { if (objText) api.message('Objetivo: ' + objText); });
@@ -31,8 +30,7 @@ export function createHud({ clock, needs, msg, action, objective }) {
 
   const api = {
     update(state, now) {
-      const t = formatClock(state.time);
-      if (t !== clockText) { clock.textContent = t; clockText = t; }
+      // Sem relógio na tela (11.1d): a hora se percebe pelo céu e pela luz.
       const lv = levels(state);
       for (const k of KEYS) {
         const v = state.needs[k];

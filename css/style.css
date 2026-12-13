@@ -49,13 +49,9 @@ button:focus-visible { outline: 2px solid #f2b134; outline-offset: 2px; }
 
 #hud button { min-width: 48px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; }
 
-/* Relógio e necessidades (canto superior esquerdo, só quando importam) */
-#clock {
-  position: fixed; top: calc(10px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left));
-  font-size: 13px; color: #e9e0d2; text-shadow: 0 1px 2px #000; pointer-events: none;
-}
+/* Necessidades (canto superior esquerdo, só quando importam). Sem relógio: 11.1d */
 #needs {
-  position: fixed; top: calc(34px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left));
+  position: fixed; top: calc(44px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left));
   display: flex; flex-direction: column; gap: 6px; pointer-events: none;
 }
 .need { display: flex; align-items: center; gap: 6px; background: rgba(20,17,15,.55); padding: 4px 8px; border-radius: 8px; }
@@ -65,9 +61,9 @@ button:focus-visible { outline: 2px solid #f2b134; outline-offset: 2px; }
 [data-level=aviso] { color: #f2b134; } [data-level=aviso] .bar i { background: #f2b134; }
 [data-level=critico] { color: #ff7a66; } [data-level=critico] .bar i { background: #ff7a66; }
 
-/* Objetivo: botão discreto ao lado do relógio; o texto aparece na faixa de mensagens */
+/* Objetivo: botão discreto no canto; o texto aparece na faixa de mensagens */
 #objective {
-  position: fixed; top: calc(2px + env(safe-area-inset-top)); left: calc(118px + env(safe-area-inset-left));
+  position: fixed; top: calc(2px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left));
   min-height: 36px; padding: 0 12px; font-size: 13px; color: #cfe0f2; background: rgba(20,17,15,.5);
   border-color: rgba(143,184,222,.45);
 }
@@ -164,7 +160,7 @@ button.danger { color: #ff9a85; border-color: rgba(255,122,102,.5); }
 }
 #menu[hidden] { display: none; }
 /* Fora da partida (menu) o HUD some */
-body:not(.playing) :is(#hud, #clock, #needs, #objective, #msg, #action, #npc-labels, #place, #stick, #stick-hint, #perf-panel) { display: none !important; }
+body:not(.playing) :is(#hud, #needs, #objective, #msg, #action, #npc-labels, #place, #stick, #stick-hint, #perf-panel) { display: none !important; }
 .menu-side { width: min(340px, 48vw); }
 .menu-side h1 { margin: 0; font-size: 44px; line-height: 1.02; letter-spacing: .02em; text-shadow: 0 2px 12px #000; animation: rise 1.6s ease-out both; }
 .menu-side .sub { animation: rise 1.6s .25s ease-out both; }

@@ -15,7 +15,7 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   await page.goto('http://jogo.local/index.html');
   await page.waitForFunction(() => document.getElementById('start-status').textContent === 'pronto', null, { timeout: 20000 });
   await page.tap('#btn-new');
-  const S = () => page.evaluate(() => { const s = SMU.game.state; return { t: document.getElementById('clock').textContent, n: Object.fromEntries(Object.entries(s.needs).map(([k,v])=>[k,+v.toFixed(1)])), inv: s.inventory.items.map(i=>i.id+'×'+i.qty).join(', ') }; });
+  const S = () => page.evaluate(() => { const s = SMU.game.state; return { t: 'D' + (1 + Math.floor(s.time / 1440)) + ' ' + String(Math.floor(s.time % 1440 / 60)).padStart(2,'0') + ':' + String(Math.floor(s.time % 60)).padStart(2,'0'), n: Object.fromEntries(Object.entries(s.needs).map(([k,v])=>[k,+v.toFixed(1)])), inv: s.inventory.items.map(i=>i.id+'×'+i.qty).join(', ') }; });
   // Vai até um ponto olhando para o alvo e toca no botão de ação.
   async function goAct(x, z, tx, tz, expect, y = 0.15) {
     await page.evaluate(([x, z, tx, tz, y]) => { const p = SMU.player; Object.assign(p.pos, { x, y, z }); p.onGround = true; p.seated = false; p.yaw = Math.atan2(-(tx - x), -(tz - z)); p.pitch = -0.3; }, [x, z, tx, tz, y]);

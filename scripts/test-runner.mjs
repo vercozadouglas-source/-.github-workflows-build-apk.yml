@@ -35,7 +35,7 @@ const LUZ = ['src/world', 'assets/textures'];
 
 const CATEGORIES = [
   { id: 'criticas', name: 'Críticas (jogo abre, anda, sobrevive, salva)',
-    unit: ['survival', 'save'],
+    unit: ['survival', 'save', 'clock'],
     e2e: [{ s: 'flow', always: true }, { s: 'savetest', always: true }, { s: 'ctxtest', areas: LUZ }] },
   { id: 'saves', name: 'Compatibilidade de saves (etapa 9 → atual)',
     unit: ['saveCompat'],

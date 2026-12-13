@@ -11,6 +11,15 @@ export const START_MINUTES = 7 * 60;        // começa às 7h do dia 1
 
 export const dayOf = (min) => Math.floor(min / 1440) + 1;
 export const hourOf = (min) => (min % 1440) / 60;
+/** Parte do dia em palavras (11.1d: o jogo não mostra relógio). */
+export function periodOf(min) {
+  const h = hourOf(min);
+  return h < 5 ? 'de madrugada' : h < 12 ? 'de manhã' : h < 18 ? 'à tarde' : 'à noite';
+}
+/** "Dia 3, de manhã": para o resumo do save no menu. */
+export const formatDayPeriod = (min) => `Dia ${dayOf(min)}, ${periodOf(min)}`;
+
+/** Relógio numérico: só para depuração (painel de desempenho). */
 export function formatClock(min) {
   const m = Math.floor(min) % 1440;
   const hh = String(Math.floor(m / 60)).padStart(2, '0');

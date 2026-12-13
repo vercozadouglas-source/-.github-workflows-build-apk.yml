@@ -40,7 +40,7 @@ test('salvar e carregar devolve o mesmo estado e o ponto seguro', () => {
   assert.equal(r.status, 'ok');
   assert.deepEqual(r.data.state, JSON.parse(JSON.stringify(s)));
   assert.deepEqual(r.data.player, { x: 45, y: 0.15, z: -8, yaw: 1 });
-  assert.equal(summary(r.data), 'Dia 2 · 06:10 · Sob o viaduto');
+  assert.equal(summary(r.data), 'Dia 2, de manhã · Sob o viaduto');
   assert.equal(r.data.state.npcs.jorge.rel.memory[0].type, 'ofendeu', 'memória dos NPCs');
   assert.equal(r.data.state.missions.noite.step, 'dormir', 'missão');
   assert.equal(r.data.state.rng, s.rng, 'semente do sorteio');

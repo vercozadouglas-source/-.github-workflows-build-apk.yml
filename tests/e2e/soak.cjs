@@ -19,7 +19,7 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   const MIN = +(process.argv[5] || 4);   // minutos reais
   const sample = () => page.evaluate(() => {
     const i = SMU.renderer.info, s = SMU.perf.stats();
-    return { dia: document.getElementById('clock').textContent, fps: +s.fps.toFixed(1), p95: +s.p95.toFixed(1), heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null,
+    return { dia: 'Dia ' + (1 + Math.floor(SMU.game.state.time / 1440)) + ' ' + String(Math.floor(SMU.game.state.time % 1440 / 60)).padStart(2,'0') + 'h', fps: +s.fps.toFixed(1), p95: +s.p95.toFixed(1), heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null,
       geo: i.memory.geometries, tex: i.memory.textures, calls: i.render.calls, objs: (() => { let n = 0; SMU.world.scene.traverse(() => n++); return n; })(), labels: document.querySelectorAll('.npc-name').length };
   });
   const rows = [];

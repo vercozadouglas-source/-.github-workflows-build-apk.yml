@@ -25,7 +25,7 @@ Atualizar a cada etapa concluída.
   **11.0 (auditoria) feita**: `docs/AUDITORIA_11.0.md` (situação, achados, sequência em entregas pequenas, riscos, pedidos de material, decisões).
   Decisões do usuário: tirar o relógio (sim), chuva de dia com efeito moderado (sim), dinheiro + comprador de recicláveis (sim); personagens = alternativa A (em código, pronto para GLB; `docs/ARQUITETURA_PERSONAGENS.md`, implementa no 11.9a).
   Descrição da cena (câmera, luz, céu, terreno, objetos, tempo, dependências; antes e depois da 11.1a): `docs/CENA_ATUAL.md`.
-  **11.1a (ciclo de luz), 11.1b (Sol, Lua e fases, estrelas) e 11.1c (postes e janelas acesas) implementadas e testadas em emulação**; falta ver no celular. A Etapa 10 segue sem validação no celular (risco registrado).
+  **11.1a (ciclo de luz), 11.1b (Sol, Lua e fases, estrelas) 11.1c (postes e janelas acesas) e 11.1d (sem relógio na tela) implementadas e testadas em emulação**; falta ver no celular. A Etapa 10 segue sem validação no celular (risco registrado).
   Referência de personagens para a Etapa 11 (recebida durante a 10.4, só registrada): `docs/etapa11_personagens/`
   (prancha conceitual com 6 arquétipos, especificação, protocolo de execução v1.1 e protocolo de testes em escala progressiva:
   piloto com 1 NPC numa área real do mapa → aumento gradual → região completa e regressão). Não é modelo 3D: sem malha, rig nem animação.
@@ -285,7 +285,7 @@ Atualizar a cada etapa concluída.
 - Piso noturno de luz (0,78) para continuar jogável em tela pequena; ajustado depois das capturas (a primeira versão ficou escura demais).
 - Só depende da hora: igual em qualquer dia e nos dois ritmos; **não mexe em fome, sede, energia nem no save**. O menu mostra a praça numa tarde dourada fixa.
 - Custo: só troca de cores/intensidades quando o minuto de jogo muda; nenhuma luz, malha ou material novo.
-- Ainda não: tirar o relógio (11.1d).
+- O relógio saiu da tela na 11.1d (abaixo).
 
 ## Etapa 11.1b: Sol, Lua e fases
 - Cúpula do céu (`sky.js`): degradê do horizonte (cor do céu da 11.1a, que também é a da neblina) para o topo (mais azul de dia, azul-escuro
@@ -309,6 +309,16 @@ Atualizar a cada etapa concluída.
   apagam entre 5h20 e 6h20. Janelas acendem entre 17h50 e 19h20; metade apaga depois da meia-noite (gente dormindo); apagam no amanhecer.
 - Postes registram a lâmpada no builder (`b.light`), então todo `lamp()` de qualquer região (Lapa 20, Santa Teresa 12, Méier) ganha luz sozinho.
 - Mais desenhos à noite: +5 draw calls na praça (51 → 56); nenhum de dia.
+
+## Etapa 11.1d: sem relógio na tela (decisão 1 da auditoria)
+- O HUD não mostra mais "Dia N · hh:mm". A hora se lê pelo céu, Sol, Lua e luzes (11.1a–c). O tempo do jogo (`state.time`) e todas as regras seguem iguais.
+- Onde o tempo ainda aparece, por extenso: resumo do save no menu ("Dia 2, de manhã · Sob o viaduto"; `formatDayPeriod` em `clock.js`:
+  madrugada < 5h, manhã < 12h, tarde < 18h, noite).
+- Dormir: "Cochilou um pouco" / "Dormiu algumas horas" / "Dormiu boa parte da noite" / "Dormiu a noite toda" / "Dormiu boa parte do dia" no lugar de "Dormiu 5,3 h".
+  Desmaio: "Você acordou muitas horas depois".
+- Missão da noite: "quando escurecer" no lugar de "depois das 19h" (a regra continua 19h).
+- Botão do objetivo foi para o canto (onde ficava o relógio); necessidades descem 10 px para não encostar nele.
+- Hora exata continua só no painel de desempenho (depuração, `formatClock`).
 
 ## Testes feitos
 - Chromium headless (Playwright), viewport 860x400 com toque emulado, GPU por software (SwiftShader):
@@ -436,6 +446,11 @@ Atualizar a cada etapa concluída.
   - Navegador (`tests/e2e/citylights.cjs`): rua comercial às 15h, 18h12 (acendendo um a um), 19h, 23h, 3h; praça às 21h; largo de Santa Teresa às 21h.
   - FPS emulação: praça 58,2 ao meio-dia (51 draw calls) e 59,2 às 22h (56); largo às 21h 57,3 (32).
   - Regressão completa (`npm run test:all`): 22/22 aprovados.
+
+- Etapa 11.1d (13/12/2026):
+  - `npm test`: 71 testes (2 novos em `tests/clock.test.js`: períodos do dia e resumo sem hora exata; `save.test.js` atualizado para o novo resumo).
+  - e2e: `flow`, `soak` liam o `#clock` e agora leem `state.time`; `layout` confere sobreposição com o botão do objetivo no lugar do relógio.
+  - Regressão completa (`npm run test:all`): 23/23 aprovados (save da etapa 9 continua abrindo).
 
 ## Medições em emulação (não representam celular)
 Chromium headless, GPU por software (SwiftShader, Vulkan), CPU Xeon 2,1 GHz 4 núcleos, janela 860x400, dpr 1.

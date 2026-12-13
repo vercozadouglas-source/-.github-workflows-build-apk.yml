@@ -1,4 +1,4 @@
-import { formatClock } from '../core/clock.js';
+import { formatDayPeriod } from '../core/clock.js';
 
 // Salvamento local (localStorage). Tudo o que o jogo guarda usa o prefixo "somaisum.",
 // e "apagar progresso" remove todas essas chaves, sem deixar nada que restaure a partida.
@@ -52,7 +52,7 @@ export function readSave(storage = defaultStorage()) {
 }
 
 /** "Dia 2 · 06:10 · Sob o viaduto" */
-export const summary = (data) => formatClock(data.state.time) + (data.place ? ' · ' + data.place : '');
+export const summary = (data) => formatDayPeriod(data.state.time) + (data.place ? ' · ' + data.place : '');
 
 /** Lista as chaves do jogo guardadas no aparelho. */
 export function gameKeys(storage = defaultStorage()) {

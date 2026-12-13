@@ -17,7 +17,7 @@ import { createGameplay, createState } from './core/gameplay.js';
 import { createAudio } from './audio/audio.js';
 import { makeSave, writeSave, readSave, summary, eraseAll } from './save/save.js';
 import { createDialog } from './ui/dialog.js';
-import { hourOf, setTimeRate } from './core/clock.js';
+import { hourOf, setTimeRate, formatClock } from './core/clock.js';
 import { isGaroa } from './events/events.js';
 import { ICONS } from './ui/icons.js';
 
@@ -119,7 +119,7 @@ $('btn-opts').addEventListener('click', () => { audio.sfx('click'); openSettings
 const perf = createPerfOverlay({
   panel: $('perf-panel'), text: $('perf-text'), copyBtn: $('btn-copy'),
   renderer, getQuality: () => PRESETS[settings.quality]?.label || settings.quality,
-  getExtra: () => `região ${world.name} · setores visíveis ${sectorMgr.stats.visible}/${world.sectors.length} · colisores ${world.colliders.length} · local ${sectorMgr.current?.name || '-'}`,
+  getExtra: () => `hora de jogo ${formatClock(game.state.time)} (só depuração) · região ${world.name} · setores visíveis ${sectorMgr.stats.visible}/${world.sectors.length} · colisores ${world.colliders.length} · local ${sectorMgr.current?.name || '-'}`,
 });
 perf.visible = settings.showPerf;
 $('btn-perf').addEventListener('click', () => {

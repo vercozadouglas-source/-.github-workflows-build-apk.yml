@@ -20,7 +20,7 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
     await page.evaluate(() => { document.getElementById('place').classList.add('on'); });
     await page.waitForTimeout(200);
     const rects = await page.evaluate(() => {
-      const ids = ['clock', 'needs', 'msg', 'place', 'action', 'hud', 'stick'];
+      const ids = ['objective', 'needs', 'msg', 'place', 'action', 'hud', 'stick'];
       return ids.map(id => { const e = document.getElementById(id); const r = e.getBoundingClientRect(); const vis = !e.hidden && getComputedStyle(e).display !== 'none' && r.width > 0;
         return vis ? { id, x0: r.left, y0: r.top, x1: r.right, y1: r.bottom } : null; }).filter(Boolean);
     });
