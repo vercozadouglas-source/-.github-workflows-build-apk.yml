@@ -5,6 +5,7 @@ Atualizar a cada etapa concluída.
 ## Estado
 - Etapa 1 (análise e arquitetura): concluída e aprovada (ver "Decisões").
 - Etapa 2 (protótipo de movimentação): **implementada, testada só em emulação**. Falta medir FPS em celular Android real.
+- Etapa 3 (região inicial Lapa): **implementada, testada só em emulação** (percurso automático + medição com GPU por software). Falta validar no celular.
 
 ## Decisões (etapa 1)
 - Stack: HTML5 + JavaScript + Three.js r187 (WebGL2), tudo local em `vendor/`, sem build obrigatório.
@@ -24,14 +25,28 @@ Atualizar a cada etapa concluída.
 - `src/input/actions.js`, `touch.js`, `keyboard.js`: ações abstratas, joystick dinâmico + arrastar para olhar (multitoque), WASD
 - `src/player/controller.js`: velocidade, aceleração, gravidade, colisão círculo×AABB, sobe degraus até 0,36 m
 - `src/camera/fpCamera.js`: câmera 1ª pessoa, suavização de degraus, balanço leve ao andar
-- `src/world/testScene.js`, `textures.js`, `geometry.js`: cena de teste provisória, materiais, UV em metros, mescla de geometria
+- `src/world/region.js`: região "Lapa" (lista de setores, céu/luz, ponto inicial, pontos de interesse em dados)
+- `src/world/sectors/*.js`: um setor por arquivo (`escadaria`, `praca`, `ruaComercial`, `viaduto`, `beco`, `descanso`), cada um `{ id, name, area, build(b) }`
+- `src/world/builder.js`: caixas por min/máx, uma malha por material por setor, colisores AABB
+- `src/world/props.js`: props provisórios (fachada com janelas/portas/toldo, árvore, banco, poste, caixote, lixeira, papelão, colchonete, palete, mesa de bar, parapeito)
+- `src/world/sectorManager.js`: esconde setores além da distância de renderização; informa o setor atual
+- `src/world/textures.js`, `geometry.js`: materiais (12 texturas + cores lisas), UV em metros, mescla de geometria
+- `src/ui/locationToast.js`: nome do lugar ao entrar em um setor
 - `src/settings/settings.js`, `quality.js`: configurações em localStorage, presets baixo/médio/alto
 - `src/ui/perfOverlay.js`: FPS, ms/frame (média, p95, pior), draw calls, memória, GPU, aparelho; botão "Copiar relatório"
 - `src/ui/orientation.js`: tela cheia + trava em paisagem no toque de "Começar"
 - `vendor/three/`: Three.js r187 (MIT) em arquivo único; como foi gerado está em `vendor/LEIA-ME.txt`
 
 ## Implementado
-- Cena de teste (~40x40 m): praça de pedra portuguesa, rua com meio-fio, fachadas, escadaria de azulejo (12 degraus) com patamar e parapeitos, colunas de viaduto, barraco, caixotes, banco, bebedouro, barraca, postes. Formas provisórias.
+- Região inicial Lapa (~107 x 77 m, x -56..51, z -42..36), 6 setores, formas PROVISÓRIAS:
+  - Escadaria: 2 lances de 20 degraus de azulejo + patamar intermediário (3,55 m), topo a 6,95 m com casario; mirantes laterais com parapeito.
+  - Praça: calçadão de ondas, bebedouro, canteiro, 7 árvores, 6 bancos, banca de jornal, postes; casario colorido ao norte.
+  - Rua comercial: asfalto, faixa de pedestre, calçada com meio-fio, 7 lojas (reboco amarelo/azul/verde e tijolo) com porta de aço, toldos, mesas de bar, lixeiras.
+  - Sob o viaduto: tabuleiro a 7 m, 16 pilares, barraco de zinco com porta (dá para entrar), colchonetes, papelão, caixotes.
+  - Beco: 3 m de largura, paralelepípedo, prédios de 12-13 m, lixeiras, caixotes; liga a rua à área de descanso.
+  - Área de descanso: pátio com marquise, colchonetes, paletes, bancos, árvore, vasos.
+- Pontos de interesse em dados (água, abrigo, descanso, assento, vista) para a etapa 4. Sem interação ainda.
+- Setores fora da distância de renderização ficam ocultos; nome do lugar aparece ao entrar.
 - Andar (1,9 m/s) e correr (3,9 m/s, joystick no limite ou Shift), olhar com pitch limitado a ±85°.
 - Colisão com paredes (desliza), sobe e desce degraus/meio-fio, cai de bordas.
 - Presets de qualidade (resolução interna 0,75/1/até 2; distância 45/70/110 m). Sombras e antialiasing desligados.
@@ -46,6 +61,25 @@ Atualizar a cada etapa concluída.
   Único "http://" no Three.js é o namespace XHTML usado em createElementNS (não faz requisição).
 - Números da emulação (SwiftShader, não representam celular): 12 draw calls, 624 triângulos, 12 texturas, ~10 MB de heap JS.
 
+- Etapa 3, percurso automático (Playwright, 13/12/2026): 30 waypoints passando pelos 6 setores, incluindo subir/descer a escadaria,
+  os dois mirantes, entrar e sair do barraco, beco e marquise: todos alcançados. Tentativas de sair do mapa em 7 direções: todas barradas.
+  Offline com bloqueio de rede: 0 requisições externas, 0 erros.
+  Falha encontrada e corrigida: poste no eixo da escadaria bloqueava a subida.
+
+## Medições em emulação (não representam celular)
+Chromium headless, GPU por software (SwiftShader, Vulkan), CPU Xeon 2,1 GHz 4 núcleos, janela 860x400, dpr 1.
+Caminhando e girando na praça por 12 s (todos os 6 setores visíveis):
+
+| Etapa | Qualidade | Buffer | FPS | ms médio | p95 ms | Draw calls | Triângulos | Heap JS |
+|---|---|---|---|---|---|---|---|---|
+| 3 | baixo | 645x300 | 60,0 | 16,7 | 16,7 | 34 | 4.226 | 11 MB |
+| 3 | médio | 860x400 | 55,7 | 17,9 | 33,3 | 45 | 5.222 | 11 MB |
+| 3 | alto (= médio com dpr 1) | 860x400 | 55,1 | 18,1 | 33,3 | 44 | 5.210 | 11 MB |
+| 3 | alto, mirante (vista geral) | 860x400 | 44,8 | — | 33,4 | 40 | 4.454 | — |
+
+Leitura: geometria leve (≤ 45 draw calls, ~5 mil triângulos). Os frames de 33 ms vêm da GPU por software;
+no celular o gargalo provável é a resolução (preenchimento de pixels), que o preset controla.
+
 ## Medições em aparelho real
 | Data | Aparelho | Navegador | Qualidade | FPS | p95 ms | Condições |
 |---|---|---|---|---|---|---|
@@ -54,10 +88,13 @@ Atualizar a cada etapa concluída.
 ## Problemas conhecidos
 - Texturas em baixa resolução e não seamless: emendas visíveis em pisos grandes.
 - Sem rampas/superfícies inclinadas (só caixas).
+- Iluminação fixa de fim de tarde; sem ciclo dia/noite (adiado).
+- Colisão testa todos os colisores a cada subpasso (lista única); se a região crescer muito, filtrar por setor.
+- Props sem variação: mesmas formas repetidas.
 - No link de artifact (iframe), tela cheia e trava de orientação podem não funcionar.
 - `file://` não funciona (módulos ES exigem HTTP); no APK (Capacitor) não será problema.
 
 ## Próximos passos
-1. Medir no celular (preencher a tabela acima com o "Copiar relatório").
+1. Medir no celular (preencher a tabela "aparelho real" com o "Copiar relatório"), de preferência no mirante e na praça.
 2. Ajustar sensibilidade/velocidades conforme o teste real.
-3. Etapa 3: região inicial inspirada na Lapa, em setores.
+3. Etapa 4: ciclo de sobrevivência (fome, sede, cansaço, saúde, coleta, inventário, uso de itens, descanso) usando os pontos de interesse.
