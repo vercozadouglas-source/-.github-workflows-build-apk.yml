@@ -146,10 +146,38 @@ button.ghost { background: transparent; }
 #rotate { display: none; z-index: 10; font-size: 20px; text-align: center; background: #14110f; }
 @media (orientation: portrait) and (max-width: 900px) { #rotate { display: flex; } }
 
+/* NPCs: nome flutuante e conversa */
+#npc-labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.npc-name {
+  position: absolute; left: 0; top: 0; padding: 2px 8px; border-radius: 6px; font-size: 13px;
+  background: rgba(20,17,15,.6); color: #f2ece4; white-space: nowrap;
+}
+.npc-name[hidden] { display: none; }
+#talk { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; justify-content: center; padding: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+#talk[hidden] { display: none; }
+.talk-card {
+  width: min(860px, 100%); max-height: 70vh; overflow: auto; display: flex; gap: 12px; align-items: flex-start;
+  background: rgba(24,20,17,.94); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 10px 12px;
+}
+.talk-card img { width: 96px; height: 96px; border-radius: 10px; flex: none; object-fit: cover; background: #2a2420; }
+.talk-main { flex: 1; min-width: 0; }
+.who b { font-size: 17px; }
+.who small { margin-left: 6px; font-size: 13px; padding: 1px 8px; border-radius: 10px; background: rgba(255,255,255,.08); }
+.who small[data-mood=desconfiado] { color: #ff9a85; } .who small[data-mood=amigo] { color: #9fd38a; }
+.note { margin: 4px 0; font-size: 13px; font-style: italic; color: #a8998a; }
+.line { margin: 4px 0 8px; font-size: 16px; }
+.note[hidden], .line[hidden] { display: none; }
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
+.opts button { min-height: 44px; text-align: left; font-size: 14px; padding: 4px 12px; }
+.opts button.rude { color: #ff9a85; }
+
 /* Telas baixas (ex.: navegador dentro de app, 320-380 px de altura) */
 @media (max-height: 380px) {
   #needs { display: grid; grid-template-columns: repeat(2, auto); gap: 4px; justify-content: start; }
   .need { padding: 3px 6px; }
   .need .bar { width: 44px; }
   #msg { top: calc(100px + env(safe-area-inset-top)); font-size: 14px; }
+  .talk-card img { width: 64px; height: 64px; }
+  .talk-card { max-height: 86vh; }
+  .line { font-size: 15px; margin-bottom: 6px; }
 }

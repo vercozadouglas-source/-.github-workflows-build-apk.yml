@@ -18,7 +18,6 @@ export const LAPA = {
   pois: [
     { id: 'bebedouro-praca', type: 'agua', sector: 'praca', x: 8, y: 0.15, z: -2 },
     { id: 'abrigo-zinco', type: 'abrigo', sector: 'viaduto', x: 46.4, y: 0.15, z: -8 },
-    { id: 'marquise-1', type: 'descanso', sector: 'descanso', x: -52.5, y: 0.15, z: -24.2 },
     { id: 'marquise-2', type: 'descanso', sector: 'descanso', x: -46.5, y: 0.15, z: -24.2 },
     { id: 'mirante-leste', type: 'vista', sector: 'escadaria', x: 7.5, y: 6.97, z: -15 },
     { id: 'mirante-oeste', type: 'vista', sector: 'escadaria', x: -7.5, y: 6.97, z: -15 },

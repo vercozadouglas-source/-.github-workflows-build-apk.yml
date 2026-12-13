@@ -10,11 +10,16 @@ import { createHud } from '../ui/hud.js';
 import { createDialog } from '../ui/dialog.js';
 import { createInventoryPanel } from '../ui/inventoryPanel.js';
 import { ICONS } from '../ui/icons.js';
+import { LAPA_NPCS } from '../npc/index.js';
+import { createNpcSim } from '../npc/npcs.js';
+import { createNpcView } from '../npc/npcView.js';
+import { openConversation, choose } from '../npc/dialogue.js';
+import { createDialoguePanel } from '../ui/dialoguePanel.js';
 
 const WAKE_SPOT = { x: -47, z: -19.5, yaw: 0 };   // área de descanso, de frente para a marquise
 
 // Ciclo de sobrevivência ligado ao jogo: estado, HUD, interação, mochila, sono e desmaio.
-export function createGameplay({ $, world, scene, player, actions }) {
+export function createGameplay({ $, world, scene, player, actions, camera }) {
   const state = createState();
   const survival = createSurvival(state);
   const interactables = createInteractables(world.pois, world.pickups);
@@ -22,6 +27,30 @@ export function createGameplay({ $, world, scene, player, actions }) {
   const hud = createHud({ clock: $('clock'), needs: $('needs'), msg: $('msg'), action: $('action') });
   const dialog = createDialog($('dialog'));
   let busy = false, target = null, pickupTimer = 0;
+
+  // NPCs: simulação (dados) + bonecos (visual). Colisores dos NPCs entram na lista do jogador.
+  const sim = createNpcSim(LAPA_NPCS, state);
+  const staticColliders = world.colliders.slice();
+  for (const e of sim.list) world.colliders.push(e.box);
+  const npcView = createNpcView(scene, sim, staticColliders, camera, $('npc-labels'));
+  let talking = null;
+  // NPC ainda a caminho da cama conta como acordado.
+  const talkCtx = () => ({ npc: { rel: talking.s.rel, slot: talking.path.length ? { ...talking.slot, pose: 'em_pe' } : talking.slot }, profile: talking.profile, state, now: state.time });
+  const talk = createDialoguePanel($('talk'), (id) => {
+    if (id === '__close') { endTalk(); return; }
+    const r = choose(talkCtx(), id);
+    if (r.hud) hud.message(r.hud);
+    if (r.end) {
+      if (r.line) talk.show(talking.profile, { line: r.line, mood: null, options: [{ id: '__close', label: 'Sair' }] });
+      else endTalk();
+    } else talk.show(talking.profile, r);
+  });
+  function startTalk(e) {
+    talking = e; standUp();
+    player.vel.x = player.vel.z = 0;
+    talk.show(e.profile, openConversation(talkCtx()));
+  }
+  function endTalk() { talk.close(); talking = null; survival.resync(); }
 
   const bag = createInventoryPanel($('bag'), {
     onUse: (id) => { hud.message(useItem(state, id).text); survival.resync(); },
@@ -37,12 +66,13 @@ export function createGameplay({ $, world, scene, player, actions }) {
     if (e.code === 'KeyE' && target && !paused()) act();
   });
 
-  const paused = () => busy || bag.open || dialog.open;
+  const paused = () => busy || bag.open || dialog.open || talk.open;
 
   function standUp() { if (player.seated) { player.seated = false; } }
 
   function act() {
     if (!target) return;
+    if (target.kind === 'npc') { startTalk(target.npc); return; }
     const r = perform(target, state);
     if (r.text) hud.message(r.text);
     if (r.event === 'pickup') pickups.sync(state);
@@ -82,6 +112,7 @@ export function createGameplay({ $, world, scene, player, actions }) {
 
   return {
     state,
+    sim,
     paused,
     /** Antes de mover o jogador: limites de cansaço e levantar ao mexer. */
     beforeMove() {
@@ -101,11 +132,20 @@ export function createGameplay({ $, world, scene, player, actions }) {
         if (r.fainted) doFaint();
         pickupTimer -= dt;
         if (pickupTimer <= 0) { pickupTimer = 1; pickups.sync(state); }
-        target = player.seated ? null : findTarget(interactables, state, player.pos, player.yaw);
-        hud.setAction(target ? actionLabel(target) : null, act);
+        sim.update(dt, player.pos);
+        target = null;
+        if (!player.seated) {
+          const item = findTarget(interactables, state, player.pos, player.yaw);
+          const n = sim.findNpc(player.pos, player.yaw);
+          const itemD = item ? Math.hypot(item.x - player.pos.x, item.z - player.pos.z) : Infinity;
+          target = n && n.dist <= itemD + 0.5 ? { kind: 'npc', npc: n.npc } : item;
+        }
+        hud.setAction(target ? (target.kind === 'npc' ? 'Conversar com ' + target.npc.profile.name : actionLabel(target)) : null, act);
       } else {
+        if (talking) sim.update(0, player.pos, talking.id);
         hud.setAction(null);
       }
+      npcView.update(dt, now / 1000, player.pos);
       hud.update(state, now);
     },
   };

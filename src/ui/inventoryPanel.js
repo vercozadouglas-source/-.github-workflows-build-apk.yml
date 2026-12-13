@@ -1,4 +1,4 @@
-import { ITEMS, lower } from '../inventory/items.js';
+import { ITEMS, qty } from '../inventory/items.js';
 import { RECIPES, canCraft } from '../crafting/recipes.js';
 import { levels } from '../needs/needs.js';
 import { ICONS } from './icons.js';
@@ -42,7 +42,7 @@ export function createInventoryPanel(root, { onUse, onDiscard, onCraft, onSleepH
       : `<div class="detail muted"><p>Toque num item para ver o que dá para fazer.</p></div>`;
     const recipes = RECIPES.map((r) => {
       const c = canCraft(s, r);
-      const need = Object.entries(r.needs).map(([id, q]) => `${q} ${lower(id)}`).join(' + ');
+      const need = Object.entries(r.needs).map(([id, q]) => qty(id, q)).join(' + ');
       return `<div class="recipe"><div><b>${r.name}</b><small>${need}</small><p>${r.desc}</p></div>
         <button type="button" data-craft="${r.id}" ${c.ok ? '' : 'disabled'}>${c.ok ? 'Fazer' : c.why}</button></div>`;
     }).join('');

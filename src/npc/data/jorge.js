@@ -2,6 +2,7 @@
 export default {
   id: 'jorge',
   name: 'Jorge',
+  gender: 'm',
   portrait: 'assets/portraits/jorge.png',
   bio: 'Foi pedreiro até a obra parar e o joelho não aguentar. Está na rua há sete anos. Conhece cada canto da Lapa, e quase ninguém conhece ele.',
   look: { skin: 0x7a5236, top: 0xa08a68, legs: 0x6c6a66, extra: 0x3f5a7a, hair: 0xd8cfb8, height: 1.72, hat: 'chapeu' },

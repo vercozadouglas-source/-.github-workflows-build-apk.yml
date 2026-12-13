@@ -2,6 +2,7 @@
 export default {
   id: 'bia',
   name: 'Bia',
+  gender: 'f',
   portrait: 'assets/portraits/bia.png',
   bio: 'Saiu de casa há quatro meses, depois de uma briga que não gosta de contar. Faz malabares no sinal e guarda cada moeda num pote. Quer voltar a estudar.',
   look: { skin: 0x7a4a30, top: 0x6b4a2e, legs: 0x4f79a8, extra: 0x6b4a2e, hair: 0x2a1a12, height: 1.64, hat: 'cabelo' },

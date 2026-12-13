@@ -2,6 +2,7 @@
 export default {
   id: 'cida',
   name: 'Dona Cida',
+  gender: 'f',
   portrait: 'assets/portraits/cida.png',
   bio: 'Vende café e pão na praça há vinte anos. Criou três filhos assim. Mora longe e pega dois ônibus para chegar antes do sol.',
   look: { skin: 0x6b4630, top: 0x8f86c9, legs: 0x3f5f9a, extra: 0xd8cbb8, hair: 0x4f86b8, height: 1.58, hat: 'turbante' },

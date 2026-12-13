@@ -91,7 +91,7 @@ test('Dona Cida: troca 2 garrafas por pão; amiga dá pão e café de manhã', (
   const c = ctxOf(cida, s, at(8));
   const r = choose(c, 'trocar:0');
   assert.equal(count(s.inventory, 'pao'), 1);
-  assert.match(r.hud, /Trocou 2 garrafa PET vazia por 1 pão/);
+  assert.match(r.hud, /Trocou 2 garrafas PET vazias por 1 pão/);
   for (let i = 0; i < 4; i++) remember(s.npcs.cida.rel, cida, 'ajudou', at(8));
   const p = choose(c, 'pedir');
   assert.match(p.hud, /pão.*café/);

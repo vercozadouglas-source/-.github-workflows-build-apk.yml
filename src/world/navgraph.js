@@ -18,7 +18,7 @@ export const NODES = {
   viaS:     { x: 44, z: 24 },
   jorgeCama:{ x: 45.5, z: 28, yaw: -Math.PI / 2 },
   becoS:    { x: -39.5, z: 8 },
-  becoMeio: { x: -39.5, z: -1.6, yaw: -Math.PI / 2 },  // sentado no caixote
+  becoMeio: { x: -40.5, z: -1.6, yaw: -Math.PI / 2 },  // sentado no chão, encostado na parede
   becoN:    { x: -39.5, z: -11 },
   descanso: { x: -47, z: -18 },
   marq1:    { x: -52.5, z: -24.2, yaw: Math.PI / 2 },

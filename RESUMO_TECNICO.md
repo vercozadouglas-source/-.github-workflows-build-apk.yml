@@ -7,6 +7,7 @@ Atualizar a cada etapa concluída.
 - Etapa 2 (protótipo de movimentação): **implementada e testada** (emulação + celular real, ver medições).
 - Etapa 3 (região inicial Lapa): **implementada e testada** em emulação (percurso automático) e no celular (Galaxy A32, 67,8 FPS no preset alto).
 - Etapa 4 (ciclo de sobrevivência): **implementada e testada** em emulação (13 testes unitários + fluxo completo + layout em 3 telas) e jogada no celular (Galaxy A32, 13/12/2026): balanço aprovado pelo usuário.
+- Etapa 5 (interação e NPCs): **implementada e testada em emulação** (23 testes unitários + fluxo das 3 conversas em 4 tamanhos de tela). **Falta testar no celular.**
 
 ## Decisões (etapa 1)
 - Stack: HTML5 + JavaScript + Three.js r187 (WebGL2), tudo local em `vendor/`, sem build obrigatório.
@@ -34,7 +35,17 @@ Atualizar a cada etapa concluída.
 - `src/interaction/interaction.js`: alvo à frente (até 1,8 m), rótulo e execução das ações
 - `src/world/pickups.js`: itens no mundo (caixinhas provisórias), somem ao pegar e reaparecem
 - `src/ui/hud.js`, `icons.js`, `inventoryPanel.js`, `dialog.js`: HUD contextual, ícones SVG, mochila, diálogos
-- `tests/survival.test.js`: testes unitários (`npm test`)
+- `tests/survival.test.js`, `tests/npc.test.js`: testes unitários (`npm test`)
+- `src/npc/data/cida.js`, `jorge.js`, `bia.js`: um arquivo de dados por NPC (aparência, agenda, personalidade, falas, trocas, ajuda). Novo NPC = novo arquivo + entrada em `src/npc/index.js`
+- `src/npc/schedule.js`: agenda por hora (com virada da meia-noite e pontos que alternam)
+- `src/npc/relationship.js`: memória de eventos, confiança −100..100 (desconfiado < −15 ≤ neutro < 30 ≤ amigo), ofensas esfriam 40% por dia
+- `src/npc/dialogue.js`: diálogos por template, condicionais a hora, confiança, memória dos últimos 2 dias e estado do jogador
+- `src/npc/npcs.js`: simulação (perto: anda pelo grafo; longe de 45 m: modo abstrato, só muda de lugar), colisor de cada NPC
+- `src/npc/npcView.js`: bonecos provisórios de caixas (em pé, andando, sentado, deitado, malabares) e nomes sobre a cabeça até 7 m
+- `src/world/navgraph.js`: grafo de pontos de caminhada da região + busca de rota
+- `src/economy/trade.js`: trocas simples de itens (dependem da confiança)
+- `src/ui/dialoguePanel.js`: painel de conversa (retrato, humor, fala, opções)
+- `assets/portraits/`: retratos 128 px recortados de `reference_board_02`
 - `src/input/actions.js`, `touch.js`, `keyboard.js`: ações abstratas, joystick dinâmico + arrastar para olhar (multitoque), WASD
 - `src/player/controller.js`: velocidade, aceleração, gravidade, colisão círculo×AABB, sobe degraus até 0,36 m
 - `src/camera/fpCamera.js`: câmera 1ª pessoa, suavização de degraus, balanço leve ao andar
@@ -73,6 +84,17 @@ Atualizar a cada etapa concluída.
   - Mochila (8 espaços): necessidades em detalhe e efeitos ativos, usar/descartar, receitas, "dormir aqui". Pausa o jogo. Teclado: I.
   - Sentar: câmera baixa, energia +6/h; mexer o joystick levanta.
   - Dormir: até encher a energia (máx. 8 h); abrigo +16/h, cama de papelão +11/h, chão +7/h, agasalho +3/h fora do abrigo; fome e sede caem a 60%.
+- NPCs (etapa 5), formas PROVISÓRIAS de caixas com retrato no diálogo:
+  - **Dona Cida** (vendedora, calorosa, confiança inicial 10): de dia na barraca de café da praça, à noite vai para casa (some).
+    Troca 2 garrafas vazias por pão; amiga dá café de graça.
+  - **Jorge** (catador, fechado, começa desconfiado, −20): cata recicláveis pela rua, descansa no beco à tarde, dorme no colchonete sob o viaduto.
+    Só negocia a partir de "neutro"; acordar ou ofender pesa muito; lembra no dia seguinte.
+  - **Bia** (jovem artista de rua, 5): malabares no sinal da rua comercial, tarde no mirante, dorme na marquise.
+    Depois do meio-dia pede água (dar ou negar muda a relação); se o jogador estiver com muita sede e ela não desconfiar, oferece água.
+  - Conversa: Cumprimentar, Perguntar sobre o lugar, Pedir ajuda (1×/dia), Oferecer algo, Negociar, Ser grosso (encerra), Tchau.
+    NPC dormindo: Deixar dormir ou Acordar. O jogo pausa durante a conversa. Respostas mudam com hora, confiança e memória.
+  - NPCs bloqueiam passagem (colisor) exceto deitados; botão "Conversar com X" tem prioridade sobre item quase à mesma distância.
+  - Estado dos NPCs (posição, memória, confiança) fica em `state.npcs`, pronto para o save.
 - Interface reorganizada: botões Mochila e Opções (qualidade/desempenho) no canto superior direito.
 - Andar (1,9 m/s) e correr (3,9 m/s, joystick no limite ou Shift), olhar com pitch limitado a ±85°.
 - Colisão com paredes (desliza), sobe e desce degraus/meio-fio, cai de bordas.
@@ -102,6 +124,15 @@ Atualizar a cada etapa concluída.
     640x360 e 915x412: sem sobreposições, nada fora da tela; mochila cabe (rola em telas baixas).
     Corrigido: em telas baixas os indicadores encostavam no joystick (agora em grade 2x2) e o aviso cobria os indicadores (desceu).
 
+- Etapa 5 (13/12/2026):
+  - `npm test`: 23 testes (13 sobrevivência + 10 NPCs: agenda, confiança, decaimento de ofensa, memória, pedido de água, trocas, dormindo/acordar).
+  - Fluxo no navegador (offline) em 860x400, 836x323, 640x360 e 915x412: 8h Cida na barraca → cumprimentar, perguntar, trocar 2 garrafas por pão;
+    13h Bia no sinal pede água (opção bloqueada sem água, liberada com água) → dar água; 14h Jorge no beco desconfiado → recusa negociar,
+    "ser grosso" encerra, no dia 2 lembra ("A rua tem memória"); 23h Jorge dormindo → deixar dormir; jogador não atravessa a Bia.
+    0 erros, 0 requisições externas. Painel de conversa cabe nas 4 telas.
+  - Corrigido: plural nas trocas ("2 garrafas PET vazias"); NPC a caminho da cama era tratado como dormindo.
+  - Regressão: percurso da etapa 3 e fluxo da etapa 4 continuam passando.
+
 ## Medições em emulação (não representam celular)
 Chromium headless, GPU por software (SwiftShader, Vulkan), CPU Xeon 2,1 GHz 4 núcleos, janela 860x400, dpr 1.
 Caminhando e girando na praça por 12 s (todos os 6 setores visíveis):
@@ -116,6 +147,10 @@ Caminhando e girando na praça por 12 s (todos os 6 setores visíveis):
 | 4 | médio | 860x400 | 56,1 | 17,8 | 33,3 | 49 | 5.270 | 10 MB |
 | 4 | alto (= médio com dpr 1) | 860x400 | 56,3 | 17,8 | 33,3 | 49 | 5.270 | 10 MB |
 | 4 | alto, mirante (vista geral) | 860x400 | 46,9 | — | 33,4 | 42 | 4.478 | — |
+| 5 | baixo | 645x300 | 60,0 | 16,7 | 16,8 | 49 | 4.478 | 12 MB |
+| 5 | médio | 860x400 | 60,0 | 16,7 | 16,7 | 52 | 4.526 | 12 MB |
+| 5 | alto (= médio com dpr 1) | 860x400 | 60,0 | 16,7 | 16,8 | 52 | 4.526 | 12 MB |
+| 5 | alto, mirante (vista geral) | 860x400 | 48-54,5 | — | 33,4 | 64-66 | 4.838 | — |
 
 Leitura: geometria leve (≤ 45 draw calls, ~5 mil triângulos). Os frames de 33 ms vêm da GPU por software;
 no celular o gargalo provável é a resolução (preenchimento de pixels), que o preset controla.
@@ -135,6 +170,9 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - Colisão testa todos os colisores a cada subpasso (lista única); se a região crescer muito, filtrar por setor.
 - Props sem variação: mesmas formas repetidas.
 - Itens no mundo são caixinhas coloridas (provisório); 1 draw call por item visível (12 no total).
+- Bonecos dos NPCs são caixas sem malha mesclada: cada NPC visível custa ~12 draw calls (mirante: 66). Se pesar no celular, mesclar por NPC.
+- NPCs andam pelo grafo sem desviar do jogador (o jogador é que é barrado); sem animação de verdade.
+- Missão inicial ainda não existe (etapa 6): o "Pedir ajuda" dá dicas e itens, mas não abre missão.
 - Balanço das necessidades aprovado no primeiro teste no celular; números em `src/needs/config.js` se precisar ajustar.
 - Sem save ainda: recarregar a página recomeça (salvamento é a etapa 7; o estado já está pronto para serializar).
 - Dormir é seguro em qualquer lugar por enquanto; riscos (roubo, ser acordado) ficam para os eventos da etapa 6.
@@ -142,4 +180,6 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - `file://` não funciona (módulos ES exigem HTTP); no APK (Capacitor) não será problema.
 
 ## Próximos passos
-1. Etapa 5: interação e NPCs (2-3 NPCs com rotina dia/noite, personalidade, memória simples, diálogos por template, troca/doação de itens).
+1. Testar a etapa 5 no celular (conversas, painel na tela do A32, FPS com NPCs visíveis).
+2. Etapa 6: história e eventos — missão inicial com duas formas de resolver, ligada aos NPCs; eventos simples (ex.: riscos ao dormir).
+3. Etapa 7: interface, áudio e salvamento (Novo Jogo, Continuar, Apagar progresso com confirmação).

@@ -39,7 +39,7 @@ initTouch($('touch'), actions, settings, { stick: $('stick'), knob: $('knob') })
 initKeyboard(actions);
 
 // Ciclo de sobrevivência (necessidades, interação, mochila, sono)
-const game = createGameplay({ $, world, scene, player, actions });
+const game = createGameplay({ $, world, scene, player, actions, camera });
 
 // Opções (qualidade e desempenho) num menu pequeno
 $('btn-opts').innerHTML = ICONS.gear;

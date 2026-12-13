@@ -25,6 +25,13 @@ export default {
     for (const [x, z] of [[-24, -8], [-20, 5], [20, -9], [26, 3], [31, -6], [-28, 0]]) tree(b, x, z);
     for (const [x, z, ax] of [[-8, -1.2, true], [-12, -5, false], [5, -6, true], [11, -6, true], [-22, 2, true], [22, 0, false]]) bench(b, x, z, ax);
 
+    // Barraca de café e pão da Dona Cida (balcão, toldo e caixa térmica)
+    b.box('wood', -15.5, S, 6.2, -12.5, S + 0.95, 6.9);
+    b.box('awningR', -15.8, 2.3, 5.2, -12.2, 2.38, 7.2, false);
+    for (const [x, z] of [[-15.7, 5.3], [-12.3, 5.3], [-15.7, 7.1], [-12.3, 7.1]]) b.box('iron', x - 0.04, S, z - 0.04, x + 0.04, 2.3, z + 0.04);
+    b.box('awningB', -15.2, S + 0.95, 6.3, -14.6, S + 1.3, 6.8, false);
+    b.box('steel', -13.4, S + 0.95, 6.35, -13.1, S + 1.25, 6.65, false);
+
     // Banca de jornal (fechada)
     b.box('awningG', -18, S, -4, -15, S + 2.6, -1.5);
     b.box('awningG', -18.3, S + 2.6, -4.3, -14.7, S + 2.75, -1.2, false);

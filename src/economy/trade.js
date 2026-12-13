@@ -1,4 +1,4 @@
-import { ITEMS, lower } from '../inventory/items.js';
+import { ITEMS, lower, qty } from '../inventory/items.js';
 import { count, addItem, removeItem, room } from '../inventory/inventory.js';
 
 // Trocas diretas item por item. Com confiança "amigo", algumas ofertas pedem menos.
@@ -7,7 +7,7 @@ export function offersFor(profile, bandName) {
   return profile.trades.map((o) => ({ ...o, give: (bandName === 'amigo' && o.amigo) || o.give }));
 }
 
-export const describe = (bag) => Object.entries(bag).map(([id, q]) => `${q} ${lower(id)}`).join(' + ');
+export const describe = (bag) => Object.entries(bag).map(([id, q]) => qty(id, q)).join(' + ');
 
 export function canTrade(state, offer) {
   for (const [id, q] of Object.entries(offer.give)) if (count(state.inventory, id) < q) return { ok: false, why: `Falta ${lower(id)}.` };
