@@ -10,6 +10,7 @@ export const ITEMS = {
   pano:          { name: 'Pano limpo', stack: 3, color: 0xd9d2c4, desc: 'Material.' },
   curativo:      { name: 'Curativo', stack: 3, color: 0xe9e6df, verb: 'Usar', use: { saude: 20 }, desc: 'Ajuda a recuperar a saúde.' },
   cama_papelao:  { name: 'Cama de papelão', stack: 1, color: 0xa98257, desc: 'Com ela, dormir fora do abrigo descansa mais.' },
+  cafe:          { name: 'Copo de café', stack: 2, color: 0x4a2c1a, verb: 'Beber', use: { energia: 12, sede: 4 }, desc: 'Café da barraca da Dona Cida. Dá um ânimo.' },
   agasalho:      { name: 'Agasalho improvisado', stack: 1, color: 0x7f6a8a, desc: 'Descansa mais ao dormir fora do abrigo.' },
 };
 

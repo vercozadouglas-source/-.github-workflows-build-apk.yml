@@ -1,0 +1,64 @@
+// Grafo de caminhos da Lapa: pontos ligados por linhas retas livres de obstáculos.
+// Usado pelos NPCs para andar entre os lugares da agenda. yaw = para onde olham ao chegar.
+export const NODES = {
+  pracaC:   { x: 0, z: 2 },
+  barraca:  { x: -14, z: 5.4, yaw: Math.PI },        // atrás do balcão da Dona Cida
+  sinal:    { x: -3, z: 9.6, yaw: Math.PI },         // beira da praça, junto à faixa
+  escadaPe: { x: 0, z: -12.5 },
+  patamar:  { x: 0, z: -21.9 },
+  topo:     { x: 0, z: -31 },
+  topoL:    { x: 7.5, z: -31 },
+  mirante:  { x: 7.5, z: -16.4, yaw: 0 },            // olhando a praça e a cidade
+  ruaC:     { x: 0, z: 14 },
+  ruaO:     { x: -39.5, z: 14 },
+  ruaL:     { x: 30, z: 14 },
+  saidaO:   { x: -44, z: 14 },                       // saída do mapa (Dona Cida vai para casa)
+  viaRua:   { x: 42.8, z: 14 },
+  viaN:     { x: 43.2, z: -15, yaw: Math.PI / 2 },
+  viaS:     { x: 44, z: 24 },
+  jorgeCama:{ x: 45.5, z: 28, yaw: -Math.PI / 2 },
+  becoS:    { x: -39.5, z: 8 },
+  becoMeio: { x: -39.5, z: -1.6, yaw: -Math.PI / 2 },  // sentado no caixote
+  becoN:    { x: -39.5, z: -11 },
+  descanso: { x: -47, z: -18 },
+  marq1:    { x: -52.5, z: -24.2, yaw: Math.PI / 2 },
+};
+
+const EDGES = [
+  ['pracaC', 'barraca'], ['pracaC', 'sinal'], ['pracaC', 'escadaPe'], ['escadaPe', 'patamar'], ['patamar', 'topo'],
+  ['topo', 'topoL'], ['topoL', 'mirante'], ['pracaC', 'ruaC'], ['sinal', 'ruaC'], ['ruaC', 'ruaO'], ['ruaC', 'ruaL'],
+  ['ruaO', 'saidaO'], ['ruaL', 'viaRua'], ['viaRua', 'viaN'], ['viaRua', 'viaS'], ['viaS', 'jorgeCama'],
+  ['ruaO', 'becoS'], ['becoS', 'becoMeio'], ['becoMeio', 'becoN'], ['becoN', 'descanso'], ['descanso', 'marq1'],
+];
+
+const ADJ = {};
+for (const [a, b] of EDGES) { (ADJ[a] ||= []).push(b); (ADJ[b] ||= []).push(a); }
+
+export function nearestNode(x, z) {
+  let best = null, bd = Infinity;
+  for (const [id, n] of Object.entries(NODES)) {
+    const d = (n.x - x) ** 2 + (n.z - z) ** 2;
+    if (d < bd) { bd = d; best = id; }
+  }
+  return best;
+}
+
+/** Caminho (lista de ids) de `from` até `to`, por busca em largura. */
+export function findPath(from, to) {
+  if (from === to) return [to];
+  const prev = { [from]: null }, queue = [from];
+  while (queue.length) {
+    const cur = queue.shift();
+    for (const nx of ADJ[cur] || []) {
+      if (nx in prev) continue;
+      prev[nx] = cur;
+      if (nx === to) {
+        const path = [to];
+        for (let p = cur; p !== null; p = prev[p]) path.unshift(p);
+        return path;
+      }
+      queue.push(nx);
+    }
+  }
+  return null;
+}
