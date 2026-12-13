@@ -22,6 +22,7 @@ com GPU por software (SwiftShader). **Isso é emulação: não substitui o teste
 | st104 | atividades: barraca, lixeiras, receitas, trocas de latinha |
 | savecompat | save real da etapa 9: Continuar, andar, subir a Santa Teresa, salvar, recarregar |
 | sky | Sol e Lua (11.1b): câmera apontada para o Sol em 3 horas e para a Lua em 4 fases, estrelas, FPS olhando o céu |
+| citylights | postes e janelas (11.1c): rua comercial do entardecer à madrugada, praça e largo à noite, FPS dia × noite |
 | daylight | ciclo de luz (11.1a): capturas em 8 horas na praça, mirante, FPS ao meio-dia e à noite |
 | layout, shots, offline, soak | telas em vários tamanhos, capturas, conferência offline, estabilidade longa (fora do `run.sh`) |
 

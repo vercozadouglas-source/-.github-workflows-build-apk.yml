@@ -27,7 +27,7 @@ reversível com `git revert fda2946`.
 | Luz ambiente | `HemisphereLight` céu `#e6ebef` / chão `#5b5046`, intensidade 2,1 | cores e intensidade por hora; piso noturno de 0,78 |
 | Luz direcional | `DirectionalLight` `#ffe2bd` 1,9, posição fixa (-30, 40, 20) | cor, intensidade e direção por hora: Sol de leste (+x) a oeste; luar alto à noite |
 | Sol, Lua, estrelas | não existem | **11.1b**: cúpula `sky.js` (Sol, Lua com fase, estrelas); nuvens só na 11.2a |
-| Luzes da cidade | postes são caixas de ferro sem lâmpada; janelas com cor escura única | sem mudança (11.1c) |
+| Luzes da cidade | postes são caixas de ferro sem lâmpada; janelas com cor escura única | **11.1c**: lâmpada, halo e luz no chão (sem luz real); 1/3 das janelas acende |
 
 - Onde fica: as luzes são criadas em `buildRegion` (`src/world/region.js`), uma vez por região.
 - A 11.1a guarda as luzes em `world.lights` e as atualiza em `applyDaylight(world, minutos)`. Essa função é chamada a cada quadro por `main.js`, mas só recalcula quando muda o minuto de jogo.
@@ -92,3 +92,9 @@ buildRegion(def, mats) ──► scene, colliders, sectors, pois, pickups, npcs,
 - `src/world/daylight.js`: luar soma luz à noite conforme fase e altura da Lua;
 - `src/world/region.js`: cria a cúpula e atualiza com a luz; `src/main.js`: cúpula segue a câmera;
 - testes: 3 novos em `tests/daylight.test.js`, `tests/e2e/sky.cjs`.
+
+## 9. Arquivos alterados pela 11.1c
+- novo `src/world/cityLights.js` (halos + luz no chão);
+- `src/world/textures.js`: materiais `bulb` e `glassLit`; `builder.js`: `b.light()`; `props.js`: lâmpada no poste e janelas que acendem;
+- `src/world/daylight.js`: `cityLightLevels`; `region.js`: junta os postes, aplica níveis; `main.js`: escala do halo por quadro;
+- testes: 2 novos em `tests/daylight.test.js`, `tests/e2e/citylights.cjs`.

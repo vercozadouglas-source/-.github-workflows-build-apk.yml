@@ -26,6 +26,8 @@ export const FLAT = {
   awningR: 0xa8322a, awningG: 0x2f6b45, awningY: 0xd9a21b, awningB: 0x2f5d8a,
   leaf: 0x46703a, leafD: 0x34562c, trunk: 0x5b4632, cardboard: 0xa98257,
   mattress: 0x5a6f8a, bin: 0x2f5a3a, iron: 0x2b2b2b, steel: 0x8d949a, cloth: 0x8a3f5a,
+  // 11.1c: acendem à noite (emissive controlado por applyDaylight). glassLit = janela que pode acender (de dia igual a glass).
+  bulb: 0x6a6458, glassLit: 0x2c3a44,
 };
 
 export function createMaterials(basePath, onProgress) {

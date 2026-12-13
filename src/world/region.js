@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createSectorBuilder } from './builder.js';
-import { daylightAt } from './daylight.js';
+import { daylightAt, cityLightLevels } from './daylight.js';
+import { createCityLights } from './cityLights.js';
 import { sunDir } from './celestial.js';
 import { createSky, updateSky } from './sky.js';
 export { LAPA } from './regions/lapa.js';
@@ -27,11 +28,13 @@ export function buildRegion(def, mats) {
 
   const sectors = [];
   const colliders = [];
+  const lamps = [];
   const allPois = [...def.pois];
   for (const s of def.sectors) {
     const b = createSectorBuilder(mats);
     s.build(b);
-    const { group, colliders: col, pois } = b.finish(s.id);
+    const { group, colliders: col, pois, lights } = b.finish(s.id);
+    lamps.push(...lights);
     pois.forEach((p, i) => allPois.push({ id: `${s.id}-${p.type}-${i}`, sector: s.id, ...p }));
     scene.add(group);
     const box = new THREE.Box3().setFromObject(group);
@@ -39,7 +42,7 @@ export function buildRegion(def, mats) {
     for (const c of col) colliders.push(c);
   }
   return { id: def.id, name: def.name, def, scene, colliders, sectors, spawn: def.spawn, wake: def.wake || def.spawn,
-    pois: allPois, pickups: def.pickups || [], npcs: def.npcs || [], mats, lights: { hemi, sun }, sky, lastLightMin: null };
+    pois: allPois, pickups: def.pickups || [], npcs: def.npcs || [], mats, lights: { hemi, sun }, sky, city: addCity(scene, lamps), lastLightMin: null };
 }
 
 /** Céu, neblina e luzes para a hora do jogo (minutos). Só recalcula quando o minuto muda (barato: algumas cores por quadro). */
@@ -54,10 +57,23 @@ export function applyDaylight(world, minutes) {
   sun.color.setHex(L.sun); sun.intensity = L.sunI;
   sun.position.set(L.dir[0] * 50, L.dir[1] * 50, L.dir[2] * 50);
   updateSky(world.sky, L, sunDir(minutes));
+  // Luzes da cidade (11.1c): lâmpadas e janelas (materiais compartilhados entre regiões), halos e luz no chão
+  const C = cityLightLevels(minutes), mats = world.mats;
+  mats.bulb?.emissive.copy(BULB).multiplyScalar(C.lamps);
+  mats.glassLit?.emissive.copy(WINDOW).multiplyScalar(C.windows * 0.85);
+  world.city?.setLevel(C.lamps);
+}
+
+const BULB = new THREE.Color(0xffd9a0), WINDOW = new THREE.Color(0xffb85c);
+function addCity(scene, lamps) {
+  const c = createCityLights(lamps);
+  if (c) scene.add(c.group);
+  return c;
 }
 
 /** Libera da placa de vídeo as malhas da região (os materiais compartilhados ficam). */
 export function disposeRegion(world) {
+  world.city?.dispose();
   const shared = new Set(Object.values(world.mats));
   world.scene.traverse((o) => {
     o.geometry?.dispose();

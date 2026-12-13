@@ -25,7 +25,7 @@ Atualizar a cada etapa concluída.
   **11.0 (auditoria) feita**: `docs/AUDITORIA_11.0.md` (situação, achados, sequência em entregas pequenas, riscos, pedidos de material, decisões).
   Decisões do usuário: tirar o relógio (sim), chuva de dia com efeito moderado (sim), dinheiro + comprador de recicláveis (sim); personagens = alternativa A (em código, pronto para GLB; `docs/ARQUITETURA_PERSONAGENS.md`, implementa no 11.9a).
   Descrição da cena (câmera, luz, céu, terreno, objetos, tempo, dependências; antes e depois da 11.1a): `docs/CENA_ATUAL.md`.
-  **11.1a (ciclo de luz) e 11.1b (Sol, Lua e fases, estrelas) implementadas e testadas em emulação**; falta ver no celular. A Etapa 10 segue sem validação no celular (risco registrado).
+  **11.1a (ciclo de luz), 11.1b (Sol, Lua e fases, estrelas) e 11.1c (postes e janelas acesas) implementadas e testadas em emulação**; falta ver no celular. A Etapa 10 segue sem validação no celular (risco registrado).
   Referência de personagens para a Etapa 11 (recebida durante a 10.4, só registrada): `docs/etapa11_personagens/`
   (prancha conceitual com 6 arquétipos, especificação, protocolo de execução v1.1 e protocolo de testes em escala progressiva:
   piloto com 1 NPC numa área real do mapa → aumento gradual → região completa e regressão). Não é modelo 3D: sem malha, rig nem animação.
@@ -89,6 +89,7 @@ Atualizar a cada etapa concluída.
 - `src/world/region.js`: `buildRegion` (monta UMA região, com cena própria) e `disposeRegion` (libera as malhas; texturas compartilhadas ficam)
 - `src/world/daylight.js`: luz do dia (11.1a): céu, neblina, luz ambiente e do Sol por hora do jogo (só números; `applyDaylight` em `region.js` aplica)
 - `src/world/celestial.js`: posição do Sol e da Lua e fase da Lua (11.1b; só números)
+- `src/world/cityLights.js`: halos dos postes (1 Points por região) e luz no chão (1 InstancedMesh), sem luzes reais (11.1c)
 - `src/world/sky.js`: cúpula do céu (shader: degradê, Sol, Lua com fase, estrelas), desenhada só onde aparece céu
 - `tests/daylight.test.js`: ciclo contínuo, ordem de claridade, piso noturno, direção do Sol
 - `scripts/test-runner.mjs` (`npm run test:all`): regressão em grupos por prioridade (críticas → saves → NPCs → mundo → iluminação), com progresso
@@ -284,7 +285,7 @@ Atualizar a cada etapa concluída.
 - Piso noturno de luz (0,78) para continuar jogável em tela pequena; ajustado depois das capturas (a primeira versão ficou escura demais).
 - Só depende da hora: igual em qualquer dia e nos dois ritmos; **não mexe em fome, sede, energia nem no save**. O menu mostra a praça numa tarde dourada fixa.
 - Custo: só troca de cores/intensidades quando o minuto de jogo muda; nenhuma luz, malha ou material novo.
-- Ainda não: postes/janelas acesas (11.1c), tirar o relógio (11.1d).
+- Ainda não: tirar o relógio (11.1d).
 
 ## Etapa 11.1b: Sol, Lua e fases
 - Cúpula do céu (`sky.js`): degradê do horizonte (cor do céu da 11.1a, que também é a da neblina) para o topo (mais azul de dia, azul-escuro
@@ -296,6 +297,18 @@ Atualizar a cada etapa concluída.
 - Luar: à noite a luz soma até +0,16 (ambiente) e +0,3 (direcional) com Lua cheia e alta; Lua nova ou abaixo do horizonte: só o piso.
   Lua cheia também apaga parte das estrelas. De dia a Lua aparece clarinha quando está acima do horizonte.
 - Tamanho aparente maior que o real (Sol 1,5°, Lua 1,9°) para ler em tela pequena.
+
+## Etapa 11.1c: luzes da cidade
+- **Sem luzes reais** do Three.js (cada uma pesa em todos os pixels no Android). No lugar:
+  - lâmpada embaixo da cabeça de cada poste (material `bulb` com brilho próprio);
+  - halo redondo (um `Points` por região, brilho feito no shader);
+  - mancha de luz quente no chão embaixo de cada poste (um `InstancedMesh` por região, degradê no shader).
+  Tudo aditivo e sem textura. De dia o conjunto fica invisível (custo zero).
+- Janelas: ~1 em 3 usa o material `glassLit` (escolha fixa pela posição; de dia igual às outras) que brilha à noite.
+- Horários (`cityLightLevels` em `daylight.js`): postes acendem entre 17h40 e 18h50, **cada um num momento** (atraso fixo por poste),
+  apagam entre 5h20 e 6h20. Janelas acendem entre 17h50 e 19h20; metade apaga depois da meia-noite (gente dormindo); apagam no amanhecer.
+- Postes registram a lâmpada no builder (`b.light`), então todo `lamp()` de qualquer região (Lapa 20, Santa Teresa 12, Méier) ganha luz sozinho.
+- Mais desenhos à noite: +5 draw calls na praça (51 → 56); nenhum de dia.
 
 ## Testes feitos
 - Chromium headless (Playwright), viewport 860x400 com toque emulado, GPU por software (SwiftShader):
@@ -417,6 +430,12 @@ Atualizar a cada etapa concluída.
     Ajustes depois das capturas: Lua e Sol maiores; topo do céu noturno azul-escuro em vez de quase preto.
   - FPS emulação: olhando o céu (muito céu na tela) 60,2; praça 54-57,5 (mesma faixa de antes; varia com a carga da máquina).
   - Regressão completa (`npm run test:all`): 21/21 aprovados.
+
+- Etapa 11.1c (13/12/2026):
+  - `npm test`: 69 testes (2 novos: horários das luzes sem saltos; postes registram lâmpada e chão nas duas regiões).
+  - Navegador (`tests/e2e/citylights.cjs`): rua comercial às 15h, 18h12 (acendendo um a um), 19h, 23h, 3h; praça às 21h; largo de Santa Teresa às 21h.
+  - FPS emulação: praça 58,2 ao meio-dia (51 draw calls) e 59,2 às 22h (56); largo às 21h 57,3 (32).
+  - Regressão completa (`npm run test:all`): 22/22 aprovados.
 
 ## Medições em emulação (não representam celular)
 Chromium headless, GPU por software (SwiftShader, Vulkan), CPU Xeon 2,1 GHz 4 núcleos, janela 860x400, dpr 1.

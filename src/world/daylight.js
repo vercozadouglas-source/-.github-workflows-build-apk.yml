@@ -79,3 +79,15 @@ export function daylightAt(minutes) {
 export function luminance(hex) {
   return (0.2126 * ((hex >> 16) & 255) + 0.7152 * ((hex >> 8) & 255) + 0.0722 * (hex & 255)) / 255;
 }
+
+/**
+ * Luzes da cidade (11.1c), de 0 a 1. Postes: acendem entre 17h40 e 18h50 (cada poste num momento, ver cityLights.js) e apagam
+ * entre 5h20 e 6h20. Janelas: acendem entre 17h50 e 19h20; depois da meia-noite metade apaga (gente dormindo); apagam no amanhecer.
+ */
+export function cityLightLevels(minutes) {
+  const h = ((minutes / 60) % 24 + 24) % 24;
+  const ramp = (a, b) => ease(Math.min(1, Math.max(0, (h - a) / (b - a))));
+  const lamps = h >= 12 ? ramp(17.67, 18.83) : 1 - ramp(5.33, 6.33);
+  const windows = h >= 12 ? ramp(17.83, 19.33) : (1 - 0.5 * ramp(0, 1.5)) * (1 - ramp(5.5, 6.5)) + 0;
+  return { lamps, windows };
+}

@@ -8,9 +8,13 @@ export function createSectorBuilder(mats) {
   const groups = {};
   const colliders = [];
   const pois = [];
+  const lights = [];   // postes (11.1c): halo e luz no chão desenhados juntos pela região
   return {
     colliders,
     pois,
+    lights,
+    /** Lâmpada de poste: posição da lâmpada e altura do chão embaixo. */
+    light(x, y, z, ground) { lights.push({ x, y, z, ground }); },
     /** Ponto interativo (banco, cama...) registrado junto com a geometria. */
     poi(type, x, y, z, extra = {}) { pois.push({ type, x, y, z, ...extra }); },
     box(mat, x0, y0, z0, x1, y1, z1, collide = true) {
@@ -28,7 +32,7 @@ export function createSectorBuilder(mats) {
         mesh.matrixAutoUpdate = false;
         group.add(mesh);
       }
-      return { group, colliders, pois };
+      return { group, colliders, pois, lights };
     },
   };
 }

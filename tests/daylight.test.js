@@ -75,3 +75,23 @@ test('Luar: noite de Lua cheia um pouco mais clara que de Lua nova, sem passar d
   let prev = daylightAt(full - 600);
   for (let m = full - 599; m < full + 600; m++) { const L = daylightAt(m); assert.ok(Math.abs(L.hemi - prev.hemi) < 0.03); prev = L; }
 });
+
+test('Luzes da cidade: apagadas de dia, acendem aos poucos ao anoitecer, metade das janelas apaga de madrugada, tudo apaga ao amanhecer', async () => {
+  const { cityLightLevels } = await import('../src/world/daylight.js');
+  const at2 = (h) => cityLightLevels(1440 + h * 60);
+  for (const h of [7, 10, 12, 15, 17]) { assert.equal(at2(h).lamps, 0, `${h}h`); assert.equal(at2(h).windows, 0, `${h}h`); }
+  assert.ok(at2(18.2).lamps > 0.2 && at2(18.2).lamps < 0.8, 'acendendo às 18h12');
+  assert.equal(at2(20).lamps, 1); assert.equal(at2(21).windows, 1);
+  assert.ok(Math.abs(at2(3).windows - 0.5) < 1e-9, 'madrugada: metade das janelas');
+  assert.equal(at2(3).lamps, 1);
+  assert.equal(at2(6.6).lamps, 0); assert.equal(at2(6.6).windows, 0);
+  let prev = cityLightLevels(0);
+  for (let m = 1; m <= 1440; m++) { const c = cityLightLevels(m); assert.ok(Math.abs(c.lamps - prev.lamps) < 0.03 && Math.abs(c.windows - prev.windows) < 0.03, `salto em ${m / 60}h`); prev = c; }
+});
+
+test('Postes registram a lâmpada e o chão; Lapa e Santa Teresa têm postes', async () => {
+  const { REGIONS } = await import('../src/world/regions.js');
+  const count = (def) => { let n = 0; const b = { box() {}, poi() {}, light(x, y, z, g) { assert.ok(y > g + 4); n++; } }; for (const s of def.sectors) s.build(b); return n; };
+  assert.ok(count(REGIONS.lapa) >= 6, 'Lapa');
+  assert.ok(count(REGIONS.santaTeresa) >= 6, 'Santa Teresa');
+});

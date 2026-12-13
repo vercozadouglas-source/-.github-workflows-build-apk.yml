@@ -44,12 +44,18 @@ export function building(b, mat, x0, z0, x1, z1, h, face, opts = {}) {
     for (let i = 0; i < n; i++) {
       const c = u0 + step * (i + 0.5);
       onFace(b, 'frame', face, plane, c - 0.68, c + 0.68, fy + 0.65, fy + 2.35, 0, 0.04);
-      onFace(b, 'glass', face, plane, c - 0.55, c + 0.55, fy + 0.75, fy + 2.25, 0.04, 0.07);
+      onFace(b, litWindow(c, fy, plane) ? 'glassLit' : 'glass', face, plane, c - 0.55, c + 0.55, fy + 0.75, fy + 2.25, 0.04, 0.07);
       if (i % 2 === 0 && h > 6) onFace(b, 'iron', face, plane, c - 0.8, c + 0.8, fy + 0.6, fy + 0.68, 0, 0.5);
     }
   }
   // Cornija no topo
   onFace(b, 'frame', face, plane, u0, u1, y0 + h - 0.35, y0 + h - 0.15, 0, 0.25);
+}
+
+// ~1 em 3 janelas acende à noite (11.1c). Escolha fixa pela posição: a mesma janela sempre, em qualquer sessão.
+function litWindow(c, fy, plane) {
+  const h = Math.sin(c * 12.9898 + fy * 78.233 + plane * 37.719) * 43758.5453;
+  return h - Math.floor(h) < 0.32;
 }
 
 export function tree(b, x, z, y = S, size = 1) {
@@ -72,6 +78,8 @@ export function bench(b, x, z, alongX = true, y = S) {
 export function lamp(b, x, z, y = S) {
   b.box('iron', x - 0.07, y, z - 0.07, x + 0.07, y + 4.6, z + 0.07);
   b.box('iron', x - 0.25, y + 4.5, z - 0.2, x + 0.25, y + 4.65, z + 0.2, false);
+  b.box('bulb', x - 0.16, y + 4.4, z - 0.12, x + 0.16, y + 4.5, z + 0.12, false);   // lâmpada (acende à noite, 11.1c)
+  b.light?.(x, y + 4.42, z, y);
 }
 
 export function crate(b, x, z, y = S, s = 0.7) {

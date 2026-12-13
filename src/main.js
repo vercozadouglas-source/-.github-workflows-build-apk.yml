@@ -49,7 +49,8 @@ const mats = createMaterials('assets/textures/', (done, total, failed) => {
   status.textContent = failed ? `textura não carregou: ${failed}` : (done < total ? `texturas ${done}/${total}` : 'pronto');
 });
 let world = null, sectorMgr = null, game = null;
-const MENU_TIME = 16.6 * 60;   // o menu mostra a praça numa tarde dourada
+const MENU_TIME = 16.6 * 60;
+const DBS = new THREE.Vector2();   // o menu mostra a praça numa tarde dourada
 function useRegion(id) {
   const def = regionDef(id);
   if (world?.id === def.id) return world;
@@ -286,6 +287,7 @@ function frame(now) {
   if (entered && playing) toast.show(entered.name);
   applyDaylight(world, playing ? game.state.time : MENU_TIME);
   world.sky.position.copy(camera.position);
+  world.city?.setView(renderer.getDrawingBufferSize(DBS).y * 0.5 * camera.projectionMatrix.elements[5], camera.far);
   renderer.render(world.scene, camera);
   if (playing) perf.frame(dtMs, now);
 }
