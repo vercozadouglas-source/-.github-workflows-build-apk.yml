@@ -232,7 +232,7 @@ export function createGameplay({ $, player, actions, camera, sfx = () => {}, ext
       npcView?.update(dt, now / 1000, player.pos);
       hud.update(state, now);
       if (!busy) {
-        const o = missions.objective();
+        const o = missions.objective(state.region);
         if (o !== lastObjective) { if (lastObjective !== undefined) { checkpoint = true; if (o) sfx('objective'); } lastObjective = o; }
         hud.setObjective(o);
       }

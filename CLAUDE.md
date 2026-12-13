@@ -85,7 +85,7 @@ Outras regiões, combate elaborado, clima avançado, economia complexa, ciclo di
 11. Evolução visual, ambiental e mecânica: especificação em `docs/Etapa_11_SO_MAIS_UM_v1.pdf` (backlog oficial).
     **Não iniciar** antes de a Etapa 10 estar concluída, validada e de haver autorização explícita; começar pela auditoria 11.0.
 
-Começar pela etapa 1 e seguir em ordem. Etapas 1 a 9 implementadas; APK de teste rodou bem no celular (sem números de desempenho registrados ainda). Etapa 10 em fatias: 10.1 (várias regiões; Méier provisório) e 10.2 (Santa Teresa) implementadas, falta testar no celular.
+Começar pela etapa 1 e seguir em ordem. Etapas 1 a 9 implementadas; APK de teste rodou bem no celular (sem números de desempenho registrados ainda). Etapa 10 em fatias: 10.1 (várias regiões; Méier provisório), 10.2 (Santa Teresa) e 10.3 (pessoas e histórias) implementadas, falta testar no celular.
 
 ## Critérios de aceitação
 

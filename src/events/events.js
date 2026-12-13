@@ -1,7 +1,7 @@
 import { dayOf, hourOf } from '../core/clock.js';
 import { rand } from '../core/rng.js';
 import { count, addItem, removeItem, room } from '../inventory/inventory.js';
-import { trustOf, band, oncePerDay } from '../npc/relationship.js';
+import { trustOf, band, oncePerDay, remember } from '../npc/relationship.js';
 
 // Eventos do mundo, com condições claras (lugar, hora, abrigo, confiança) e no máximo uma vez por dia.
 // Sem punição arbitrária: o que é ruim é avisado antes e tem como evitar.
@@ -87,6 +87,27 @@ export function createEvents(state, { profiles, npcPos }) {
           && oncePerDay(state.npcs.bia.rel, 'divide', t)) {
         addItem(state.inventory, 'pao', 1);
         out.push({ text: 'A Bia conta as moedas e sorri: "Hoje rendeu! Comprei dois pães. Um é teu."' });
+      }
+
+      // Santa Teresa (etapa 10.3). Só acontecem perto da pessoa (NPC de outra região conta como longe).
+      // Neide, amiga, fim de feira: frutas que não vende mais.
+      if (h >= 12.5 && h < 13.5 && bandOf('neide') === 'amigo' && near('neide', pos) && room(state.inventory, 'manga') > 0
+          && oncePerDay(state.npcs.neide.rel, 'sobra', t)) {
+        addItem(state.inventory, 'manga', 1);
+        out.push({ text: 'A Neide separa as frutas machucadas: "Essas eu não vendo mais. Pega uma, que fruta não espera."' });
+      }
+      // Seu Tião, amigo, de manhã na varanda: café passado na hora.
+      if (h >= 6 && h < 8.5 && bandOf('tiao') === 'amigo' && near('tiao', pos) && room(state.inventory, 'cafe') > 0
+          && oncePerDay(state.npcs.tiao.rel, 'cafe', t)) {
+        addItem(state.inventory, 'cafe', 1);
+        out.push({ text: 'O Seu Tião aparece com a garrafa térmica: "Passei agora. Toma um copo, que ajuda a subir ladeira."' });
+      }
+      // Pochete entregue pelo Seu Tião: na próxima vez que te vê, a Neide agradece.
+      const po = state.missions.pochete;
+      if (po?.path === 'tiao' && po.neideSabe === false && near('neide', pos)) {
+        po.neideSabe = true;
+        remember(state.npcs.neide.rel, profiles.neide, 'ajudou', t);
+        out.push({ text: 'A Neide te chama de longe: "Foi você que achou minha pochete? O Seu Tião me contou. Deus te pague, viu?"' });
       }
       return out;
     },

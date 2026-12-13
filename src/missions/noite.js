@@ -145,7 +145,8 @@ export default {
   /** Depois de dormir: completa a missão se dormiu à noite num lugar liberado. Retorna um epílogo ou null. */
   afterSleep(state, { poiId, startedAt, garoa }) {
     const st = m(state);
-    if (st.step === 'feita' || !state.world.permissoes[poiId] || !isNight(startedAt)) return null;
+    // Só os dois lugares desta missão (outras regiões têm abrigos com licença própria).
+    if (st.step === 'feita' || (poiId !== BARRACO && poiId !== MARQUISE) || !state.world.permissoes[poiId] || !isNight(startedAt)) return null;
     st.step = 'feita';
     if (poiId === BARRACO) {
       st.path = 'jorge';

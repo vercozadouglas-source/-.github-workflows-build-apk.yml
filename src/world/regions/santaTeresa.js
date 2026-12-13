@@ -1,8 +1,9 @@
+import { ST_NPCS } from '../../npc/index.js';
 import { S, building, bench, lamp, tree, bin, crate, rail } from '../props.js';
 
 // Região 3: Santa Teresa, inspirada no Largo do Guimarães (bonde, casarões, ladeiras de paralelepípedo, mirante).
 // Fica acima da Lapa: chega-se a pé, subindo pela ladeira aberta no alto da escadaria.
-// Etapa 10.2: lugar, água, assentos, itens. Pessoas, histórias e o abrigo do casarão: 10.3. Atividades na feirinha: 10.4.
+// Etapa 10.2: lugar, água, assentos, itens. 10.3: Seu Tião, Neide e Damião, a missão da pochete e a varanda. Atividades na feirinha: 10.4.
 // Props e prédios PROVISÓRIOS (caixas), como no resto do jogo.
 
 export const BASE = 2.0;
@@ -139,13 +140,14 @@ const mirante = {
 export const SANTA_TERESA = {
   id: 'santaTeresa',
   name: 'Santa Teresa',
-  npcs: [],
+  npcs: ST_NPCS,
   groundY: GROUND,
   sectors: [largo, feirinha, ladeira, mirante, escadinha],
   spawn: { x: 0, y: BASE, z: 5, yaw: 0 },
   wake: { x: 60, y: MIRANTE_Y, z: -8, yaw: Math.PI },
   pois: [
     { id: 'chafariz-largo', type: 'agua', sector: 'largo', x: 10, y: BASE, z: -6.0 },
+    { id: 'varanda-tiao', type: 'abrigo', sector: 'mirante', x: 57.5, y: MIRANTE_Y, z: -10.6 },   // precisa de licença (missão da pochete)
     { id: 'mirante-st', type: 'vista', sector: 'mirante', x: 68.8, y: MIRANTE_Y, z: 0 },
     { id: 'escadinha-lapa', type: 'portal', sector: 'escadinha', x: -34.5, y: S, z: 0,
       to: 'lapa', minutes: 12, mode: 'a_pe', label: 'Descer para a Lapa',
@@ -159,6 +161,8 @@ export const SANTA_TERESA = {
     { id: 'st-garrafa-2', item: 'garrafa_vazia', x: 65, y: MIRANTE_Y, z: 10.5, respawnH: 8 },
     { id: 'st-papelao-1', item: 'papelao', x: 11.2, y: BASE, z: 22.4, respawnH: 6 },
     { id: 'st-papelao-2', item: 'papelao', x: -9, y: BASE, z: 22.4, respawnH: 6 },
-    { id: 'st-pano-1', item: 'pano', x: 57, y: MIRANTE_Y, z: -10.6, respawnH: 18 },
+    { id: 'st-pano-1', item: 'pano', x: 64, y: MIRANTE_Y, z: -10.6, respawnH: 18 },
+    // Da missão "A pochete da feira" (10.3): aparece uma vez só, no meio da ladeira.
+    { id: 'st-pochete', item: 'pochete', x: 35.5, y: 3.2, z: 2.6, respawnH: 1e7 },
   ],
 };

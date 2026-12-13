@@ -1,5 +1,5 @@
 import { TIME } from '../core/clock.js';
-import { NODES, nearestNode, findPath } from '../world/navgraph.js';
+import { LAPA_NAV } from '../world/navgraph.js';
 import { slotAt } from './schedule.js';
 import { createRelationship } from './relationship.js';
 
@@ -12,13 +12,16 @@ let NEAR = 45;           // até aqui o NPC anda de verdade (muda com a qualidad
 export function setNpcNear(m) { NEAR = m; }
 export const NPC_RADIUS = 0.3;
 
+// Cada NPC anda no grafo da própria região (perfil.nav); sem nav, Lapa.
+const navOf = (p) => p.nav || LAPA_NAV;
+
 /** Garante o estado salvável de cada NPC (confiança/memória/posição) dentro de `state.npcs`. */
 export function initNpcState(state, profiles) {
   state.npcs ||= {};
   for (const p of profiles) {
     if (state.npcs[p.id]) continue;
     const slot = slotAt(p.agenda, state.time);
-    const n = NODES[slot.spot];
+    const n = navOf(p).NODES[slot.spot];
     state.npcs[p.id] = { rel: createRelationship(), x: n.x, z: n.z, yaw: n.yaw ?? 0, spot: slot.spot };
   }
 }
@@ -38,6 +41,7 @@ export function createNpcSim(profiles, state) {
       e.slot = slotAt(e.profile.agenda, state.time);
       if (e.slot.spot !== s.spot) {
         s.spot = e.slot.spot;
+        const { NODES, nearestNode, findPath } = navOf(e.profile);
         const route = findPath(nearestNode(s.x, s.z), s.spot) || [s.spot];
         e.path = route.map((id) => NODES[id]);
         if (e.path.length > 1 && Math.hypot(e.path[0].x - s.x, e.path[0].z - s.z) < 0.5) e.path.shift();
@@ -61,7 +65,7 @@ export function createNpcSim(profiles, state) {
         }
       }
       if (!e.path.length && !e.moving && e.id !== talkingId) {
-        const n = NODES[s.spot];
+        const n = navOf(e.profile).NODES[s.spot];
         if (n?.yaw != null) s.yaw = n.yaw;
       }
       e.hidden = !!e.slot.hidden && !e.path.length;
@@ -98,7 +102,7 @@ export function createNpcSim(profiles, state) {
   function settle() {
     for (const e of list) {
       e.slot = slotAt(e.profile.agenda, state.time);
-      const n = NODES[e.slot.spot];
+      const n = navOf(e.profile).NODES[e.slot.spot];
       Object.assign(e.s, { spot: e.slot.spot, x: n.x, z: n.z, yaw: n.yaw ?? e.s.yaw });
       e.path = []; e.moving = false;
     }

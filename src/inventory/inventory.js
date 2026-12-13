@@ -61,6 +61,7 @@ export function useItem(state, id) {
 }
 
 export function discardItem(state, id) {
+  if (ITEMS[id]?.quest) return { ok: false, text: 'Isso não é seu para jogar fora.' };
   return removeItem(state.inventory, id, 1) ? { ok: true, text: `Descartou: ${lower(id)}.` } : { ok: false, text: 'Você não tem isso.' };
 }
 

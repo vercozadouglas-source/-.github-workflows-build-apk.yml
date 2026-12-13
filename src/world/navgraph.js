@@ -1,4 +1,4 @@
-// Grafo de caminhos da Lapa: pontos ligados por linhas retas livres de obstáculos.
+// Grafos de caminhos por região. Lapa: pontos ligados por linhas retas livres de obstáculos.
 // Usado pelos NPCs para andar entre os lugares da agenda. yaw = para onde olham ao chegar.
 export const NODES = {
   pracaC:   { x: 0, z: 2 },
@@ -31,34 +31,41 @@ const EDGES = [
   ['ruaO', 'becoS'], ['becoS', 'becoMeio'], ['becoMeio', 'becoN'], ['becoN', 'descanso'], ['descanso', 'marq1'],
 ];
 
-const ADJ = {};
-for (const [a, b] of EDGES) { (ADJ[a] ||= []).push(b); (ADJ[b] ||= []).push(a); }
-
-export function nearestNode(x, z) {
-  let best = null, bd = Infinity;
-  for (const [id, n] of Object.entries(NODES)) {
-    const d = (n.x - x) ** 2 + (n.z - z) ** 2;
-    if (d < bd) { bd = d; best = id; }
-  }
-  return best;
-}
-
-/** Caminho (lista de ids) de `from` até `to`, por busca em largura. */
-export function findPath(from, to) {
-  if (from === to) return [to];
-  const prev = { [from]: null }, queue = [from];
-  while (queue.length) {
-    const cur = queue.shift();
-    for (const nx of ADJ[cur] || []) {
-      if (nx in prev) continue;
-      prev[nx] = cur;
-      if (nx === to) {
-        const path = [to];
-        for (let p = cur; p !== null; p = prev[p]) path.unshift(p);
-        return path;
-      }
-      queue.push(nx);
+/** Grafo de caminhos de uma região: pontos + ligações retas livres de obstáculos. Cada região tem o seu. */
+export function createNavGraph(nodes, edges) {
+  const adj = {};
+  for (const [a, b] of edges) { (adj[a] ||= []).push(b); (adj[b] ||= []).push(a); }
+  function nearestNode(x, z) {
+    let best = null, bd = Infinity;
+    for (const [id, n] of Object.entries(nodes)) {
+      const d = (n.x - x) ** 2 + (n.z - z) ** 2;
+      if (d < bd) { bd = d; best = id; }
     }
+    return best;
   }
-  return null;
+  /** Caminho (lista de ids) de `from` até `to`, por busca em largura. */
+  function findPath(from, to) {
+    if (from === to) return [to];
+    const prev = { [from]: null }, queue = [from];
+    while (queue.length) {
+      const cur = queue.shift();
+      for (const nx of adj[cur] || []) {
+        if (nx in prev) continue;
+        prev[nx] = cur;
+        if (nx === to) {
+          const path = [to];
+          for (let p = cur; p !== null; p = prev[p]) path.unshift(p);
+          return path;
+        }
+        queue.push(nx);
+      }
+    }
+    return null;
+  }
+  return { NODES: nodes, EDGES: edges, nearestNode, findPath };
 }
+
+// Grafo da Lapa (padrão dos NPCs sem `nav` no perfil). Os nomes antigos continuam exportados.
+export const LAPA_NAV = createNavGraph(NODES, EDGES);
+export const nearestNode = LAPA_NAV.nearestNode;
+export const findPath = LAPA_NAV.findPath;

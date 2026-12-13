@@ -1,8 +1,12 @@
 import cida from './data/cida.js';
 import jorge from './data/jorge.js';
 import bia from './data/bia.js';
+import tiao from './data/tiao.js';
+import neide from './data/neide.js';
+import damiao from './data/damiao.js';
 
 // Personagens da região Lapa. Novo NPC = novo arquivo em data/ + uma linha aqui.
 export const LAPA_NPCS = [cida, jorge, bia];
 // Todos os personagens do jogo (de todas as regiões): confiança e memória ficam no estado mesmo longe deles.
-export const ALL_NPCS = [...LAPA_NPCS];
+export const ST_NPCS = [tiao, neide, damiao];          // Santa Teresa (etapa 10.3)
+export const ALL_NPCS = [...LAPA_NPCS, ...ST_NPCS];

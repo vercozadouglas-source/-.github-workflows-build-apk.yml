@@ -18,7 +18,8 @@ Atualizar a cada etapa concluída.
   Segunda região escolhida pelo usuário: **Méier** (rua de prédios). Na 10.1 o Méier é só um trecho de rua PROVISÓRIO para testar a troca;
   O Méier fica como está (provisório) e não faz parte das fatias 10.2-10.4, que seguem o planejamento aprovado.
   **10.2 (Santa Teresa / Largo do Guimarães) implementada e testada em emulação**; falta testar no celular.
-  Depois: 10.3 pessoas e histórias, 10.4 atividades (execução sequencial autorizada pelo usuário).
+  **10.3 (pessoas e histórias: Seu Tião, Neide, Damião + missão "A pochete da feira") implementada e testada em emulação**; falta testar no celular.
+  Depois: 10.4 atividades (execução sequencial autorizada pelo usuário).
 - Etapa 11 (evolução visual, ambiental e mecânica): especificação registrada em `docs/Etapa_11_SO_MAIS_UM_v1.pdf`. **Não iniciada** (só depois da Etapa 10 validada e autorizada).
 - APK: desde a 10.1 o workflow só roda manualmente (marcos de validação); a validação do dia a dia é pela versão HTML (artifact).
 - Numeração nova das etapas (definida pelo usuário): 8 ritmo e balanceamento · 9 otimização e validação (testes técnicos, FPS, estabilidade, Android, offline) · 10 expansão.
@@ -67,6 +68,10 @@ Atualizar a cada etapa concluída.
 - `src/world/regions.js`: registro de regiões (`REGIONS`, padrão Lapa). Nova região = arquivo em `src/world/regions/` + uma linha aqui
 - `src/world/regions/lapa.js`: definição da Lapa (setores, pontos de interesse, itens, NPCs, ponto de acordar, ônibus para o Méier)
 - `src/world/regions/santaTeresa.js`: Santa Teresa (etapa 10.2): escadinhas, Largo do Guimarães (bonde parado, chafariz), feirinha, ladeira, mirante
+- `src/world/regions/santaTeresaNav.js`: grafo de caminhos dos NPCs de Santa Teresa (etapa 10.3)
+- `src/npc/data/tiao.js`, `neide.js`, `damiao.js`: NPCs de Santa Teresa (etapa 10.3); retratos em `assets/portraits/` recortados do `world_characters_props_ui_atlas`
+- `src/missions/pochete.js`: missão "A pochete da feira" (etapa 10.3, duas formas de resolver)
+- `tests/santaTeresa.test.js`: agendas/grafo de Santa Teresa (lugares alcançáveis, sem atravessar paredes, chegam antes da próxima troca) e a missão da pochete
 - `src/world/regions/meier.js`: Méier (etapa 10.1: rua com prédios e ponto de ônibus de volta; PROVISÓRIO)
 - `src/world/region.js`: `buildRegion` (monta UMA região, com cena própria) e `disposeRegion` (libera as malhas; texturas compartilhadas ficam)
 - `tests/regions.test.js`: portais, ids únicos entre regiões, viagem, NPCs na volta, save com região
@@ -200,7 +205,7 @@ Atualizar a cada etapa concluída.
 - O menu sempre mostra a praça da Lapa (ao voltar ao menu do Méier, a Lapa é remontada).
 - NPCs pertencem à região (`npcs` na definição). Confiança e memória de todos ficam no estado mesmo longe. Ao voltar de viagem,
   cada NPC já está no lugar que a agenda manda (`sim.settle`). Desmaio: acorda no ponto `wake` da região atual.
-- Limite atual: o grafo de caminhos dos NPCs (`navgraph.js`) ainda é só da Lapa; NPCs do Méier (10.3) vão precisar de um grafo por região.
+- Desde a 10.3 cada região tem seu grafo (`createNavGraph` em `navgraph.js`; `LAPA_NAV` é o padrão, o perfil do NPC aponta o seu em `nav`).
 
 ## Etapa 10.2: Santa Teresa / Largo do Guimarães
 - Região 3, acima da Lapa (~105 x 50 m, 5 setores). Chega-se **a pé**: no alto da escadaria da Lapa foi aberta uma ladeira estreita
@@ -209,11 +214,27 @@ Atualizar a cada etapa concluída.
   chafariz = ponto de água, 4 bancos, mangueira, casarões com bar/armazém) · **Feirinha** (3 barracas com toldo, caixotes; atividades na 10.4) ·
   **Ladeira** (15 degraus de 15 cm entre casarões em degraus) · **Mirante** (parapeito sobre a cidade, banco, "Parar e olhar", casarão antigo com varanda).
 - Itens: 6 (1 manga, 2 garrafas, 2 papelões, 1 pano). Comida é minoria, como pede o documento da Etapa 11 (sem antecipar o balanceamento dela).
-- A varanda do casarão ainda **não** é lugar de dormir: o abrigo entra na 10.3 junto com quem cuida dele (para não criar um abrigo livre que
-  desequilibre a missão da Lapa). Dormir em Santa Teresa por enquanto: "Dormir aqui" (chão/papelão).
+- A varanda do casarão virou abrigo na 10.3, só com licença do Seu Tião (ver abaixo). Sem ela: "Dormir aqui" (chão/papelão).
 - Viagem a pé (`mode: 'a_pe'`): o tempo passa andando (gasta energia); de ônibus, sentado.
 - Região no alto: o chão visual fica 14 m abaixo (`groundY`) e a cidade vista do mirante são quarteirões sem colisão (66 caixas mescladas por material).
-- PROVISÓRIO: bonde, barracas e casarões são caixas; sem NPCs, sem sons próprios além do ambiente por setor.
+- PROVISÓRIO: bonde, barracas e casarões são caixas; sem sons próprios além do ambiente por setor.
+
+## Etapa 10.3: pessoas e histórias (Santa Teresa)
+- **Seu Tião** (aposentado, viúvo, mora no casarão do mirante; cuida das samambaias da falecida): varanda de manhã, jornal no banco do largo,
+  some na hora do almoço, tarde no mirante/largo, varanda ao anoitecer, dentro de casa à noite. Desconfiado no começo, educado; detesta grosseria.
+- **Neide** (feirante, mãe, sempre correndo): barraca das 6h30 às 13h, arruma a feira até 14h30, depois casa. Troca 2 papelões por 1 manga
+  (1 papelão se for amiga). Amiga: separa uma manga na hora de fechar a barraca (1 vez por dia).
+- **Damião** (mais novo, em situação de rua em Santa Teresa, cata garrafa para vender; desconfiado, mas leal): dorme no pé das escadinhas,
+  de manhã ronda lixeiras/chafariz/feira, à tarde a ladeira, de noite o largo. Troca 3 garrafas por 1 pão (2 se amigo). Dormindo: deixar ou acordar.
+- Retratos: recortes do `world_characters_props_ui_atlas.png` (128 px), como os da Lapa.
+- **Missão "A pochete da feira"** (começa ao achar a pochete na ladeira; item de missão, não dá para jogar fora):
+  A) devolver à Neide → ela dá a marmita dela, confiança +, "precisando, aparece na feira" (licença `feira`, usada na 10.4).
+  B) deixar com o Seu Tião → ele entrega, oferece a varanda para dormir; a Neide agradece de longe depois (1 vez).
+  Sem a missão, a varanda só é liberada quando o Seu Tião vira amigo; uma ofensa que o deixa desconfiado tira a licença.
+  Primeira noite na varanda: epílogo (regador, samambaias, café) e o Seu Tião vira "vizinho".
+- Eventos novos: Neide amiga separa manga (12h30-13h30); Seu Tião amigo oferece café de manhã na varanda (6h-8h30); agradecimento da Neide (caminho B).
+- Diário mostra só missões começadas; o objetivo na tela prefere a missão da região onde a pessoa está.
+- Corrigido: a missão da Lapa terminava (com o texto da Bia) ao dormir com licença em qualquer lugar; agora só vale no barraco e na marquise.
 
 ## Testes feitos
 - Chromium headless (Playwright), viewport 860x400 com toque emulado, GPU por software (SwiftShader):
@@ -297,6 +318,18 @@ Atualizar a cada etapa concluída.
   - FPS emulação (médio, 860x400, girando a câmera 5 s): largo 60,1 (37 draw calls, 3,7 mil triângulos); mirante 60,3 (13 calls);
     praça da Lapa 59,4 (68 calls) na mesma sessão.
 
+- Etapa 10.3 (13/12/2026):
+  - `npm test`: 50 testes (6 novos em `tests/santaTeresa.test.js`: lugares da agenda no grafo e grafo conexo; nenhuma aresta atravessa parede
+    (colisores reais, raio 0,25 m, degraus ≤ 0,4 m); NPCs chegam a cada lugar antes da próxima troca, 2 dias, ritmos 1,5 e 1; missão caminho A;
+    caminho B + agradecimento da Neide + epílogo da varanda à noite (sem encerrar a missão da Lapa); licença da varanda só com amizade e revogada por ofensa).
+  - Navegador (860x400), andando de verdade: achar a pochete na ladeira, levar à Neide na feira (caminho A, ganhou marmita, missão concluída) /
+    levar ao Seu Tião no banco do largo (caminho B), dormir na varanda (epílogo certo), Neide agradece no dia seguinte; Damião dormindo de noite
+    (deixar/acordar); posições às 19h batem com as agendas. 0 erros nos dois caminhos.
+  - Corrigido no teste: Neide ficava a 3,6 m (fora do alcance) atrás da barraca → ponto dela mais perto do balcão; agendas do Damião e do Tião
+    refeitas pela distância (1,15 m por minuto de jogo).
+  - FPS emulação (médio, 860x400, girando 5 s no largo com os 3 NPCs): 60,0-60,1, 53 draw calls, 5,4 mil triângulos.
+  - Regressão (percurso, conversas, missão da Lapa A e B, salvar/apagar, ritmo, perda de contexto, Méier, Santa Teresa, 12 viagens): 0 erros, heap 13-15 MB.
+
 ## Medições em emulação (não representam celular)
 Chromium headless, GPU por software (SwiftShader, Vulkan), CPU Xeon 2,1 GHz 4 núcleos, janela 860x400, dpr 1.
 Caminhando e girando na praça por 12 s (todos os 6 setores visíveis):
@@ -351,7 +384,9 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - Bonecos dos NPCs ainda são caixas sem rosto (provisório). Desde a etapa 9 cada NPC custa 6 draw calls (antes ~12).
 - NPCs andam pelo grafo sem desviar do jogador (o jogador é que é barrado); sem animação de verdade.
 - Garoa só existe nas mensagens e nas regras: sem chuva visível nem som (clima avançado e áudio estão adiados).
-- Uma só missão.
+- Duas missões (uma por região com NPCs); o Méier segue sem gente (provisório).
+- Grafo da Lapa: a aresta praça → barraca roça o poste da barraca (-12,3; 5,3); o NPC passa por dentro do poste por um instante. Não corrigido (vem da etapa 5);
+  o teste de paredes cobre só Santa Teresa.
 - Áudio sintetizado é provisório: sem trilha, sem vozes, sem gravações reais do Rio. Não testado no alto-falante do celular.
 - No link de artifact (iframe) o localStorage pode ser separado ou limpo pelo app; no APK (etapa 9) o armazenamento é do próprio app.
 - Save só local (um espaço de save). Sem nuvem, por definição (jogo offline).
@@ -364,6 +399,7 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 1. Jogar no celular no ritmo 1,5 e comparar com o original (fome/sede ao andar, tempo para a missão do 1º dia, NPCs andando a 1,73 m/s);
    testar também conversas, missão, menu, salvar/fechar o app/continuar, apagar, som e FPS com NPCs visíveis.
 2. Etapa 9: APK validado no celular ("rodou liso"). Falta registrar FPS por qualidade, calor e bateria (botão "Copiar relatório") para fechar a medição.
-3. Etapas 10.1 e 10.2 no celular: subir para Santa Teresa pelo alto da escadaria, andar até o mirante, voltar. Também: pegar o ônibus na rua comercial (perto da esquina leste, ponto com placa amarela), ver o Méier, salvar lá, fechar e continuar, voltar.
-   Depois: 10.2 conteúdo do Méier (setores, água, abrigo, itens, passagem), 10.3 pessoas e histórias, 10.4 atividades.
+3. Etapas 10.1, 10.2 e 10.3 no celular: subir para Santa Teresa pelo alto da escadaria, andar até o mirante, voltar. Também: pegar o ônibus na rua comercial (perto da esquina leste, ponto com placa amarela), ver o Méier, salvar lá, fechar e continuar, voltar.
+   Em Santa Teresa: achar a pochete na ladeira, conversar com a Neide (feira, manhã) e o Seu Tião (largo/mirante), dormir na varanda.
+   Depois: 10.4 atividades. O Méier segue provisório.
 4. Etapa de arte (pedido do usuário, depois da parte jogável): personagens com formas arredondadas e rosto simples; depois avaliar modelos .glb locais. Medir FPS a cada passo.
