@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { TIME, setTimeRate } from '../src/core/clock.js';
 import assert from 'node:assert/strict';
 import { createState } from '../src/core/state.js';
 import { formatClock } from '../src/core/clock.js';
@@ -58,11 +59,12 @@ test('cansaço extremo impede correr', () => {
   assert.deepEqual(movementLimits(s), { canRun: false, speedMult: 0.8 });
 });
 
-test('sobrevivência: 1 s real = 1 min de jogo; desmaio detectado', () => {
+test('sobrevivência: ritmo padrão 1,5 min de jogo por s real; desmaio detectado', () => {
   const s = createState();
   const sv = createSurvival(s);
-  sv.update(60, {});
-  assert.equal(s.time, 7 * 60 + 60);
+  assert.equal(TIME.rate, 1.5);
+  sv.update(40, {});
+  assert.equal(s.time, 7 * 60 + 60, '40 s reais = 1 h de jogo');
   s.needs.sede = 0; s.needs.saude = 1;
   const r = sv.update(60, {});
   assert.equal(r.fainted, true);
@@ -143,4 +145,21 @@ test('interação: pegar item, beber e encher garrafas, alvo à frente', () => {
   assert.equal(s.needs.sede, 70);
   assert.match(r.text, /encheu 1 garrafa/);
   assert.equal(count(s.inventory, 'garrafa_agua'), 1);
+});
+
+test('ritmo 1,5 e ritmo original: mesmas necessidades por hora de JOGO (correndo, sentado, com fome)', () => {
+  const run = (rate, ctx, setup = () => {}) => {
+    setTimeRate(rate);
+    const s = createState(); setup(s);
+    const sv = createSurvival(s);
+    const steps = Math.round(6 * 60 / rate / 0.05);          // 6 h de jogo em quadros de 50 ms
+    for (let i = 0; i < steps; i++) sv.update(0.05, ctx);
+    return { t: s.time, ...s.needs };
+  };
+  const cases = [[{}, undefined], [{ running: true }, undefined], [{ resting: 'sentado' }, undefined], [{}, (s) => { s.needs.fome = 10; s.needs.sede = 5; }]];
+  for (const [ctx, setup] of cases) {
+    const a = run(1, ctx, setup), b = run(1.5, ctx, setup);
+    for (const k of Object.keys(a)) assert.ok(Math.abs(a[k] - b[k]) < 0.05, `${k}: ${a[k]} × ${b[k]} (${JSON.stringify(ctx)})`);
+  }
+  setTimeRate(1.5);
 });

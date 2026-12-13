@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { setTimeRate } from '../src/core/clock.js';
 import assert from 'node:assert/strict';
 import { createState } from '../src/core/state.js';
 import { addItem, count } from '../src/inventory/inventory.js';
@@ -128,4 +129,26 @@ test('simulação: longe vai direto ao lugar; perto anda pelo caminho; colisor a
   assert.ok(c.box.maxY > 0, 'colisor ativo');
   for (let i = 0; i < 2000; i++) sim.update(0.1, { x: c.s.x, z: c.s.z + 3 });
   assert.equal(c.hidden, true, 'chegou na saída e foi para casa');
+});
+
+test('ritmo: NPC perto do jogador leva os mesmos minutos de JOGO para cruzar a rua nos dois ritmos', () => {
+  const travel = (rate) => {
+    setTimeRate(rate);
+    const s = createState(1); s.time = at(12, 1);              // Dona Cida começa a ronda na rua
+    const sim = createNpcSim(LAPA_NPCS, s);
+    const c = sim.byId.cida;
+    Object.assign(c.s, { x: NODES.ruaC.x, z: NODES.ruaC.z, spot: 'ruaC' });
+    s.time = at(12, 1) + 45 * 2;                               // hora de ir para ruaO
+    let mins = 0;
+    for (let i = 0; i < 5000; i++) {
+      sim.update(0.05, { x: c.s.x, z: c.s.z + 3 });
+      if (!c.path.length && Math.hypot(c.s.x - NODES.ruaO.x, c.s.z - NODES.ruaO.z) < 0.01) break;
+      s.time += 0.05 * rate; mins += 0.05 * rate;
+    }
+    return mins;
+  };
+  const a = travel(1), b = travel(1.5);
+  setTimeRate(1.5);
+  assert.ok(a > 20 && a < 45, 'chega antes da próxima troca de lugar: ' + a.toFixed(1));
+  assert.ok(Math.abs(a - b) < 0.5, `minutos de jogo: ${a.toFixed(1)} × ${b.toFixed(1)}`);
 });

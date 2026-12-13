@@ -1,4 +1,4 @@
-import { MINUTES_PER_REAL_SECOND } from './clock.js';
+import { TIME } from './clock.js';
 import { tickNeeds, levels, alertsFor, explainHealthLoss } from '../needs/needs.js';
 import { addItem } from '../inventory/inventory.js';
 
@@ -8,7 +8,7 @@ export function createSurvival(state) {
   return {
     /** realDt em segundos. ctx: { running, resting }. Retorna { alerts, causes, fainted }. */
     update(realDt, ctx = {}) {
-      const minutes = realDt * MINUTES_PER_REAL_SECOND;
+      const minutes = realDt * TIME.rate;
       state.time += minutes;
       const causes = tickNeeds(state, minutes / 60, ctx);
       const now = levels(state);

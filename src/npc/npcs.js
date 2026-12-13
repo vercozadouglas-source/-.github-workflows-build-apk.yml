@@ -1,10 +1,13 @@
+import { TIME } from '../core/clock.js';
 import { NODES, nearestNode, findPath } from '../world/navgraph.js';
 import { slotAt } from './schedule.js';
 import { createRelationship } from './relationship.js';
 
 // Simulação barata: cada NPC segue a agenda. Perto do jogador anda pelo grafo de caminhos;
 // longe (modo abstrato) vai direto para o lugar da agenda, sem lógica por frame.
-const SPEED = 1.15;      // m/s
+// Velocidade no ritmo original (1 min de jogo/s). Escala com o ritmo para o NPC gastar os mesmos MINUTOS DE JOGO
+// num trajeto: chega nos lugares da agenda na mesma hora e as rondas (spots/every) continuam com tempo parado no lugar.
+const SPEED = 1.15;      // m/s em 1 min/s
 const NEAR = 45;         // até aqui o NPC anda de verdade
 export const NPC_RADIUS = 0.3;
 
@@ -49,7 +52,7 @@ export function createNpcSim(profiles, state) {
         } else {
           const t = e.path[0];
           const dx = t.x - s.x, dz = t.z - s.z, d = Math.hypot(dx, dz);
-          const stepLen = SPEED * dt;
+          const stepLen = SPEED * TIME.rate * dt;
           if (d <= stepLen) { s.x = t.x; s.z = t.z; e.path.shift(); }
           else { s.x += (dx / d) * stepLen; s.z += (dz / d) * stepLen; }
           s.yaw = Math.atan2(-dx, -dz);

@@ -10,6 +10,9 @@ Atualizar a cada etapa concluída.
 - Etapa 5 (interação e NPCs): **implementada e testada em emulação** (23 testes unitários + fluxo das 3 conversas em 4 tamanhos de tela). **Falta testar no celular.**
 - Etapa 6 (história e eventos): **implementada e testada em emulação** (30 testes unitários + os dois caminhos da missão no navegador em 4 tamanhos de tela). **Falta testar no celular.**
 - Etapa 7 (interface, áudio e salvamento): **implementada e testada em emulação** (34 testes unitários + salvar/recarregar/continuar/apagar no navegador em 4 tamanhos de tela). Áudio **provisório** (sintetizado). **Falta testar no celular.**
+- Etapa 8 (ritmo do tempo e balanceamento): ritmo padrão passou a **1,5 min de jogo por segundo real** (dia = 16 min reais); o original (1 min/s) segue disponível em Configurações.
+  **Implementado e testado em emulação** (36 testes + regressão das etapas 3-7). **Falta jogar no celular para confirmar o equilíbrio.**
+- Numeração nova das etapas (definida pelo usuário): 8 ritmo e balanceamento · 9 otimização e validação (testes técnicos, FPS, estabilidade, Android, offline) · 10 expansão.
 
 ## Decisões (etapa 1)
 - Stack: HTML5 + JavaScript + Three.js r187 (WebGL2), tudo local em `vendor/`, sem build obrigatório.
@@ -27,7 +30,7 @@ Atualizar a cada etapa concluída.
 - `css/style.css`: HUD, joystick, telas de início e de "gire o aparelho"
 - `package.json`: só para `npm test` (testes da lógica com `node --test`); o jogo não tem build nem dependências npm
 - `src/main.js`: inicialização e loop (subpassos fixos de 1/60 s)
-- `src/core/clock.js`: relógio do jogo (1 s real = 1 min de jogo; dia = 24 min; começa às 7h)
+- `src/core/clock.js`: relógio do jogo e ritmo (`TIME.rate`: 1,5 min de jogo/s por padrão, dia = 16 min reais; 1 = ritmo original; começa às 7h)
 - `src/core/state.js`: estado único serializável (relógio, necessidades, causas de saúde, inventário, itens do mundo) — base do save
 - `src/core/survival.js`: avança relógio + necessidades, avisos, desmaio, reaparecimento de itens (sem Three.js)
 - `src/core/gameplay.js`: liga o ciclo ao jogo (HUD, ação contextual, mochila, sentar, dormir, desmaio)
@@ -137,6 +140,17 @@ Atualizar a cada etapa concluída.
   - Áudio provisório: chiado da cidade com filtro por setor (praça, rua mais aberta, viaduto com ronco grave, beco abafado), mais baixo à noite;
     carros passando ao longe; garoa quando está garoando (mais fraca sob o viaduto); passos ao andar/correr; sons curtos (pegar, beber, avisos, objetivo, recusa).
     Começa no primeiro toque (regra dos navegadores); pausa quando o app vai para o fundo.
+- Ritmo do tempo (etapa 8):
+  - Tudo o que é balanço já era medido em tempo de JOGO e **não mudou**: necessidades por hora de jogo (sede/fome/energia, saúde e suas causas),
+    sono (duração, até amanhecer às 6h, abrigo/papelão/chão/garoa), agendas dos NPCs, eventos (janelas e chances), garoa (22h-5h, 1ª noite + 35%),
+    reaparecimento de itens, horários da missão, confiança/memória/decaimento de ofensas. Nenhum sistema foi removido ou simplificado.
+  - Mudou só o relógio (`TIME.rate`) e o que anda em tempo real e depende dele: a velocidade dos NPCs escala com o ritmo (1,15 m/s no original,
+    1,73 m/s no 1,5), para gastarem os mesmos minutos de jogo nos trajetos, chegarem nos lugares na mesma hora e continuarem parando nas rondas.
+    Sem isso, a ronda da Dona Cida (troca de lugar a cada 45 min de jogo = 30 s reais) ficaria mais curta que a caminhada (34 s) e ela nunca pararia.
+  - Efeito que sobra, por natureza: o jogador anda na mesma velocidade real, então andar custa 1,5x mais tempo de jogo
+    (100 m ≈ 53 s reais = 53 min de jogo no original, 79 min no 1,5: sede −5,3 → −7,9, fome −3,5 → −5,3). A observar no teste no celular.
+  - Em tempo real (não mudam): avisos e mensagens na tela, salvamento automático a cada 60 s, velocidade do jogador.
+  - Configurações: "Ritmo do tempo: 1,5 min por segundo / 1 min por segundo (original)"; vale na hora e fica guardado.
 - Interface reorganizada: botões Mochila e Opções (qualidade/desempenho) no canto superior direito.
 - Andar (1,9 m/s) e correr (3,9 m/s, joystick no limite ou Shift), olhar com pitch limitado a ±85°.
 - Colisão com paredes (desliza), sobe e desce degraus/meio-fio, cai de bordas.
@@ -192,6 +206,12 @@ Atualizar a cada etapa concluída.
     → Apagar: confirmação, 0 chaves restantes, recarregar sem save e volume padrão → save corrompido: menu avisa, Novo jogo funciona → sair do app salva.
   - 0 erros, 0 requisições externas. Regressão: etapas 3, 4, 5 e 6 passam (testes agora entram pelo "Novo jogo").
   - Corrigido: o jogo regravava as configurações ao abrir mesmo depois de apagar tudo; HUD e mensagens apareciam atrás do menu.
+
+- Etapa 8 (13/12/2026):
+  - `npm test`: 36 testes. Novos: as necessidades depois de 6 h de jogo são iguais nos dois ritmos (parado, correndo, sentado, com fome e sede no limite);
+    a Dona Cida cruza a rua nos mesmos minutos de jogo nos dois ritmos e chega antes da próxima troca de lugar. Ajustado o teste do relógio (40 s reais = 1 h).
+  - Navegador: 4 s reais = 6,02 min de jogo no 1,5 e 4,02 no original; o botão troca na hora, grava e o ritmo continua depois de recarregar
+    (860x400, 836x323, 640x360). Regressão das etapas 3-7 (percurso, sobrevivência, conversas, missão A e B, salvar/apagar): passam. 0 erros, 0 externas.
 
 ## Medições em emulação (não representam celular)
 Chromium headless, GPU por software (SwiftShader, Vulkan), CPU Xeon 2,1 GHz 4 núcleos, janela 860x400, dpr 1.
@@ -253,6 +273,8 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - `file://` não funciona (módulos ES exigem HTTP); no APK (Capacitor) não será problema.
 
 ## Próximos passos
-1. Testar as etapas 5, 6 e 7 no celular (conversas, missão, menu, salvar/fechar o app/continuar, apagar, som, FPS com NPCs visíveis).
-2. Etapa 8: otimização e validação em Android (empacotar em APK com Capacitor/WebView local, medir no A32, corrigir o que aparecer).
-3. Etapa de arte (pedido do usuário, depois da parte jogável): personagens com formas arredondadas e rosto simples; depois avaliar modelos .glb locais. Medir FPS a cada passo.
+1. Jogar no celular no ritmo 1,5 e comparar com o original (fome/sede ao andar, tempo para a missão do 1º dia, NPCs andando a 1,73 m/s);
+   testar também conversas, missão, menu, salvar/fechar o app/continuar, apagar, som e FPS com NPCs visíveis.
+2. Etapa 9: otimização e validação (APK com Capacitor/WebView local, testes técnicos, FPS, estabilidade, compatibilidade Android, offline).
+3. Etapa 10: expansão (regiões, personagens, histórias, atividades).
+4. Etapa de arte (pedido do usuário, depois da parte jogável): personagens com formas arredondadas e rosto simples; depois avaliar modelos .glb locais. Medir FPS a cada passo.

@@ -15,12 +15,13 @@ import { createGameplay, createState } from './core/gameplay.js';
 import { createAudio } from './audio/audio.js';
 import { makeSave, writeSave, readSave, summary, eraseAll } from './save/save.js';
 import { createDialog } from './ui/dialog.js';
-import { hourOf } from './core/clock.js';
+import { hourOf, setTimeRate } from './core/clock.js';
 import { isGaroa } from './events/events.js';
 import { ICONS } from './ui/icons.js';
 
 const $ = (id) => document.getElementById(id);
 const settings = loadSettings();
+setTimeRate(settings.timeRate);
 
 // Renderização
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: false, powerPreference: 'high-performance' });
@@ -66,7 +67,12 @@ function syncSettingsUi() {
   vol.value = settings.volume; $('vol-val').textContent = Math.round(settings.volume * 100) + '%';
   sens.value = settings.lookSensitivity; $('sens-val').textContent = settings.lookSensitivity.toFixed(1) + '×';
   $('btn-perf').textContent = perf.visible ? 'Esconder' : 'Mostrar';
+  $('btn-rate').textContent = settings.timeRate === 1 ? '1 min por segundo (original)' : '1,5 min por segundo';
 }
+$('btn-rate').addEventListener('click', () => {
+  audio.sfx('click');
+  settings.timeRate = setTimeRate(settings.timeRate === 1 ? 1.5 : 1); saveSettings(settings); syncSettingsUi();
+});
 vol.addEventListener('input', () => { audio.setVolume(+vol.value); saveSettings(settings); syncSettingsUi(); });
 vol.addEventListener('change', () => audio.sfx('click'));
 sens.addEventListener('input', () => { settings.lookSensitivity = +sens.value; saveSettings(settings); syncSettingsUi(); });
@@ -161,7 +167,7 @@ $('btn-erase').addEventListener('click', async () => {
   if (!yes) return;
   const r = eraseAll();
   Object.assign(settings, DEFAULTS);                 // configurações voltam ao padrão, sem gravar de novo
-  setQuality(settings.quality, false); audio.setVolume(settings.volume); perf.visible = settings.showPerf;
+  setQuality(settings.quality, false); audio.setVolume(settings.volume); perf.visible = settings.showPerf; setTimeRate(settings.timeRate);
   refreshMenu();
   await dialog.show({ title: r.left.length ? 'Não deu para apagar tudo' : 'Progresso apagado',
     text: r.left.length ? `Ficaram ${r.left.length} registros. Tente de novo; se continuar, limpe os dados do app nas configurações do Android.`
