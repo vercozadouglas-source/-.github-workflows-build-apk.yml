@@ -25,7 +25,7 @@ Atualizar a cada etapa concluída.
   **11.0 (auditoria) feita**: `docs/AUDITORIA_11.0.md` (situação, achados, sequência em entregas pequenas, riscos, pedidos de material, decisões).
   Decisões do usuário: tirar o relógio (sim), chuva de dia com efeito moderado (sim), dinheiro + comprador de recicláveis (sim); personagens = alternativa A (em código, pronto para GLB; `docs/ARQUITETURA_PERSONAGENS.md`, implementa no 11.9a).
   Descrição da cena (câmera, luz, céu, terreno, objetos, tempo, dependências; antes e depois da 11.1a): `docs/CENA_ATUAL.md`.
-  **11.1a (ciclo de luz), 11.1b (Sol, Lua e fases, estrelas) 11.1c (postes e janelas acesas) 11.1d (sem relógio na tela) 11.2a (nuvens) 11.2b (clima: chuva de dia) e 11.2c (chuva visível) implementadas e testadas em emulação**; falta ver no celular. A Etapa 10 segue sem validação no celular (risco registrado).
+  **11.1a (ciclo de luz), 11.1b (Sol, Lua e fases, estrelas) 11.1c (postes e janelas acesas) 11.1d (sem relógio na tela) 11.2a (nuvens) 11.2b (clima: chuva de dia) 11.2c (chuva visível) e 11.3 (pássaros e aviões) implementadas e testadas em emulação**; falta ver no celular. A Etapa 10 segue sem validação no celular (risco registrado).
   Referência de personagens para a Etapa 11 (recebida durante a 10.4, só registrada): `docs/etapa11_personagens/`
   (prancha conceitual com 6 arquétipos, especificação, protocolo de execução v1.1 e protocolo de testes em escala progressiva:
   piloto com 1 NPC numa área real do mapa → aumento gradual → região completa e regressão). Não é modelo 3D: sem malha, rig nem animação.
@@ -366,6 +366,17 @@ Atualizar a cada etapa concluída.
   Limitação: os materiais são compartilhados, então o chão debaixo do viaduto também escurece.
 - Garoa agora também aproxima um pouco a neblina e tira um pouco de luz (metade do efeito da chuva), como pede o 11.2 ("fog leve").
 - Som: chuva mais grave e encorpada (filtro em 1.100 Hz) que o chiado fino da garoa (2.500 Hz).
+
+## Etapa 11.3: pássaros e aviões
+- Só visual: fora do save e das regras. Raros e sutis (`src/world/skyLifeRules.js`, puro):
+  - passagem de bando (5-9 aves batendo asa, cruzando o céu a 16-30 m): só de dia, intervalo médio de 75 s real no amanhecer/fim da tarde e 150 s no resto;
+  - urubus (2-4, planando em círculo a 50-75 m, quase sem bater asa, inclinados na curva): 9h30-16h, a cada ~180 s, não com céu fechado;
+  - avião (~300-600 m de lado, 300-420 m de altura, ~65 m/s): dia e noite, a cada ~240 s; de dia só a silhueta clara, à noite só as luzes (vermelha, verde, pisca branco); some com céu muito fechado.
+  - Chuva ou garoa: nenhum pássaro. Intervalo mínimo = 1/3 da média (nunca colados); um bando e um avião por vez. Jogo pausado não sorteia novos.
+- `src/world/skyLife.js`: pássaros numa malha instanciada (até 12 aves, 5 triângulos cada), bando anda e bate asa no shader (1 número por quadro);
+  avião = 1 malha pequena + 3 pontos. Sem textura, sem luz, sem transparência; nada no céu = nada desenhado.
+  Ficam além da distância de desenho: a profundidade é presa logo antes do fundo (prédios tampam, o céu não pinta por cima). Surgem e somem encolhendo, longe.
+- Cores pela luz do céu (silhueta escura dos pássaros; avião claro de dia).
 ## Testes feitos
 - Chromium headless (Playwright), viewport 860x400 com toque emulado, GPU por software (SwiftShader):
   joystick + olhar com dois dedos ao mesmo tempo, subida da escada até y = 2,19 m, parada na parede do patamar e na parede oeste, aviso em retrato. Sem erros no console.
@@ -524,6 +535,13 @@ Atualizar a cada etapa concluída.
     Ajuste depois das capturas: garoa noturna quase invisível e chão pouco escuro (o fator era aplicado em cor linear) → reforçados.
   - FPS emulação na praça, rodando sozinho, 2 vezes: médio 50,6-52,9 com gotas × 52,7-54,8 sem (~2 fps, ~0,7 ms); alto 51,6-52,2; +1 draw call.
   - Regressão completa (`npm run test:all`): 25/25 aprovados.
+
+- Etapa 11.3 (13/12/2026):
+  - `npm test`: 87 testes (3 novos em `tests/skyLife.test.js`: horários e clima; avião some com céu fechado; em 30 min, quantidade perto da média, nunca colados, um por vez).
+  - Navegador (`tests/e2e/skylife.cjs`): bando às 7h e 17h36, urubus ao meio-dia, avião às 11h (a ~600 m, 363 m de altura) e às 22h (só luzes); 90 s sem forçar às 7h:
+    2 bandos e 1 avião. Ajustes depois das capturas: avião estava longe/baixo demais (quase invisível) → mais perto e com volume; luzes só à noite; intervalos maiores (mais raro).
+  - FPS emulação, mesma vista, 2 vezes: 55,6 e 51,1 com pássaros e avião × 56,9 e 49,1 sem (sem diferença medível).
+  - Regressão completa (`npm run test:all`): 26/26 aprovados (576 s; perto do limite do comando de 10 min — usar `--jobs=3` se crescer).
 
 ## Medições em emulação (não representam celular)
 Chromium headless, GPU por software (SwiftShader, Vulkan), CPU Xeon 2,1 GHz 4 núcleos, janela 860x400, dpr 1.

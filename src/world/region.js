@@ -6,6 +6,7 @@ import { sunDir } from './celestial.js';
 import { createSky, updateSky, setCloudTime } from './sky.js';
 import { cloudyLight } from './clouds.js';
 import { createRain } from './rain.js';
+import { createSkyLife } from './skyLife.js';
 export { LAPA } from './regions/lapa.js';
 
 // Monta UMA região (cena própria, colisores, setores, pontos de interesse). Só a região atual fica na memória:
@@ -44,7 +45,7 @@ export function buildRegion(def, mats) {
     for (const c of col) colliders.push(c);
   }
   return { id: def.id, name: def.name, def, scene, colliders, sectors, spawn: def.spawn, wake: def.wake || def.spawn,
-    pois: allPois, pickups: def.pickups || [], npcs: def.npcs || [], mats, lights: { hemi, sun }, sky, city: addCity(scene, lamps), covers, rain: addRain(scene, covers, def.spawn), lastLightMin: null };
+    pois: allPois, pickups: def.pickups || [], npcs: def.npcs || [], mats, lights: { hemi, sun }, sky, city: addCity(scene, lamps), covers, rain: addRain(scene, covers, def.spawn), skyLife: addSkyLife(scene), lastLightMin: null };
 }
 
 /** Céu, neblina e luzes para a hora do jogo (minutos). Só recalcula quando o minuto muda (barato: algumas cores por quadro). */
@@ -79,6 +80,7 @@ function addCity(scene, lamps) {
 export function disposeRegion(world) {
   world.city?.dispose();
   world.rain?.dispose();
+  world.skyLife?.dispose();
   const shared = new Set(Object.values(world.mats));
   world.scene.traverse((o) => {
     o.geometry?.dispose();
@@ -88,6 +90,11 @@ export function disposeRegion(world) {
 }
 
 // ---------- Chuva visível e chão molhado (11.2c) ----------
+function addSkyLife(scene) {
+  const s = createSkyLife();
+  scene.add(s.group);
+  return s;
+}
 function addRain(scene, covers, spawn) {
   const r = createRain();
   r.setCovers(covers, spawn || { x: 0, z: 0 });
@@ -99,6 +106,7 @@ function addRain(scene, covers, spawn) {
 export function applyWeatherFx(world, precip, wet) {
   const L = world.lastL;
   world.rain?.setPrecip(precip, L ? L.sky : 0xb0b8c0, L ? L.nightW > 0.5 : false);
+  world.skyLife?.setLight(L ? L.sky : 0xb0b8c0, L ? L.nightW > 0.5 : false);
   applyWet(world.mats, wet);
 }
 

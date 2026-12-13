@@ -48,11 +48,12 @@ const CATEGORIES = [
     unit: ['regions', 'activities'],
     e2e: [{ s: 'regiontest', areas: MUNDO }, { s: 'sttest', areas: MUNDO }, { s: 'stloop', areas: MUNDO }, { s: 'st104', areas: MUNDO },
       { s: 'ratetest', areas: MUNDO }] },
-  { id: 'luz', name: 'Céu, luz e clima 11.1-11.2 (ciclo de luz, Sol e Lua, luzes da cidade, nuvens, chuva)',
-    unit: ['daylight', 'clouds', 'weather'],
+  { id: 'luz', name: 'Céu, luz e clima 11.1-11.3 (ciclo de luz, Sol e Lua, luzes da cidade, nuvens, chuva, pássaros e aviões)',
+    unit: ['daylight', 'clouds', 'weather', 'skyLife'],
     e2e: [{ s: 'daylight', areas: LUZ }, { s: 'sky', areas: LUZ }, { s: 'citylights', areas: LUZ }, { s: 'clouds', areas: [...LUZ, 'src/settings'] },
       { s: 'weather', areas: [...LUZ, 'src/settings', 'src/weather', 'src/events', 'src/needs', 'src/activities', 'src/audio'] },
-      { s: 'rainfx', areas: [...LUZ, 'src/settings', 'src/weather'] }] },
+      { s: 'rainfx', areas: [...LUZ, 'src/settings', 'src/weather'] },
+      { s: 'skylife', areas: LUZ }] },
 ];
 
 // ---------- utilidades ----------

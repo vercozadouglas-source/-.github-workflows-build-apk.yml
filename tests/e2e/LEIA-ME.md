@@ -26,6 +26,7 @@ com GPU por software (SwiftShader). **Isso é emulação: não substitui o teste
 | clouds | nuvens (11.2a): pouca/média/muita cobertura, entardecer, noite, movimento, céu fecha na garoa da 1ª noite, FPS céu com/sem nuvens e no baixo |
 | weather | clima (11.2b): chuva marcada no dia 2, aviso → começo → fim, energia na praça × sob o viaduto, capturas, FPS com e sem chuva |
 | rainfx | chuva visível (11.2c): gotas na praça, céu, viaduto (sem gotas embaixo), garoa noite/dia, chão molhado, quantidade por qualidade, FPS com/sem gotas |
+| skylife | pássaros e aviões (11.3): bando, urubus, avião de dia e à noite, 90 s sem forçar, FPS com/sem na mesma vista |
 | daylight | ciclo de luz (11.1a): capturas em 8 horas na praça, mirante, FPS ao meio-dia e à noite |
 | layout, shots, offline, soak | telas em vários tamanhos, capturas, conferência offline, estabilidade longa (fora do `run.sh`) |
 

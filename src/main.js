@@ -64,6 +64,7 @@ function refreshWeather(t) {
 function coverAt(t) { refreshWeather(t); return coverOverride ?? cover; }
 // Neblina e luz: chuva conta inteira, garoa pela metade (fog leve, 11.2c)
 function rainLevel(t) { refreshWeather(t); const p = precipOverride ?? precip; return rainOverride ?? (p.kind === 'garoa' ? p.k * 0.5 : rainNow); }
+const skyCtx = { hour: 12, rain: 0, cover: 0, night: false };
 function rainBudget() { return settings.rainFx === false ? 0 : (PRESETS[settings.quality] || PRESETS.medio).rain; }
 const DBS = new THREE.Vector2();   // o menu mostra a praça numa tarde dourada
 function useRegion(id) {
@@ -74,6 +75,7 @@ function useRegion(id) {
   sectorMgr = createSectorManager(world.sectors);
   applyFog(world.scene, settings.quality);
   world.rain.setBudget(rainBudget());
+  world.skyLife.setPixelScale(renderer.getPixelRatio());
   game?.bindRegion(world);
   return world;
 }
@@ -106,6 +108,7 @@ function setQuality(name, persist = true) {
   world.fogRain = null;                                   // neblina da chuva é reaplicada no próximo quadro
   settings.quality = name; if (persist) saveSettings(settings);
   world.rain?.setBudget(rainBudget());
+  world.skyLife?.setPixelScale(renderer.getPixelRatio());
   qBtn.textContent = q.label;
   perf?.reset();
 }
@@ -318,6 +321,10 @@ function frame(now) {
     applyWeatherFx(world, p, playing ? (precipOverride ? precipOverride.k : wet) : 0);
   }
   world.rain?.update(now / 1000, camera.position);
+  // Pássaros e aviões (11.3): só visual; o contexto (hora, chuva, nuvens) muda uma vez por minuto de jogo
+  const pNow = playing ? (precipOverride ?? precip) : { k: 0 };
+  skyCtx.hour = (tGame % 1440) / 60; skyCtx.rain = pNow.k; skyCtx.cover = coverAt(tGame); skyCtx.night = (world.lastL?.nightW ?? 0) > 0.5;
+  world.skyLife?.update(Math.min(dt, 0.1), camera.position, skyCtx, playing && game.paused());
   if (world.fogRain !== rainV) { world.fogRain = rainV; applyFog(world.scene, settings.quality, rainV); }   // chuva aproxima um pouco a neblina
   if (!playing) setCloudTime(world.sky, MENU_TIME + now * 0.0015);   // no menu as nuvens andam no ritmo padrão
   world.sky.position.copy(camera.position);

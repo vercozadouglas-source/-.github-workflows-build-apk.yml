@@ -126,3 +126,8 @@ buildRegion(def, mats) ──► scene, colliders, sectors, pois, pickups, npcs,
 - `src/world/region.js`: cria a chuva, `applyWeatherFx`, chão molhado; `src/main.js`: gotas e chão por minuto, chuva segue a câmera, opção "Gotas de chuva";
 - `src/settings/quality.js`: `rain` por preset; `settings.js`: `rainFx`; `index.html`: botão; `src/audio/audio.js`: chuva mais grave;
 - testes: 1 novo em `tests/weather.test.js`, `tests/e2e/rainfx.cjs`.
+
+## 14. Arquivos alterados pela 11.3
+- novos `src/world/skyLifeRules.js` (quando aparecem) e `src/world/skyLife.js` (pássaros e avião);
+- `src/world/region.js`: cria a vida no céu, cores pela luz; `src/main.js`: atualiza por quadro com hora/chuva/nuvens, tamanho das luzes pela resolução;
+- testes: `tests/skyLife.test.js`, `tests/e2e/skylife.cjs`.
