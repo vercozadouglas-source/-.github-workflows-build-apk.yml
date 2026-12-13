@@ -285,6 +285,7 @@ function frame(now) {
   const entered = sectorMgr.update(dt, playing ? player.pos : camera.position, camera.far + 10);
   if (entered && playing) toast.show(entered.name);
   applyDaylight(world, playing ? game.state.time : MENU_TIME);
+  world.sky.position.copy(camera.position);
   renderer.render(world.scene, camera);
   if (playing) perf.frame(dtMs, now);
 }

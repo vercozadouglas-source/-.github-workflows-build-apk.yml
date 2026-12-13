@@ -21,6 +21,7 @@ com GPU por software (SwiftShader). **Isso é emulação: não substitui o teste
 | st103 A/B | missão "A pochete da feira" pelos dois caminhos; NPCs de Santa Teresa |
 | st104 | atividades: barraca, lixeiras, receitas, trocas de latinha |
 | savecompat | save real da etapa 9: Continuar, andar, subir a Santa Teresa, salvar, recarregar |
+| sky | Sol e Lua (11.1b): câmera apontada para o Sol em 3 horas e para a Lua em 4 fases, estrelas, FPS olhando o céu |
 | daylight | ciclo de luz (11.1a): capturas em 8 horas na praça, mirante, FPS ao meio-dia e à noite |
 | layout, shots, offline, soak | telas em vários tamanhos, capturas, conferência offline, estabilidade longa (fora do `run.sh`) |
 

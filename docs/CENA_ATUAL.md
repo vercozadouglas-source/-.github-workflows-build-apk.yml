@@ -26,7 +26,7 @@ reversível com `git revert fda2946`.
 | Neblina | `THREE.Fog` com a mesma cor fixa; perto/longe seguem o preset (35%–100% do "longe"). Serve para esconder o fim da distância de desenho; **não é clima** | mesma neblina de distância; só a cor acompanha o céu |
 | Luz ambiente | `HemisphereLight` céu `#e6ebef` / chão `#5b5046`, intensidade 2,1 | cores e intensidade por hora; piso noturno de 0,78 |
 | Luz direcional | `DirectionalLight` `#ffe2bd` 1,9, posição fixa (-30, 40, 20) | cor, intensidade e direção por hora: Sol de leste (+x) a oeste; luar alto à noite |
-| Sol, Lua, nuvens | não existem | não existem ainda (11.1b, 11.2a) |
+| Sol, Lua, estrelas | não existem | **11.1b**: cúpula `sky.js` (Sol, Lua com fase, estrelas); nuvens só na 11.2a |
 | Luzes da cidade | postes são caixas de ferro sem lâmpada; janelas com cor escura única | sem mudança (11.1c) |
 
 - Onde fica: as luzes são criadas em `buildRegion` (`src/world/region.js`), uma vez por região.
@@ -86,3 +86,9 @@ buildRegion(def, mats) ──► scene, colliders, sectors, pois, pickups, npcs,
 - `src/world/region.js`: luzes guardadas e `applyDaylight`;
 - `src/main.js`: chama `applyDaylight` a cada quadro e mantém o menu numa tarde fixa;
 - novos `tests/daylight.test.js` e `tests/e2e/daylight.cjs`.
+
+## 8. Arquivos alterados pela 11.1b
+- novos `src/world/celestial.js` (posições e fase) e `src/world/sky.js` (cúpula);
+- `src/world/daylight.js`: luar soma luz à noite conforme fase e altura da Lua;
+- `src/world/region.js`: cria a cúpula e atualiza com a luz; `src/main.js`: cúpula segue a câmera;
+- testes: 3 novos em `tests/daylight.test.js`, `tests/e2e/sky.cjs`.

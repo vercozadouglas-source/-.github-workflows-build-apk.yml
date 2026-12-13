@@ -48,9 +48,9 @@ const CATEGORIES = [
     unit: ['regions', 'activities'],
     e2e: [{ s: 'regiontest', areas: MUNDO }, { s: 'sttest', areas: MUNDO }, { s: 'stloop', areas: MUNDO }, { s: 'st104', areas: MUNDO },
       { s: 'ratetest', areas: MUNDO }] },
-  { id: 'luz', name: 'Iluminação 11.1a (ciclo de luz)',
+  { id: 'luz', name: 'Iluminação 11.1 (ciclo de luz, Sol e Lua)',
     unit: ['daylight'],
-    e2e: [{ s: 'daylight', areas: LUZ }] },
+    e2e: [{ s: 'daylight', areas: LUZ }, { s: 'sky', areas: LUZ }] },
 ];
 
 // ---------- utilidades ----------

@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { createSectorBuilder } from './builder.js';
 import { daylightAt } from './daylight.js';
+import { sunDir } from './celestial.js';
+import { createSky, updateSky } from './sky.js';
 export { LAPA } from './regions/lapa.js';
 
 // Monta UMA região (cena própria, colisores, setores, pontos de interesse). Só a região atual fica na memória:
@@ -15,6 +17,8 @@ export function buildRegion(def, mats) {
   const sun = new THREE.DirectionalLight(0xffe2bd, 1.9);
   sun.position.set(-30, 40, 20);
   scene.add(sun);
+  const sky = createSky();                 // cúpula com Sol, Lua e estrelas (11.1b); segue a câmera (main.js)
+  scene.add(sky);
 
   // Chão de segurança abaixo de tudo (evita "buracos" visuais)
   const base = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshLambertMaterial({ color: 0x3a3633 }));
@@ -35,7 +39,7 @@ export function buildRegion(def, mats) {
     for (const c of col) colliders.push(c);
   }
   return { id: def.id, name: def.name, def, scene, colliders, sectors, spawn: def.spawn, wake: def.wake || def.spawn,
-    pois: allPois, pickups: def.pickups || [], npcs: def.npcs || [], mats, lights: { hemi, sun }, lastLightMin: null };
+    pois: allPois, pickups: def.pickups || [], npcs: def.npcs || [], mats, lights: { hemi, sun }, sky, lastLightMin: null };
 }
 
 /** Céu, neblina e luzes para a hora do jogo (minutos). Só recalcula quando o minuto muda (barato: algumas cores por quadro). */
@@ -49,6 +53,7 @@ export function applyDaylight(world, minutes) {
   hemi.color.setHex(L.hemiSky); hemi.groundColor.setHex(L.hemiGround); hemi.intensity = L.hemi;
   sun.color.setHex(L.sun); sun.intensity = L.sunI;
   sun.position.set(L.dir[0] * 50, L.dir[1] * 50, L.dir[2] * 50);
+  updateSky(world.sky, L, sunDir(minutes));
 }
 
 /** Libera da placa de vídeo as malhas da região (os materiais compartilhados ficam). */

@@ -25,7 +25,7 @@ Atualizar a cada etapa concluída.
   **11.0 (auditoria) feita**: `docs/AUDITORIA_11.0.md` (situação, achados, sequência em entregas pequenas, riscos, pedidos de material, decisões).
   Decisões do usuário: tirar o relógio (sim), chuva de dia com efeito moderado (sim), dinheiro + comprador de recicláveis (sim); personagens = alternativa A (em código, pronto para GLB; `docs/ARQUITETURA_PERSONAGENS.md`, implementa no 11.9a).
   Descrição da cena (câmera, luz, céu, terreno, objetos, tempo, dependências; antes e depois da 11.1a): `docs/CENA_ATUAL.md`.
-  **11.1a (ciclo de luz) implementada e testada em emulação**; falta ver no celular. A Etapa 10 segue sem validação no celular (risco registrado).
+  **11.1a (ciclo de luz) e 11.1b (Sol, Lua e fases, estrelas) implementadas e testadas em emulação**; falta ver no celular. A Etapa 10 segue sem validação no celular (risco registrado).
   Referência de personagens para a Etapa 11 (recebida durante a 10.4, só registrada): `docs/etapa11_personagens/`
   (prancha conceitual com 6 arquétipos, especificação, protocolo de execução v1.1 e protocolo de testes em escala progressiva:
   piloto com 1 NPC numa área real do mapa → aumento gradual → região completa e regressão). Não é modelo 3D: sem malha, rig nem animação.
@@ -88,6 +88,8 @@ Atualizar a cada etapa concluída.
 - `src/world/regions/meier.js`: Méier (etapa 10.1: rua com prédios e ponto de ônibus de volta; PROVISÓRIO)
 - `src/world/region.js`: `buildRegion` (monta UMA região, com cena própria) e `disposeRegion` (libera as malhas; texturas compartilhadas ficam)
 - `src/world/daylight.js`: luz do dia (11.1a): céu, neblina, luz ambiente e do Sol por hora do jogo (só números; `applyDaylight` em `region.js` aplica)
+- `src/world/celestial.js`: posição do Sol e da Lua e fase da Lua (11.1b; só números)
+- `src/world/sky.js`: cúpula do céu (shader: degradê, Sol, Lua com fase, estrelas), desenhada só onde aparece céu
 - `tests/daylight.test.js`: ciclo contínuo, ordem de claridade, piso noturno, direção do Sol
 - `scripts/test-runner.mjs` (`npm run test:all`): regressão em grupos por prioridade (críticas → saves → NPCs → mundo → iluminação), com progresso
   por categoria, acompanhamento de testes lentos/travados, relatório final (aprovados/falharam/pulados/pendentes) em `tests/e2e/out/relatorio.md`.
@@ -282,7 +284,18 @@ Atualizar a cada etapa concluída.
 - Piso noturno de luz (0,78) para continuar jogável em tela pequena; ajustado depois das capturas (a primeira versão ficou escura demais).
 - Só depende da hora: igual em qualquer dia e nos dois ritmos; **não mexe em fome, sede, energia nem no save**. O menu mostra a praça numa tarde dourada fixa.
 - Custo: só troca de cores/intensidades quando o minuto de jogo muda; nenhuma luz, malha ou material novo.
-- Ainda não: Sol e Lua visíveis e fases (11.1b), postes/janelas acesas (11.1c), tirar o relógio (11.1d).
+- Ainda não: postes/janelas acesas (11.1c), tirar o relógio (11.1d).
+
+## Etapa 11.1b: Sol, Lua e fases
+- Cúpula do céu (`sky.js`): degradê do horizonte (cor do céu da 11.1a, que também é a da neblina) para o topo (mais azul de dia, azul-escuro
+  de noite: céu urbano, não preto); Sol com disco e brilho; Lua com fase; estrelas à noite. Um shader simples, uma malha, sem textura.
+  Desenhada **depois** da cena na profundidade máxima: o shader só roda nos pixels onde aparece céu.
+- Posições (`celestial.js`): Sol nasce a leste às 6h e se põe a oeste às 18h; a Lua segue o mesmo arco atrasada pela fase (nova junto do Sol,
+  cheia oposta: nasce ao anoitecer, alta à meia-noite). Fase contínua, ciclo de 29,53 dias de jogo; **o jogo começa com Lua crescente**
+  (fase 0,18, escolha de clima). 8 nomes de fase. A parte iluminada sai da geometria (lado virado para o Sol), então a fase e a inclinação batem com a posição real.
+- Luar: à noite a luz soma até +0,16 (ambiente) e +0,3 (direcional) com Lua cheia e alta; Lua nova ou abaixo do horizonte: só o piso.
+  Lua cheia também apaga parte das estrelas. De dia a Lua aparece clarinha quando está acima do horizonte.
+- Tamanho aparente maior que o real (Sol 1,5°, Lua 1,9°) para ler em tela pequena.
 
 ## Testes feitos
 - Chromium headless (Playwright), viewport 860x400 com toque emulado, GPU por software (SwiftShader):
@@ -395,6 +408,15 @@ Atualizar a cada etapa concluída.
     (0-255): 6h20 87 · 9h 115 · 12h 124 · 15h30 112 · 17h25 86 · 18h20 54 · 19h10 32 · 23h 26 (era 22 antes do ajuste do piso).
   - FPS emulação na praça: 59,7 ao meio-dia (45 draw calls), 60,0 à noite (42): sem custo mensurável.
   - Regressão completa (`tests/e2e/run.sh`, 14 percursos): 0 erros.
+
+- Etapa 11.1b (13/12/2026):
+  - `npm test`: 67 testes (3 novos: ciclo da Lua e nomes das fases; Lua cheia alta à meia-noite e nova junto do Sol; luar mais claro na cheia,
+    sem passar do entardecer e sem saltos). Teste antigo "igual em qualquer dia" passou a valer só de dia (à noite muda com a Lua).
+  - Navegador (`tests/e2e/sky.cjs`): câmera apontada para o Sol (7h, 12h, 17h20) e para a Lua em 4 fases (dia e hora calculados pelo próprio
+    `celestial.js`), estrelas com Lua nova. Quarto crescente aparece com metade de baixo iluminada (Sol abaixo do horizonte): correto.
+    Ajustes depois das capturas: Lua e Sol maiores; topo do céu noturno azul-escuro em vez de quase preto.
+  - FPS emulação: olhando o céu (muito céu na tela) 60,2; praça 54-57,5 (mesma faixa de antes; varia com a carga da máquina).
+  - Regressão completa (`npm run test:all`): 21/21 aprovados.
 
 ## Medições em emulação (não representam celular)
 Chromium headless, GPU por software (SwiftShader, Vulkan), CPU Xeon 2,1 GHz 4 núcleos, janela 860x400, dpr 1.
