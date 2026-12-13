@@ -51,7 +51,8 @@ const CATEGORIES = [
   { id: 'luz', name: 'Céu, luz e clima 11.1-11.2 (ciclo de luz, Sol e Lua, luzes da cidade, nuvens, chuva)',
     unit: ['daylight', 'clouds', 'weather'],
     e2e: [{ s: 'daylight', areas: LUZ }, { s: 'sky', areas: LUZ }, { s: 'citylights', areas: LUZ }, { s: 'clouds', areas: [...LUZ, 'src/settings'] },
-      { s: 'weather', areas: [...LUZ, 'src/settings', 'src/weather', 'src/events', 'src/needs', 'src/activities', 'src/audio'] }] },
+      { s: 'weather', areas: [...LUZ, 'src/settings', 'src/weather', 'src/events', 'src/needs', 'src/activities', 'src/audio'] },
+      { s: 'rainfx', areas: [...LUZ, 'src/settings', 'src/weather'] }] },
 ];
 
 // ---------- utilidades ----------

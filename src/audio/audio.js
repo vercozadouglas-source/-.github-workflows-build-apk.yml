@@ -20,7 +20,7 @@ const SCENES = {
 };
 
 export function createAudio(settings) {
-  let ctx = null, master, ambLP, ambGain, hum, humGain, rainGain, noiseBuf;
+  let ctx = null, master, ambLP, ambGain, hum, humGain, rainGain, rainHP, noiseBuf;
   let scene = 'menu', night = false, rain = false, carTimer = 4, stepTimer = 0;
 
   function noiseBuffer(seconds) {
@@ -49,7 +49,7 @@ export function createAudio(settings) {
     humGain = ctx.createGain(); humGain.gain.value = 0;
     hum.connect(humLP); humLP.connect(humGain); humGain.connect(master); hum.start();
     // Garoa
-    const rainHP = ctx.createBiquadFilter(); rainHP.type = 'highpass'; rainHP.frequency.value = 2500;
+    rainHP = ctx.createBiquadFilter(); rainHP.type = 'highpass'; rainHP.frequency.value = 2500;
     rainGain = ctx.createGain(); rainGain.gain.value = 0;
     loop(noiseBuf).connect(rainHP); rainHP.connect(rainGain); rainGain.connect(master);
     apply(0.1);
@@ -62,6 +62,7 @@ export function createAudio(settings) {
     ambGain.gain.setTargetAtTime(s.noise * k, now, t / 3);
     humGain.gain.setTargetAtTime(s.hum * k, now, t / 3);
     rainGain.gain.setTargetAtTime((+rain || 0) * (scene === 'viaduto' ? 0.05 : 0.11), now, t / 3);   // rain: 0..2 (garoa 1, chuva forte 2)
+    rainHP.frequency.setTargetAtTime(rain > 1 ? 1100 : 2500, now, t / 3);   // 11.2c: chuva mais grave e encorpada que o chiado fino da garoa
   }
 
   // Envelope curto: tom (sine/triangle) ou ruído filtrado.

@@ -25,7 +25,7 @@ Atualizar a cada etapa concluída.
   **11.0 (auditoria) feita**: `docs/AUDITORIA_11.0.md` (situação, achados, sequência em entregas pequenas, riscos, pedidos de material, decisões).
   Decisões do usuário: tirar o relógio (sim), chuva de dia com efeito moderado (sim), dinheiro + comprador de recicláveis (sim); personagens = alternativa A (em código, pronto para GLB; `docs/ARQUITETURA_PERSONAGENS.md`, implementa no 11.9a).
   Descrição da cena (câmera, luz, céu, terreno, objetos, tempo, dependências; antes e depois da 11.1a): `docs/CENA_ATUAL.md`.
-  **11.1a (ciclo de luz), 11.1b (Sol, Lua e fases, estrelas) 11.1c (postes e janelas acesas) 11.1d (sem relógio na tela) 11.2a (nuvens) e 11.2b (clima: chuva de dia) implementadas e testadas em emulação**; falta ver no celular. A Etapa 10 segue sem validação no celular (risco registrado).
+  **11.1a (ciclo de luz), 11.1b (Sol, Lua e fases, estrelas) 11.1c (postes e janelas acesas) 11.1d (sem relógio na tela) 11.2a (nuvens) 11.2b (clima: chuva de dia) e 11.2c (chuva visível) implementadas e testadas em emulação**; falta ver no celular. A Etapa 10 segue sem validação no celular (risco registrado).
   Referência de personagens para a Etapa 11 (recebida durante a 10.4, só registrada): `docs/etapa11_personagens/`
   (prancha conceitual com 6 arquétipos, especificação, protocolo de execução v1.1 e protocolo de testes em escala progressiva:
   piloto com 1 NPC numa área real do mapa → aumento gradual → região completa e regressão). Não é modelo 3D: sem malha, rig nem animação.
@@ -353,6 +353,19 @@ Atualizar a cada etapa concluída.
 - Não mudou: rotinas dos NPCs, missões, regra e sorteio da garoa (inclusive dormir "aqui" sob o viaduto na garoa continua molhando, como antes),
   ritmo do tempo. Observação: o novo sorteio diário usa o mesmo gerador do save, então a sequência de outros sorteios (marmita, acordar) muda a partir do 2º dia.
 
+
+## Etapa 11.2c: chuva visível
+- `src/world/rain.js`: **uma** malha de riscos (LineSegments) numa caixa de 24×14×24 m em volta da câmera; queda, vento e volta ao topo calculados
+  no shader (por quadro só 3 uniformes; nada de dados novos). Sem textura e sem luz; um desenho transparente, depois do céu.
+- Garoa × chuva: garoa = 55% das gotas, riscos curtos (0,14 m), lentos (2,6 m/s), quase retos, névoa fina; chuva = todas, riscos longos (0,6 m),
+  rápidos (10 m/s), inclinados pelo vento. Cor vem do céu (escura à noite; garoa um pouco mais visível contra as luzes).
+- Não cai gota debaixo de cobertura (viaduto, toldo, marquise): o shader esconde as gotas abaixo de um teto (até 32 coberturas, as mais próximas).
+- Quantidade pela qualidade: baixo 0, médio 1.600, alto 2.800. Opção nova "Gotas de chuva" nas configurações (desliga só o visual; clima, avisos e efeitos continuam).
+- Chão molhado (`wetnessAt`): molha em 15 min de chuva (garoa molha 60%) e seca em 2 h. Calçamento, asfalto, concreto e paralelepípedo
+  escurecem ~27% na tela; paredes ~10%. Materiais são Lambert: **sem brilho nem reflexo** (escolha de custo; o documento pede evitar reflexo de tela inteira).
+  Limitação: os materiais são compartilhados, então o chão debaixo do viaduto também escurece.
+- Garoa agora também aproxima um pouco a neblina e tira um pouco de luz (metade do efeito da chuva), como pede o 11.2 ("fog leve").
+- Som: chuva mais grave e encorpada (filtro em 1.100 Hz) que o chiado fino da garoa (2.500 Hz).
 ## Testes feitos
 - Chromium headless (Playwright), viewport 860x400 com toque emulado, GPU por software (SwiftShader):
   joystick + olhar com dois dedos ao mesmo tempo, subida da escada até y = 2,19 m, parada na parede do patamar e na parede oeste, aviso em retrato. Sem erros no console.
@@ -503,6 +516,14 @@ Atualizar a cada etapa concluída.
     6,00/h na praça × 4,00/h sob o viaduto (razão 1,50); capturas da praça e do viaduto na chuva (legível).
     FPS emulação na praça (2 vezes): 40,1-43,5 sem chuva × 44,6-46,1 com chuva, mesmos 51 draw calls (sem custo medível; máquina mais carregada que nas medições anteriores).
   - Regressão completa (`npm run test:all`): 24/24 aprovados (saves da etapa 9 continuam abrindo).
+
+- Etapa 11.2c (13/12/2026):
+  - `npm test`: 84 testes (1 novo: o que cai, garoa × chuva, chão molha e seca aos poucos, sem saltos).
+  - Navegador (`tests/e2e/rainfx.cjs`): capturas da chuva na praça e olhando o céu, debaixo do viaduto (sem gotas embaixo do tabuleiro, chuva visível lá fora),
+    garoa à noite e de dia; calçamento d8d2c8 seco × 9e9a92 molhado; gotas 1.600 (médio), 880 (garoa), 2.800 (alto), 0 (baixo); opção liga/desliga.
+    Ajuste depois das capturas: garoa noturna quase invisível e chão pouco escuro (o fator era aplicado em cor linear) → reforçados.
+  - FPS emulação na praça, rodando sozinho, 2 vezes: médio 50,6-52,9 com gotas × 52,7-54,8 sem (~2 fps, ~0,7 ms); alto 51,6-52,2; +1 draw call.
+  - Regressão completa (`npm run test:all`): 25/25 aprovados.
 
 ## Medições em emulação (não representam celular)
 Chromium headless, GPU por software (SwiftShader, Vulkan), CPU Xeon 2,1 GHz 4 núcleos, janela 860x400, dpr 1.

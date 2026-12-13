@@ -5,6 +5,7 @@ import { createCityLights } from './cityLights.js';
 import { sunDir } from './celestial.js';
 import { createSky, updateSky, setCloudTime } from './sky.js';
 import { cloudyLight } from './clouds.js';
+import { createRain } from './rain.js';
 export { LAPA } from './regions/lapa.js';
 
 // Monta UMA região (cena própria, colisores, setores, pontos de interesse). Só a região atual fica na memória:
@@ -43,7 +44,7 @@ export function buildRegion(def, mats) {
     for (const c of col) colliders.push(c);
   }
   return { id: def.id, name: def.name, def, scene, colliders, sectors, spawn: def.spawn, wake: def.wake || def.spawn,
-    pois: allPois, pickups: def.pickups || [], npcs: def.npcs || [], mats, lights: { hemi, sun }, sky, city: addCity(scene, lamps), covers, lastLightMin: null };
+    pois: allPois, pickups: def.pickups || [], npcs: def.npcs || [], mats, lights: { hemi, sun }, sky, city: addCity(scene, lamps), covers, rain: addRain(scene, covers, def.spawn), lastLightMin: null };
 }
 
 /** Céu, neblina e luzes para a hora do jogo (minutos). Só recalcula quando o minuto muda (barato: algumas cores por quadro). */
@@ -51,8 +52,9 @@ export function applyDaylight(world, minutes, cover = 0, rain = 0) {
   const m = Math.floor(minutes);
   setCloudTime(world.sky, minutes);                     // nuvens andam a cada quadro (um uniforme)
   if (world.lastLightMin === m && world.lastCover === cover && world.lastRain === rain) return;
-  world.lastLightMin = m; world.lastCover = cover; world.lastRain = rain;
+  world.lastLightMin = m; world.lastCover = cover; world.lastRain = rain; world.lastL = null;
   const L = cloudyLight(daylightAt(minutes), cover, rain), { hemi, sun } = world.lights;
+  world.lastL = L;
   world.scene.background.setHex(L.sky);
   world.scene.fog.color.setHex(L.sky);
   hemi.color.setHex(L.hemiSky); hemi.groundColor.setHex(L.hemiGround); hemi.intensity = L.hemi;
@@ -76,10 +78,38 @@ function addCity(scene, lamps) {
 /** Libera da placa de vídeo as malhas da região (os materiais compartilhados ficam). */
 export function disposeRegion(world) {
   world.city?.dispose();
+  world.rain?.dispose();
   const shared = new Set(Object.values(world.mats));
   world.scene.traverse((o) => {
     o.geometry?.dispose();
     if (o.material && !shared.has(o.material)) o.material.dispose();
   });
   world.scene.clear();
+}
+
+// ---------- Chuva visível e chão molhado (11.2c) ----------
+function addRain(scene, covers, spawn) {
+  const r = createRain();
+  r.setCovers(covers, spawn || { x: 0, z: 0 });
+  scene.add(r.mesh);
+  return r;
+}
+
+/** precip = precipAt(...), wet = wetnessAt(...). Chamado uma vez por minuto de jogo (ou quando muda), depois de applyDaylight. */
+export function applyWeatherFx(world, precip, wet) {
+  const L = world.lastL;
+  world.rain?.setPrecip(precip, L ? L.sky : 0xb0b8c0, L ? L.nightW > 0.5 : false);
+  applyWet(world.mats, wet);
+}
+
+// Molhado = mais escuro (os materiais são Lambert: sem reflexo nem brilho especular, de propósito — barato e sem reflexo de tela inteira).
+// Chão escurece mais; paredes um pouco. Materiais compartilhados entre regiões: a cor seca fica guardada no próprio material.
+const WET_GROUND = ['pavement', 'asphalt', 'concrete', 'concreteS', 'cobble'], WET_WALL = ['brick', 'plasterY', 'plasterB', 'plasterG', 'wood', 'metal'];
+let lastWet = -1;
+export function applyWet(mats, wet) {
+  if (Math.abs(wet - lastWet) < 0.01 && !(wet === 0 && lastWet !== 0)) return;
+  lastWet = wet;
+  const tint = (names, k) => { for (const n of names) { const m = mats[n]; if (!m) continue;
+    (m.userData.dry ||= m.color.clone()); m.color.copy(m.userData.dry).multiplyScalar(1 - k * wet); } };
+  tint(WET_GROUND, 0.5); tint(WET_WALL, 0.2);   // fator em cor linear: na tela ~ -27% no chão e -10% nas paredes
 }

@@ -1,13 +1,14 @@
 // Presets de qualidade: resolução interna e distância de renderização.
 // Sombras e antialiasing ficam desligados em todos por enquanto.
+// rain: gotas de chuva visíveis (11.2c; 0 no baixo: o clima continua, só não desenha).
 // npcNear: "objetos ativos" — até que distância os NPCs andam de verdade (além disso, modo abstrato).
 import { setNpcNear } from '../npc/npcs.js';
 import { setCloudDetail } from '../world/sky.js';
 
 export const PRESETS = {
-  baixo: { label: 'baixo', pixelRatio: () => 0.75, far: 45, npcNear: 30, clouds: 2 },
-  medio: { label: 'médio', pixelRatio: () => 1, far: 70, npcNear: 45, clouds: 3 },
-  alto:  { label: 'alto',  pixelRatio: () => Math.min(window.devicePixelRatio || 1, 2), far: 110, npcNear: 60, clouds: 3 },
+  baixo: { label: 'baixo', pixelRatio: () => 0.75, far: 45, npcNear: 30, clouds: 2, rain: 0 },
+  medio: { label: 'médio', pixelRatio: () => 1, far: 70, npcNear: 45, clouds: 3, rain: 1600 },
+  alto:  { label: 'alto',  pixelRatio: () => Math.min(window.devicePixelRatio || 1, 2), far: 110, npcNear: 60, clouds: 3, rain: 2800 },
 };
 export const ORDER = ['baixo', 'medio', 'alto'];
 

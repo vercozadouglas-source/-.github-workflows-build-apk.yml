@@ -89,3 +89,33 @@ export function isCovered(covers, pos) {
   }
   return false;
 }
+
+// ---------- Visual (11.2c): o que cai do céu e o chão molhado. Só leem; nunca sorteiam. ----------
+
+/** O que está caindo agora: { kind: 'chuva' | 'garoa' | null, k: 0..1 }. A garoa entra e sai em 20 min (22h, 5h). */
+export function precipAt(state, t = state.time) {
+  const r = rainAt(state, t);
+  if (r > 0) return { kind: 'chuva', k: r };
+  const g = state.events?.garoa, h = hourOf(t), d = dayOf(t);
+  if (h >= 22 && g?.[d]) return { kind: 'garoa', k: ramp(h, 22, 22 + 1 / 3) };
+  if (h < 5 + 1 / 3 && g?.[d - 1]) return { kind: 'garoa', k: h < 5 ? 1 : 1 - ramp(h, 5, 5 + 1 / 3) };
+  return { kind: null, k: 0 };
+}
+
+export const WET = { chuvaIn: 15, garoa: 0.6, dry: 120 };   // min até encharcar na chuva; garoa molha menos; min para secar
+
+/** Chão molhado 0..1: molha com a chuva ou a garoa e seca devagar (2 h) depois. */
+export function wetnessAt(state, t = state.time) {
+  const d = dayOf(t), m = t % 1440;
+  let wet = 0;
+  const w = storedDay(state, d);
+  if (w?.tipo === 'chuva' && m >= w.ini) {
+    const end = w.fim + RAIN.ramp;
+    wet = m <= end ? Math.min(1, (m - w.ini) / WET.chuvaIn) : Math.max(0, 1 - (m - end) / WET.dry);
+  }
+  const g = state.events?.garoa, h = m / 60;
+  if (h >= 22 && g?.[d]) wet = Math.max(wet, WET.garoa * Math.min(1, (m - 22 * 60) / 30));
+  if (g?.[d - 1] && m < 5 * 60) wet = Math.max(wet, WET.garoa);
+  if (g?.[d - 1] && m >= 5 * 60) wet = Math.max(wet, WET.garoa * Math.max(0, 1 - (m - 5 * 60) / WET.dry));
+  return wet;
+}

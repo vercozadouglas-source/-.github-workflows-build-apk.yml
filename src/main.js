@@ -4,8 +4,8 @@ import { initTouch } from './input/touch.js';
 import { initKeyboard } from './input/keyboard.js';
 import { createPlayer, updatePlayer } from './player/controller.js';
 import { createFpCamera } from './camera/fpCamera.js';
-import { buildRegion, disposeRegion, applyDaylight } from './world/region.js';
-import { coverAt as weatherCover, weatherAt } from './weather/weather.js';
+import { buildRegion, disposeRegion, applyDaylight, applyWeatherFx } from './world/region.js';
+import { coverAt as weatherCover, weatherAt, precipAt, wetnessAt } from './weather/weather.js';
 import { setCloudTime } from './world/sky.js';
 import { REGIONS, DEFAULT_REGION, regionDef } from './world/regions.js';
 import { createMaterials } from './world/textures.js';
@@ -53,13 +53,18 @@ const mats = createMaterials('assets/textures/', (done, total, failed) => {
 let world = null, sectorMgr = null, game = null;
 const MENU_TIME = 16.6 * 60;
 // Nuvens e chuva (11.2a/b): recalculadas uma vez por minuto de jogo. Só leem o tempo já sorteado (não sorteiam).
-let coverMin = null, cover = 0, rainNow = 0, coverOverride = null, rainOverride = null;
+let coverMin = null, cover = 0, rainNow = 0, precip = { kind: null, k: 0 }, wet = 0, coverOverride = null, rainOverride = null, precipOverride = null;
 function refreshWeather(t) {
   const m = Math.floor(t);
-  if (m !== coverMin) { coverMin = m; cover = weatherCover(game.state, t); rainNow = weatherAt(game.state, t).rain; }
+  if (m !== coverMin) {
+    coverMin = m; cover = weatherCover(game.state, t); rainNow = weatherAt(game.state, t).rain;
+    precip = precipAt(game.state, t); wet = wetnessAt(game.state, t);
+  }
 }
 function coverAt(t) { refreshWeather(t); return coverOverride ?? cover; }
-function rainLevel(t) { refreshWeather(t); return rainOverride ?? rainNow; }
+// Neblina e luz: chuva conta inteira, garoa pela metade (fog leve, 11.2c)
+function rainLevel(t) { refreshWeather(t); const p = precipOverride ?? precip; return rainOverride ?? (p.kind === 'garoa' ? p.k * 0.5 : rainNow); }
+function rainBudget() { return settings.rainFx === false ? 0 : (PRESETS[settings.quality] || PRESETS.medio).rain; }
 const DBS = new THREE.Vector2();   // o menu mostra a praça numa tarde dourada
 function useRegion(id) {
   const def = regionDef(id);
@@ -68,6 +73,7 @@ function useRegion(id) {
   world = buildRegion(def, mats);
   sectorMgr = createSectorManager(world.sectors);
   applyFog(world.scene, settings.quality);
+  world.rain.setBudget(rainBudget());
   game?.bindRegion(world);
   return world;
 }
@@ -99,10 +105,11 @@ function setQuality(name, persist = true) {
   const q = applyQuality(name, { renderer, camera, scene: world.scene });
   world.fogRain = null;                                   // neblina da chuva é reaplicada no próximo quadro
   settings.quality = name; if (persist) saveSettings(settings);
+  world.rain?.setBudget(rainBudget());
   qBtn.textContent = q.label;
   perf?.reset();
 }
-qBtn.addEventListener('click', () => { audio.sfx('click'); setQuality(ORDER[(ORDER.indexOf(settings.quality) + 1) % ORDER.length]); });
+qBtn.addEventListener('click', () => { audio.sfx('click'); setQuality(ORDER[(ORDER.indexOf(settings.quality) + 1) % ORDER.length]); syncSettingsUi(); });
 const vol = $('vol'), sens = $('sens');
 function syncSettingsUi() {
   qBtn.textContent = PRESETS[settings.quality]?.label || settings.quality;
@@ -110,7 +117,12 @@ function syncSettingsUi() {
   sens.value = settings.lookSensitivity; $('sens-val').textContent = settings.lookSensitivity.toFixed(1) + '×';
   $('btn-perf').textContent = perf.visible ? 'Esconder' : 'Mostrar';
   $('btn-rate').textContent = settings.timeRate === 1 ? '1 min por segundo (original)' : '1,5 min por segundo';
+  $('btn-rainfx').textContent = settings.rainFx === false ? 'Desligadas' : (PRESETS[settings.quality] || PRESETS.medio).rain ? 'Ligadas' : 'Desligadas (qualidade baixa)';
 }
+$('btn-rainfx').addEventListener('click', () => {
+  audio.sfx('click');
+  settings.rainFx = settings.rainFx === false; saveSettings(settings); world.rain?.setBudget(rainBudget()); syncSettingsUi();
+});
 $('btn-rate').addEventListener('click', () => {
   audio.sfx('click');
   settings.timeRate = setTimeRate(settings.timeRate === 1 ? 1.5 : 1); saveSettings(settings); syncSettingsUi();
@@ -299,7 +311,13 @@ function frame(now) {
   if (entered && playing) toast.show(entered.name);
   const tGame = playing ? game.state.time : MENU_TIME;
   const rainV = rainLevel(tGame);
+  const lightMin = world.lastLightMin;
   applyDaylight(world, tGame, coverAt(tGame), rainV);
+  if (world.lastLightMin !== lightMin || world.lastL === null) {        // uma vez por minuto de jogo: gotas e chão molhado
+    const p = playing ? (precipOverride ?? precip) : { kind: null, k: 0 };
+    applyWeatherFx(world, p, playing ? (precipOverride ? precipOverride.k : wet) : 0);
+  }
+  world.rain?.update(now / 1000, camera.position);
   if (world.fogRain !== rainV) { world.fogRain = rainV; applyFog(world.scene, settings.quality, rainV); }   // chuva aproxima um pouco a neblina
   if (!playing) setCloudTime(world.sky, MENU_TIME + now * 0.0015);   // no menu as nuvens andam no ritmo padrão
   world.sky.position.copy(camera.position);
@@ -311,5 +329,6 @@ requestAnimationFrame(frame);
 
 // Ganchos de depuração (inspeção no console / testes automatizados)
 window.SMU = { player, actions, renderer, settings, perf, setQuality, game, audio, save, useRegion,
-  setCover: (v) => { coverOverride = v; }, setRain: (v) => { rainOverride = v; }, get cover() { return coverAt(playing ? game.state.time : MENU_TIME); },
+  setCover: (v) => { coverOverride = v; }, setRain: (v) => { rainOverride = v; },
+  setPrecip: (p) => { precipOverride = p; if (world) world.lastLightMin = null; }, get cover() { return coverAt(playing ? game.state.time : MENU_TIME); },
   get world() { return world; }, get colliders() { return world.colliders; }, get sectorMgr() { return sectorMgr; }, get playing() { return playing; } };

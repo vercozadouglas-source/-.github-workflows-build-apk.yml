@@ -120,3 +120,9 @@ buildRegion(def, mats) ──► scene, colliders, sectors, pois, pickups, npcs,
 - `src/events/events.js`: sorteio, avisos, cama encharcada, sono na chuva; `src/needs/*`: `rainEnergyMult`; `src/core/gameplay.js`: coberto/chuva;
 - `src/activities/activities.js`: feira fecha; `src/audio/audio.js`: nível de chuva 0..2; `src/settings/quality.js`: neblina com chuva; `src/main.js`; `src/core/state.js`;
 - testes: `tests/weather.test.js`, `tests/e2e/weather.cjs`.
+
+## 13. Arquivos alterados pela 11.2c
+- novo `src/world/rain.js` (gotas); `src/weather/weather.js`: `precipAt`, `wetnessAt`;
+- `src/world/region.js`: cria a chuva, `applyWeatherFx`, chão molhado; `src/main.js`: gotas e chão por minuto, chuva segue a câmera, opção "Gotas de chuva";
+- `src/settings/quality.js`: `rain` por preset; `settings.js`: `rainFx`; `index.html`: botão; `src/audio/audio.js`: chuva mais grave;
+- testes: 1 novo em `tests/weather.test.js`, `tests/e2e/rainfx.cjs`.

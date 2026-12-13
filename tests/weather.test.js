@@ -137,3 +137,25 @@ test('save antigo sem clima continua funcionando', () => {
   assert.ok(dayWeather(s, 3));
   assert.ok(s.events.clima[3]);
 });
+
+test('11.2c: o que cai e chão molhado (garoa x chuva), molha e seca aos poucos', async () => {
+  const { precipAt, wetnessAt, WET } = await import('../src/weather/weather.js');
+  const s = createState(1);
+  rainy(s, 2, 12 * 60, 13 * 60);
+  assert.deepEqual(precipAt(s, at(11, 2)), { kind: null, k: 0 });
+  assert.equal(precipAt(s, at(12.5, 2)).kind, 'chuva');
+  assert.equal(wetnessAt(s, at(11.9, 2)), 0);
+  assert.equal(wetnessAt(s, at(12.5, 2)), 1);
+  const w1 = wetnessAt(s, at(14, 2)), w2 = wetnessAt(s, at(15, 2));
+  assert.ok(w1 > w2 && w2 > 0, 'secando');
+  assert.equal(wetnessAt(s, at(16, 2)), 0, 'seco 2 h depois');
+  s.events.garoa[2] = true;
+  assert.equal(precipAt(s, at(21.9, 2)).kind, null);
+  assert.equal(precipAt(s, at(23, 2)).kind, 'garoa');
+  assert.equal(precipAt(s, at(3, 3)).k, 1);
+  assert.equal(precipAt(s, at(5.5, 3)).kind, null);
+  assert.equal(wetnessAt(s, at(3, 3)), WET.garoa, 'garoa molha menos que chuva');
+  assert.ok(wetnessAt(s, at(6, 3)) > 0 && wetnessAt(s, at(8, 3)) === 0);
+  let prev = 0;
+  for (let t = at(11, 2); t < at(17, 2); t++) { const w = wetnessAt(s, t); assert.ok(Math.abs(w - prev) <= 1 / WET.chuvaIn + 1e-9); prev = w; }
+});
