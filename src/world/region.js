@@ -3,7 +3,8 @@ import { createSectorBuilder } from './builder.js';
 import { daylightAt, cityLightLevels } from './daylight.js';
 import { createCityLights } from './cityLights.js';
 import { sunDir } from './celestial.js';
-import { createSky, updateSky } from './sky.js';
+import { createSky, updateSky, setCloudTime } from './sky.js';
+import { cloudyLight } from './clouds.js';
 export { LAPA } from './regions/lapa.js';
 
 // Monta UMA região (cena própria, colisores, setores, pontos de interesse). Só a região atual fica na memória:
@@ -46,17 +47,18 @@ export function buildRegion(def, mats) {
 }
 
 /** Céu, neblina e luzes para a hora do jogo (minutos). Só recalcula quando o minuto muda (barato: algumas cores por quadro). */
-export function applyDaylight(world, minutes) {
+export function applyDaylight(world, minutes, cover = 0) {
   const m = Math.floor(minutes);
-  if (world.lastLightMin === m) return;
-  world.lastLightMin = m;
-  const L = daylightAt(minutes), { hemi, sun } = world.lights;
+  setCloudTime(world.sky, minutes);                     // nuvens andam a cada quadro (um uniforme)
+  if (world.lastLightMin === m && world.lastCover === cover) return;
+  world.lastLightMin = m; world.lastCover = cover;
+  const L = cloudyLight(daylightAt(minutes), cover), { hemi, sun } = world.lights;
   world.scene.background.setHex(L.sky);
   world.scene.fog.color.setHex(L.sky);
   hemi.color.setHex(L.hemiSky); hemi.groundColor.setHex(L.hemiGround); hemi.intensity = L.hemi;
   sun.color.setHex(L.sun); sun.intensity = L.sunI;
   sun.position.set(L.dir[0] * 50, L.dir[1] * 50, L.dir[2] * 50);
-  updateSky(world.sky, L, sunDir(minutes));
+  updateSky(world.sky, L, sunDir(minutes), cover);
   // Luzes da cidade (11.1c): lâmpadas e janelas (materiais compartilhados entre regiões), halos e luz no chão
   const C = cityLightLevels(minutes), mats = world.mats;
   mats.bulb?.emissive.copy(BULB).multiplyScalar(C.lamps);

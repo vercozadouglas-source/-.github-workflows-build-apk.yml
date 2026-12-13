@@ -25,7 +25,7 @@ Atualizar a cada etapa concluída.
   **11.0 (auditoria) feita**: `docs/AUDITORIA_11.0.md` (situação, achados, sequência em entregas pequenas, riscos, pedidos de material, decisões).
   Decisões do usuário: tirar o relógio (sim), chuva de dia com efeito moderado (sim), dinheiro + comprador de recicláveis (sim); personagens = alternativa A (em código, pronto para GLB; `docs/ARQUITETURA_PERSONAGENS.md`, implementa no 11.9a).
   Descrição da cena (câmera, luz, céu, terreno, objetos, tempo, dependências; antes e depois da 11.1a): `docs/CENA_ATUAL.md`.
-  **11.1a (ciclo de luz), 11.1b (Sol, Lua e fases, estrelas) 11.1c (postes e janelas acesas) e 11.1d (sem relógio na tela) implementadas e testadas em emulação**; falta ver no celular. A Etapa 10 segue sem validação no celular (risco registrado).
+  **11.1a (ciclo de luz), 11.1b (Sol, Lua e fases, estrelas) 11.1c (postes e janelas acesas) 11.1d (sem relógio na tela) e 11.2a (nuvens) implementadas e testadas em emulação**; falta ver no celular. A Etapa 10 segue sem validação no celular (risco registrado).
   Referência de personagens para a Etapa 11 (recebida durante a 10.4, só registrada): `docs/etapa11_personagens/`
   (prancha conceitual com 6 arquétipos, especificação, protocolo de execução v1.1 e protocolo de testes em escala progressiva:
   piloto com 1 NPC numa área real do mapa → aumento gradual → região completa e regressão). Não é modelo 3D: sem malha, rig nem animação.
@@ -320,6 +320,19 @@ Atualizar a cada etapa concluída.
 - Botão do objetivo foi para o canto (onde ficava o relógio); necessidades descem 10 px para não encostar nele.
 - Hora exata continua só no painel de desempenho (depuração, `formatClock`).
 
+## Etapa 11.2a: nuvens
+- Nuvens no mesmo shader da cúpula do céu (sem malha, textura ou transparência nova): ruído procedural num plano acima da cidade,
+  finas perto do horizonte (fundem na neblina). 3 camadas de detalhe no médio/alto, 2 no baixo (`clouds` nos presets de qualidade).
+- Movimento lento pelo tempo do jogo (anda mais rápido no ritmo 1,5 e para quando o jogo pausa); no menu andam sozinhas.
+- Cobertura (`src/world/clouds.js`, puro): muda devagar ao longo do dia (sorteio fixo a cada 6 h a partir do número do dia, entre quase limpo e
+  parcialmente nublado). **Não usa o sorteio do save e não grava nada.** Nas noites de garoa o céu fecha das 20h30 às 22h (antes de começar a garoar)
+  e abre de novo das 5h às 6h30. Só lê a garoa já sorteada pelos eventos (às 19h), nunca sorteia.
+- Cores: de dia brancas tingidas pela cor do Sol (douradas no entardecer, borda acesa perto do Sol); à noite marrom-acinzentadas, iluminadas
+  pela cidade (céu urbano), escondendo estrelas e Lua.
+- Luz: acima de 30% de cobertura o Sol perde força (até -60% com céu fechado) e a luz difusa sobe um pouco; céu, neblina e luz ficam mais cinzentos.
+  Com pouca nuvem nada muda. Regras de jogo não mudam (clima com efeito vem na 11.2b).
+- Recalculado uma vez por minuto de jogo; por quadro só um número (posição do vento).
+
 ## Testes feitos
 - Chromium headless (Playwright), viewport 860x400 com toque emulado, GPU por software (SwiftShader):
   joystick + olhar com dois dedos ao mesmo tempo, subida da escada até y = 2,19 m, parada na parede do patamar e na parede oeste, aviso em retrato. Sem erros no console.
@@ -451,6 +464,16 @@ Atualizar a cada etapa concluída.
   - `npm test`: 71 testes (2 novos em `tests/clock.test.js`: períodos do dia e resumo sem hora exata; `save.test.js` atualizado para o novo resumo).
   - e2e: `flow`, `soak` liam o `#clock` e agora leem `state.time`; `layout` confere sobreposição com o botão do objetivo no lugar do relógio.
   - Regressão completa (`npm run test:all`): 23/23 aprovados (save da etapa 9 continua abrindo).
+
+- Etapa 11.2a (13/12/2026):
+  - `npm test`: 74 testes (3 novos em `tests/clouds.test.js`: cobertura sem saltos e igual ao recarregar; garoa fecha antes e abre de manhã,
+    garoa não sorteada conta como não; céu fechado tira o Sol sem escurecer a luz difusa).
+  - Navegador (`tests/e2e/clouds.cjs`): meio-dia com pouca, média e muita nuvem; entardecer; noite média e fechada; nuvens andam com o tempo;
+    1ª noite (garoa garantida): cobertura 0,44 às 21h → 0,88 às 22h30 → 0,21 às 8h. Ajuste depois das capturas: nuvens noturnas mais claras
+    (reflexo da cidade), antes ficavam pretas e sumiam no céu.
+  - FPS emulação (rodando sozinho, 2 vezes): olhando o céu (pior caso) 57,8-57,9 com nuvens e 60 sem, no médio; 60,5 no baixo.
+    Praça 46-54 com e sem nuvens (variação da máquina maior que a diferença). Draw calls: nenhum a mais.
+  - Regressão completa (`npm run test:all`): 23/23 aprovados.
 
 ## Medições em emulação (não representam celular)
 Chromium headless, GPU por software (SwiftShader, Vulkan), CPU Xeon 2,1 GHz 4 núcleos, janela 860x400, dpr 1.

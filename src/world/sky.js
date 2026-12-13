@@ -4,6 +4,8 @@ import * as THREE from 'three';
 // Desempenho (Android): desenhada DEPOIS da cena, na profundidade máxima: só os pixels onde aparece céu rodam o shader
 // (nada de pintar a tela toda e depois cobrir). Uma malha, um material, sem textura. Sem neblina.
 // Os valores vêm de daylight.js/celestial.js (applySky em region.js, uma vez por minuto de jogo).
+// Nuvens (11.2a): ruído procedural (value noise, 2 ou 3 oitavas conforme a qualidade) num plano acima da cidade,
+// cobertura vinda de clouds.js, movimento lento pelo tempo do jogo (um único uniforme por quadro). Também só nos pixels de céu.
 
 const SUN_R = 0.026, MOON_R = 0.034;   // raio aparente (rad); maiores que o real para ler bem em tela pequena
 
@@ -18,8 +20,25 @@ const vertexShader = /* glsl */`
 const fragmentShader = /* glsl */`
   uniform vec3 uHorizon, uZenith, uSunColor, uSunDir, uMoonDir;
   uniform float uSunVis, uMoonVis, uMoonGlow, uStars, uSunCos, uMoonCos;
+  uniform float uCover, uCloudT;
+  uniform vec3 uCloudLit, uCloudShade;
   varying vec3 vDir;
   float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+  float hash2(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+  float vnoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y);
+  }
+  float fbm(vec2 p) {
+    float v = 0.5 * vnoise(p); p = p * 2.03 + vec2(17.1, 3.7);
+    v += 0.28 * vnoise(p);
+  #if CLOUD_OCT > 2
+    p = p * 2.01 + vec2(5.3, 11.9); v += 0.14 * vnoise(p);
+    return v / 0.92;
+  #else
+    return v / 0.78;
+  #endif
+  }
   void main() {
     vec3 d = normalize(vDir);
     float y = max(d.y, 0.0);
@@ -53,8 +72,31 @@ const fragmentShader = /* glsl */`
       vec3 moon = vec3(0.93, 0.94, 0.96) * mare * (lit * 0.95 + 0.05);
       col = mix(col, moon, disk * uMoonVis * max(lit, 0.35 * uMoonVis));
     }
+
+    // Nuvens: plano acima da cidade (perto do horizonte ficam finas e se fundem na cor da neblina)
+    if (uCover > 0.01 && d.y > 0.0) {
+      vec2 uv = d.xz / (d.y + 0.15) * 0.9;
+      vec2 wind = vec2(uCloudT * 0.0021, uCloudT * 0.0008);
+      float n = fbm(uv + wind) * 0.82 + 0.18 * vnoise(uv * 0.35 - wind * 0.6);
+      float th = mix(0.78, 0.22, uCover);
+      float a = smoothstep(th, th + 0.2, n);
+      a = max(a, smoothstep(0.62, 1.0, uCover) * 0.9);                     // céu fechado: camada contínua
+      a *= smoothstep(0.0, 0.16, d.y);
+      float body = smoothstep(th, th + 0.45, n);                           // miolo mais escuro, bordas claras
+      vec3 cc = mix(uCloudLit, uCloudShade, body * 0.75 + 0.25 * smoothstep(0.5, 1.0, uCover));
+      cc += uSunColor * pow(max(sd, 0.0), 6.0) * 0.35 * sunUp * (1.0 - body * 0.6);   // borda acesa perto do Sol
+      col = mix(col, cc, a * 0.94);
+    }
     gl_FragColor = vec4(col, 1.0);
   }`;
+
+let cloudOct = 3;
+const skies = new Set();
+/** Qualidade das nuvens: 2 oitavas no baixo, 3 nos outros. Vale para os céus existentes e os próximos. */
+export function setCloudDetail(oct) {
+  cloudOct = oct >= 3 ? 3 : 2;
+  for (const s of skies) if (s.material.defines.CLOUD_OCT !== cloudOct) { s.material.defines.CLOUD_OCT = cloudOct; s.material.needsUpdate = true; }
+}
 
 export function createSky() {
   const material = new THREE.ShaderMaterial({
@@ -64,13 +106,17 @@ export function createSky() {
       uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uMoonDir: { value: new THREE.Vector3(0, -1, 0) },
       uSunVis: { value: 1 }, uMoonVis: { value: 0 }, uMoonGlow: { value: 0 }, uStars: { value: 0 },
       uSunCos: { value: Math.cos(SUN_R) }, uMoonCos: { value: Math.cos(MOON_R) },
+      uCover: { value: 0 }, uCloudT: { value: 0 }, uCloudLit: { value: new THREE.Color() }, uCloudShade: { value: new THREE.Color() },
     },
+    defines: { CLOUD_OCT: cloudOct },
     side: THREE.BackSide, depthWrite: false, depthTest: true, depthFunc: THREE.LessEqualDepth, fog: false,
   });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), material);
   mesh.frustumCulled = false;
   mesh.renderOrder = 1e6;            // depois de toda a cena opaca
   mesh.name = 'ceu';
+  skies.add(mesh);
+  mesh.addEventListener('removed', () => skies.delete(mesh));
   return mesh;
 }
 
@@ -79,8 +125,11 @@ const blend = (a, b, t) => {
   return [16, 8, 0].reduce((acc, s) => { const [x, y] = c(s); return acc | (Math.round(x + (y - x) * t) << s); }, 0);
 };
 
-/** L = daylightAt(min) (com sun/moon de celestial). Atualiza os uniformes do céu. */
-export function updateSky(sky, L, sunDirV) {
+/** Movimento das nuvens: minutos de jogo contínuos (chamado a cada quadro; só um número). */
+export function setCloudTime(sky, minutes) { sky.material.uniforms.uCloudT.value = minutes % 100000; }
+
+/** L = daylightAt(min) (com sun/moon de celestial), já com cloudyLight. Atualiza os uniformes do céu. */
+export function updateSky(sky, L, sunDirV, cover = 0) {
   const u = sky.material.uniforms;
   u.uHorizon.value.setHex(L.sky);
   // Topo: mais azul de dia, mais escuro de noite
@@ -95,4 +144,12 @@ export function updateSky(sky, L, sunDirV) {
   u.uMoonVis.value = above * (0.3 + 0.7 * L.nightW);                 // de dia, Lua clarinha; à noite, nítida
   u.uMoonGlow.value = above * L.nightW * m.illum * 0.35;
   u.uStars.value = L.nightW * (1 - 0.55 * m.illum * m.up);           // Lua cheia apaga parte das estrelas
+  // Nuvens: de dia brancas tingidas pela cor do Sol (douradas no fim da tarde); à noite cinza-alaranjadas (luz da cidade embaixo)
+  u.uCover.value = cover;
+  const w = L.nightW;
+  const lit = blend(blend(0xf2f1ee, L.sun, 0.3), 0x6e5d57, w);
+  const shade = blend(blend(blend(L.sky, 0x7d8894, 0.6), 0x3b3a42, w), 0x000000, 0.18 * cover * (1 - w));
+  u.uStars.value *= 1 - 0.85 * cover;                                  // estrelas somem atrás do céu fechado
+  u.uCloudLit.value.setHex(lit);
+  u.uCloudShade.value.setHex(shade);
 }

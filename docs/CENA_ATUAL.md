@@ -105,3 +105,10 @@ buildRegion(def, mats) ──► scene, colliders, sectors, pois, pickups, npcs,
 - `src/save/save.js`: resumo "Dia N, período · lugar"; `src/core/gameplay.js`: textos de sono e desmaio sem horas;
 - `src/missions/noite.js`: "quando escurecer"; `src/main.js`: hora exata no painel de desempenho;
 - testes: `tests/clock.test.js` (novo), `save.test.js`, e2e `flow`, `layout`, `soak`.
+
+## 11. Arquivos alterados pela 11.2a
+- novo `src/world/clouds.js` (cobertura e efeito na luz, puro);
+- `src/world/sky.js`: camada de nuvens no shader, `setCloudTime`, `setCloudDetail` (2 ou 3 camadas de ruído);
+- `src/world/region.js`: `applyDaylight(world, minutos, cobertura)` aplica `cloudyLight`; `src/main.js`: cobertura por minuto de jogo
+  (lê a garoa sorteada), `SMU.setCover` para testes; `src/settings/quality.js`: `clouds` por preset;
+- testes: `tests/clouds.test.js`, `tests/e2e/clouds.cjs`.
