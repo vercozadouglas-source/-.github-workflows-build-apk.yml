@@ -80,6 +80,9 @@ Atualizar a cada etapa concluída.
   para cada APK novo instalar por cima sem apagar o save; `versionCode` = número da compilação no Actions.
 - `scripts/build-web.mjs` (`npm run build:web`): monta `www/` só com o que o jogo usa (78 arquivos, 1,9 MB) e falha se achar endereço externo.
 - `.github/workflows/somaisum-apk.yml`: testes → `www/` → `cap sync` → `assembleDebug` → artefato + Release `teste-android` (link fixo). O `build-apk.yml` é de outro projeto e não foi mexido.
+  Primeira compilação falhou por limite do Maven Central (HTTP 429), não por erro do projeto; o workflow agora usa cache do Gradle e tenta até 4 vezes.
+  Build 2 (13/12/2026): sucesso, APK de 5,4 MB publicado e baixado pelo link público; contém `assets/public/` com 80 arquivos do jogo.
+  Link: https://github.com/vercozadouglas-source/-.github-workflows-build-apk.yml/releases/download/teste-android/SoMaisUm-teste.apk
 - `assets/icon/`: ícone provisório (pessoa sentada na escadaria sob um poste), SVG + PNG.
 - `docs/TESTE_ANDROID.md`: roteiro de teste no celular.
 - `vendor/three/`: Three.js r187 (MIT) em arquivo único; como foi gerado está em `vendor/LEIA-ME.txt`
