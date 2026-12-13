@@ -1,0 +1,42 @@
+import * as THREE from 'three';
+
+// Materiais urbanos a partir de assets/textures (baixa resolução, não seamless).
+// tile = tamanho em metros que uma repetição da textura cobre (largura, altura).
+const ASPECT = 287 / 390;
+const t = (h) => [h * ASPECT, h];
+
+export const MATERIALS = {
+  pavement: { file: 'portuguese_pavement_wave.jpg', tile: t(1.6), color: 0xd8d2c8 },
+  asphalt:  { file: 'asphalt_gritty.jpg',           tile: t(3.0), color: 0x55524f },
+  concrete: { file: 'concrete_cracked.jpg',         tile: t(2.4), color: 0xa8a39b },
+  concreteS:{ file: 'concrete_stained.jpg',         tile: t(3.0), color: 0x8f8a83 },
+  brick:    { file: 'brick_old_red.jpg',            tile: t(1.4), color: 0x9a4a34 },
+  plasterY: { file: 'plaster_yellow_worn.jpg',      tile: t(3.0), color: 0xd9b45a },
+  plasterB: { file: 'plaster_blue_worn.jpg',        tile: t(3.0), color: 0x6f90a8 },
+  plasterG: { file: 'plaster_green_worn.jpg',       tile: t(3.0), color: 0x7f9a6e },
+  azulejo:  { file: 'azulejo_blue_floral.jpg',      tile: t(0.7), color: 0x6b86b8 },
+  metal:    { file: 'corrugated_metal_rust.jpg',    tile: t(2.0), color: 0x8a6a50 },
+  wood:     { file: 'wood_weathered.jpg',           tile: t(1.0), color: 0x8b7358 },
+  cobble:   { file: 'cobblestone_moss.jpg',         tile: t(1.6), color: 0x77786a },
+};
+
+export function createMaterials(basePath, onProgress) {
+  const loader = new THREE.TextureLoader();
+  const out = {};
+  const keys = Object.keys(MATERIALS);
+  let done = 0;
+  for (const k of keys) {
+    const def = MATERIALS[k];
+    // Cor de reserva enquanto a textura carrega (ou se falhar).
+    const mat = new THREE.MeshLambertMaterial({ color: def.color });
+    loader.load(basePath + def.file, (tex) => {
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 2;
+      mat.map = tex; mat.color.set(0xffffff); mat.needsUpdate = true;
+      onProgress?.(++done, keys.length);
+    }, undefined, () => onProgress?.(++done, keys.length, k));
+    out[k] = mat;
+  }
+  return out;
+}
