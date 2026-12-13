@@ -6,7 +6,7 @@ Atualizar a cada etapa concluída.
 - Etapa 1 (análise e arquitetura): concluída e aprovada (ver "Decisões").
 - Etapa 2 (protótipo de movimentação): **implementada e testada** (emulação + celular real, ver medições).
 - Etapa 3 (região inicial Lapa): **implementada e testada** em emulação (percurso automático) e no celular (Galaxy A32, 67,8 FPS no preset alto).
-- Etapa 4 (ciclo de sobrevivência): **implementada, testada em emulação** (13 testes unitários + fluxo completo no navegador + layout em 3 telas). Falta jogar no celular.
+- Etapa 4 (ciclo de sobrevivência): **implementada e testada** em emulação (13 testes unitários + fluxo completo + layout em 3 telas) e jogada no celular (Galaxy A32, 13/12/2026): balanço aprovado pelo usuário.
 
 ## Decisões (etapa 1)
 - Stack: HTML5 + JavaScript + Three.js r187 (WebGL2), tudo local em `vendor/`, sem build obrigatório.
@@ -135,12 +135,11 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - Colisão testa todos os colisores a cada subpasso (lista única); se a região crescer muito, filtrar por setor.
 - Props sem variação: mesmas formas repetidas.
 - Itens no mundo são caixinhas coloridas (provisório); 1 draw call por item visível (12 no total).
-- Balanço das necessidades ainda não foi jogado de verdade; números em `src/needs/config.js` para ajuste.
+- Balanço das necessidades aprovado no primeiro teste no celular; números em `src/needs/config.js` se precisar ajustar.
 - Sem save ainda: recarregar a página recomeça (salvamento é a etapa 7; o estado já está pronto para serializar).
 - Dormir é seguro em qualquer lugar por enquanto; riscos (roubo, ser acordado) ficam para os eventos da etapa 6.
 - No link de artifact (iframe), tela cheia e trava de orientação podem não funcionar.
 - `file://` não funciona (módulos ES exigem HTTP); no APK (Capacitor) não será problema.
 
 ## Próximos passos
-1. Jogar a etapa 4 no celular e ajustar o balanço (taxas, quantidade de itens, tempo de reaparecimento).
-2. Etapa 5: interação e NPCs (2-3 NPCs com rotina dia/noite, personalidade, memória simples, diálogos por template, troca/doação de itens).
+1. Etapa 5: interação e NPCs (2-3 NPCs com rotina dia/noite, personalidade, memória simples, diálogos por template, troca/doação de itens).
