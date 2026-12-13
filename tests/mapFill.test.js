@@ -46,6 +46,24 @@ test('11.4: recicláveis no chão da Lapa ≥ 40 por dia', () => {
   assert.ok(rec >= 40, `recicláveis/dia: ${rec}`);
 });
 
+test('11.4b: recicláveis no chão: Santa Teresa 20-26/dia, Méier 5-8/dia; Méier sem comida; Santa Teresa com a comida de antes', () => {
+  const rec = (id) => REGIONS[id].pickups.filter((p) => p.item === 'garrafa_vazia' || p.item === 'papelao').reduce((a, p) => a + 24 / p.respawnH, 0);
+  assert.ok(rec('santaTeresa') >= 20 && rec('santaTeresa') <= 26, `ST: ${rec('santaTeresa')}`);
+  assert.ok(rec('meier') >= 5 && rec('meier') <= 8, `Méier: ${rec('meier')}`);
+  assert.equal(groundFoodPerDay(REGIONS.meier), 0);
+  assert.equal(Math.round(groundFoodPerDay(REGIONS.santaTeresa)), 36, 'ST: 2 mangas/dia, sem mudança');
+});
+
+test('11.4b: itens novos de Santa Teresa e do Méier estão dentro de um setor da região', () => {
+  for (const id of ['santaTeresa', 'meier']) {
+    const def = REGIONS[id], ids = new Set();
+    for (const p of def.pickups) {
+      assert.ok(!ids.has(p.id), `id repetido ${p.id}`); ids.add(p.id);
+      assert.ok(def.sectors.some(({ area: [x0, z0, x1, z1] }) => p.x >= x0 && p.x <= x1 && p.z >= z0 && p.z <= z1), `${id}: ${p.id} fora dos setores`);
+    }
+  }
+});
+
 // Encostos que já existiam antes da 11.4 (o NPC passa raspando; conferido com a versão anterior): não aumentar esta lista.
 const KNOWN = new Set(['lapa becoS→becoMeio bin', 'lapa becoN→descanso trunk']);
 

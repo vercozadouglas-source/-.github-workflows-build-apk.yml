@@ -1,4 +1,4 @@
-import { S, building, lamp, tree, bin, busStop } from '../props.js';
+import { S, building, lamp, tree, bin, busStop, trashBag, crate, cardboard } from '../props.js';
 
 // Região 2: Méier, rua de prédios residenciais com comércio no térreo (subúrbio da Zona Norte).
 // ETAPA 10.1: só o trecho mínimo para testar a troca de região (rua, prédios, ponto de ônibus de volta).
@@ -32,6 +32,15 @@ const rua = {
     for (const x of [-24, -12, 12, 24]) { lamp(b, x, 6.4); lamp(b, x + 6, -6.4); }
     for (const x of [-20, 20]) tree(b, x, 5.2, S, 0.9);
     for (const x of [-6, 17]) bin(b, x, 6.5);
+    // 11.4b (leve: a região segue provisória): banca de jornal e camelô na calçada norte (sobram 1,6 m para passar), sacos na frente das lojas.
+    b.box('awningG', 4, S, -6.9, 7, S + 2.4, -5.5);
+    b.box('awningG', 3.7, S + 2.4, -7.0, 7.3, S + 2.55, -5.2, false);
+    for (const [x, m] of [[-26.9, 'posterB'], [-26.2, 'posterA'], [-25.5, 'posterC']]) b.box(m, x - 0.3, S, -5.7, x + 0.3, S + 0.03, -5.0, false);   // pano com mercadoria no chão
+    crate(b, -24.6, -6.5, S, 0.5);
+    cardboard(b, -28.4, -6.3);
+    for (const x of [-6.9, 17.9]) trashBag(b, x, 6.6);
+    for (const x of [-27.5, -14.4, 8.5, 21.5]) trashBag(b, x, 6.6, S, 0.9);
+    for (const x of [-9.6, 14.8]) bin(b, x, -6.3);
   },
 };
 
@@ -48,5 +57,11 @@ export const MEIER = {
       text: 'O ônibus desce do subúrbio, cruza o Centro e te deixa na rua comercial da Lapa. Uns 40 minutos.',
       spot: { x: 26.5, y: S, z: 18.2, yaw: 0 } },
   ],
-  pickups: [],
+  // 11.4b: só recicláveis (≈ 6 por dia). Comida zero continua.
+  pickups: [
+    { id: 'me-garrafa-1', item: 'garrafa_vazia', x: -27.2, y: S, z: -6.5, respawnH: 16 },
+    { id: 'me-papelao-1', item: 'papelao', x: -28.4, y: S, z: -5.2, respawnH: 16 },
+    { id: 'me-garrafa-2', item: 'garrafa_vazia', x: 9.3, y: S, z: 6.4, respawnH: 16 },
+    { id: 'me-papelao-2', item: 'papelao', x: 22.5, y: S, z: 6.3, respawnH: 16 },
+  ],
 };

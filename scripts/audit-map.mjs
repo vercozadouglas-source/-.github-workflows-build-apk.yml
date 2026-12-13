@@ -65,6 +65,8 @@ for (const def of Object.values(REGIONS)) {
   const content = [
     ...props.map((b) => ({ x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2 })),
     ...pois, ...lights, ...(def.pickups || []), ...nodes,
+    // Cobertura pequena (ponto de ônibus/bonde, toldo, banca) é um marco no chão, mesmo com peças finas. Cobertura grande (viaduto) não.
+    ...covers.filter((c) => (c.x1 - c.x0) * (c.z1 - c.z0) <= 12).map((c) => ({ x: (c.x0 + c.x1) / 2, z: (c.z0 + c.z1) / 2 })),
   ];
 
   // Grade

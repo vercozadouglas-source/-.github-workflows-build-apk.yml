@@ -1,5 +1,5 @@
 import { ST_NPCS } from '../../npc/index.js';
-import { S, building, bench, lamp, tree, bin, crate, rail } from '../props.js';
+import { S, building, bench, lamp, tree, bin, crate, rail, busStop, planter, payphone, trashBag, dumpster, vendorCart } from '../props.js';
 
 // Região 3: Santa Teresa, inspirada no Largo do Guimarães (bonde, casarões, ladeiras de paralelepípedo, mirante).
 // Fica acima da Lapa: chega-se a pé, subindo pela ladeira aberta no alto da escadaria.
@@ -60,6 +60,12 @@ const largo = {
     tree(b, 15, 6, BASE, 1.1);
     for (const [x, z] of [[-18, 9], [0, -10.5], [18, -10.5], [6, 9]]) lamp(b, x, z, BASE);
     bin(b, -5, -10.6, BASE);
+    // 11.4b: ponto do bonde coberto (também abriga da chuva), canteiro com árvore entre as ligações dos NPCs, orelhão.
+    busStop(b, -7.5, 9.7, '-z', BASE);
+    b.box('brick', -1.6, BASE, -5.6, -0.4, BASE + 0.45, -4.4);
+    tree(b, -1, -5, BASE + 0.45, 1.0);
+    payphone(b, -0.6, -8.2, BASE);
+    planter(b, 11.6, -9.4, BASE); planter(b, 13.2, -9.4, BASE);
   },
 };
 
@@ -87,6 +93,12 @@ const feirinha = {
     building(b, 'brick', 20, 12, 28, 32, 10, '-x', { door: false });
     for (const x of [-16, 3, 16]) lamp(b, x, 22.8, BASE);
     bin(b, -17.5, 22.8, BASE);
+    // 11.4b: fundo leste da feira, onde sobra o que não vendeu (a "xepa" do 11.5 vai ficar aqui): caixotes, sacos, contêiner, carrinho guardado.
+    for (const [x, z] of [[15, 13.4], [16.1, 13.4]]) crate(b, x, z, BASE, 0.7);
+    crate(b, 15.5, 13.4, BASE + 0.7, 0.6);
+    vendorCart(b, 11.5, 15.2, false, BASE);
+    dumpster(b, 18.8, 15.8, false, BASE);
+    trashBag(b, 18.2, 13.6, BASE); trashBag(b, 18.7, 13.4, BASE, 0.8); trashBag(b, 13.6, 13.4, BASE, 0.9);
   },
 };
 
@@ -106,6 +118,9 @@ const ladeira = {
     }
     building(b, 'plasterB', 20, -20, 28, -12, 9, '+x', { y0: BASE, door: false });   // fecha a esquina do largo
     for (const x of [27, 39]) lamp(b, x, -3.6, ladY(x));
+    // 11.4b: a ladeira é estreita: uma lixeira e um vaso, encostados no casario do lado sul (fora do caminho e da pochete)
+    bin(b, 28.5, 3.4, ladY(28.5));
+    planter(b, 42.5, 3.4, ladY(42.5));
   },
 };
 
@@ -126,6 +141,9 @@ const mirante = {
     building(b, 'plasterY', 52, 12, 62, 20, 7, '-z', { y0: Y });
     building(b, 'brick', 68, -20, 76, -12, 6, '-x', { y0: Y, door: false });
     bench(b, 66, 3, false, Y);
+    // 11.4b: banco virado para a vista e vasos junto ao caminho do mirante (a ligação com a varanda fica livre)
+    bench(b, 54.5, 3.6, true, Y);
+    planter(b, 53.2, -3.2, Y); planter(b, 55.2, -3.2, Y);
     tree(b, 63, 8, Y, 1.0);
     lamp(b, 56, 10.5, Y); lamp(b, 68.5, -9, Y);
     // A cidade lá embaixo (só vista, sem colisão): quarteirões em grade, alturas variadas, mais altos ao longe.
@@ -176,6 +194,11 @@ export const SANTA_TERESA = {
     { id: 'st-papelao-1', item: 'papelao', x: 11.2, y: BASE, z: 22.4, respawnH: 6 },
     { id: 'st-papelao-2', item: 'papelao', x: -9, y: BASE, z: 22.4, respawnH: 6 },
     { id: 'st-pano-1', item: 'pano', x: 64, y: MIRANTE_Y, z: -10.6, respawnH: 18 },
+    // 11.4b: recicláveis junto do lixo novo (fundo da feira, ladeira, largo). Comida não muda: Santa Teresa já está abaixo do consumo.
+    { id: 'st-papelao-3', item: 'papelao', x: 17, y: BASE, z: 14.2, respawnH: 8 },
+    { id: 'st-garrafa-3', item: 'garrafa_vazia', x: 13.2, y: BASE, z: 13.6, respawnH: 8 },
+    { id: 'st-garrafa-4', item: 'garrafa_vazia', x: 28.8, y: BASE + 0.15 * 5, z: 3.2, respawnH: 16 },
+    { id: 'st-papelao-4', item: 'papelao', x: 12.4, y: BASE, z: -10.3, respawnH: 16 },
     // Da missão "A pochete da feira" (10.3): aparece uma vez só, no meio da ladeira.
     { id: 'st-pochete', item: 'pochete', x: 35.5, y: 3.2, z: 2.6, respawnH: 1e7 },
   ],
