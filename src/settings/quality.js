@@ -1,9 +1,12 @@
 // Presets de qualidade: resolução interna e distância de renderização.
 // Sombras e antialiasing ficam desligados em todos por enquanto.
+// npcNear: "objetos ativos" — até que distância os NPCs andam de verdade (além disso, modo abstrato).
+import { setNpcNear } from '../npc/npcs.js';
+
 export const PRESETS = {
-  baixo: { label: 'baixo', pixelRatio: () => 0.75, far: 45 },
-  medio: { label: 'médio', pixelRatio: () => 1, far: 70 },
-  alto:  { label: 'alto',  pixelRatio: () => Math.min(window.devicePixelRatio || 1, 2), far: 110 },
+  baixo: { label: 'baixo', pixelRatio: () => 0.75, far: 45, npcNear: 30 },
+  medio: { label: 'médio', pixelRatio: () => 1, far: 70, npcNear: 45 },
+  alto:  { label: 'alto',  pixelRatio: () => Math.min(window.devicePixelRatio || 1, 2), far: 110, npcNear: 60 },
 };
 export const ORDER = ['baixo', 'medio', 'alto'];
 
@@ -13,5 +16,6 @@ export function applyQuality(name, { renderer, camera, scene }) {
   camera.far = q.far;
   camera.updateProjectionMatrix();
   if (scene.fog) { scene.fog.near = q.far * 0.35; scene.fog.far = q.far; }
+  setNpcNear(q.npcNear);
   return q;
 }

@@ -12,6 +12,8 @@ Atualizar a cada etapa concluída.
 - Etapa 7 (interface, áudio e salvamento): **implementada e testada em emulação** (34 testes unitários + salvar/recarregar/continuar/apagar no navegador em 4 tamanhos de tela). Áudio **provisório** (sintetizado). **Falta testar no celular.**
 - Etapa 8 (ritmo do tempo e balanceamento): ritmo padrão passou a **1,5 min de jogo por segundo real** (dia = 16 min reais); o original (1 min/s) segue disponível em Configurações.
   **Implementado e testado em emulação** (36 testes + regressão das etapas 3-7). **Falta jogar no celular para confirmar o equilíbrio.**
+- Etapa 9 (otimização e validação): APK de teste com Capacitor 8 compilado no GitHub Actions e publicado no Release `teste-android`;
+  validação em emulação (estabilidade longa, perda de contexto gráfico, arquivos do APK sem internet); otimizações medidas. **Falta o teste no celular (roteiro em `docs/TESTE_ANDROID.md`).**
 - Numeração nova das etapas (definida pelo usuário): 8 ritmo e balanceamento · 9 otimização e validação (testes técnicos, FPS, estabilidade, Android, offline) · 10 expansão.
 
 ## Decisões (etapa 1)
@@ -73,6 +75,13 @@ Atualizar a cada etapa concluída.
 - `src/settings/settings.js`, `quality.js`: configurações em localStorage, presets baixo/médio/alto
 - `src/ui/perfOverlay.js`: FPS, ms/frame (média, p95, pior), draw calls, memória, GPU, aparelho; botão "Copiar relatório"
 - `src/ui/orientation.js`: tela cheia + trava em paisagem no toque de "Começar"
+- `capacitor.config.json`, `android/`: projeto Android (Capacitor 8.7). `MainActivity.java`: tela cheia imersiva e tela sempre ligada;
+  `AndroidManifest.xml`: horizontal (`sensorLandscape`); ícone e abertura próprios; `app/teste-debug.keystore`: chave de TESTE fixa (não é segredo)
+  para cada APK novo instalar por cima sem apagar o save; `versionCode` = número da compilação no Actions.
+- `scripts/build-web.mjs` (`npm run build:web`): monta `www/` só com o que o jogo usa (78 arquivos, 1,9 MB) e falha se achar endereço externo.
+- `.github/workflows/somaisum-apk.yml`: testes → `www/` → `cap sync` → `assembleDebug` → artefato + Release `teste-android` (link fixo). O `build-apk.yml` é de outro projeto e não foi mexido.
+- `assets/icon/`: ícone provisório (pessoa sentada na escadaria sob um poste), SVG + PNG.
+- `docs/TESTE_ANDROID.md`: roteiro de teste no celular.
 - `vendor/three/`: Three.js r187 (MIT) em arquivo único; como foi gerado está em `vendor/LEIA-ME.txt`
 
 ## Implementado
@@ -151,6 +160,14 @@ Atualizar a cada etapa concluída.
     (100 m ≈ 53 s reais = 53 min de jogo no original, 79 min no 1,5: sede −5,3 → −7,9, fome −3,5 → −5,3). A observar no teste no celular.
   - Em tempo real (não mudam): avisos e mensagens na tela, salvamento automático a cada 60 s, velocidade do jogador.
   - Configurações: "Ritmo do tempo: 1,5 min por segundo / 1 min por segundo (original)"; vale na hora e fica guardado.
+- Android e estabilidade (etapa 9):
+  - Botão voltar (plugin `@capacitor/app`): fecha diálogo/configurações/mochila/conversa; no jogo abre as configurações (pausa); no menu minimiza o app.
+  - Perda do contexto gráfico (o Android pode descartar ao ir para o fundo): salva na hora, aviso "Recuperando a tela do jogo…" com o jogo pausado,
+    recupera sozinho (texturas voltam); se não voltar em 4 s, botão "Recarregar" e o "Continuar" retoma.
+  - Aparelho sem WebGL2: mensagem explicando como atualizar o Android System WebView, em vez de travar.
+  - Qualidade ganhou "objetos ativos": distância em que os NPCs andam de verdade (baixo 30 m, médio 45 m, alto 60 m).
+  - Otimizações medidas: bonecos dos NPCs com uma malha por parte móvel e cor por vértice (6 desenhos por boneco em vez de ~12);
+    itens no mundo numa malha instanciada (1 desenho em vez de 1 por item). Resultado na tabela de emulação (etapa 9).
 - Interface reorganizada: botões Mochila e Opções (qualidade/desempenho) no canto superior direito.
 - Andar (1,9 m/s) e correr (3,9 m/s, joystick no limite ou Shift), olhar com pitch limitado a ±85°.
 - Colisão com paredes (desliza), sobe e desce degraus/meio-fio, cai de bordas.
@@ -213,6 +230,14 @@ Atualizar a cada etapa concluída.
   - Navegador: 4 s reais = 6,02 min de jogo no 1,5 e 4,02 no original; o botão troca na hora, grava e o ritmo continua depois de recarregar
     (860x400, 836x323, 640x360). Regressão das etapas 3-7 (percurso, sobrevivência, conversas, missão A e B, salvar/apagar): passam. 0 erros, 0 externas.
 
+- Etapa 9 (13/12/2026):
+  - Teste longo (8 min reais, 12 dias de jogo, 51 ciclos andando/correndo por todos os setores, 12 ciclos salvar → menu → continuar):
+    memória JS estável (8-15 MB, sem crescer), 99 geometrias, 12 texturas, 145 objetos de cena e 3 nomes de NPC do começo ao fim. 0 erros.
+    FPS (SwiftShader) 60 na maior parte; quedas para 15-40 sempre olhando a escadaria de perto (preenchimento de pixels na GPU por software; conferir no celular).
+  - Perda de contexto simulada (`WEBGL_lose_context`): salvou, mostrou o aviso, recuperou com texturas; perda sem volta: ofereceu recarregar e o "Continuar" retomou.
+  - `www/` (só os arquivos do APK) rodado no navegador offline: missão completa e salvar/continuar funcionam; conferência offline sem endereços externos.
+  - Regressão completa (etapas 3-8) com 0 erros. Corrigido durante a etapa: erro de shader nos itens instanciados (cor por instância é vec4 no Three r187).
+
 ## Medições em emulação (não representam celular)
 Chromium headless, GPU por software (SwiftShader, Vulkan), CPU Xeon 2,1 GHz 4 núcleos, janela 860x400, dpr 1.
 Caminhando e girando na praça por 12 s (todos os 6 setores visíveis):
@@ -239,6 +264,12 @@ Caminhando e girando na praça por 12 s (todos os 6 setores visíveis):
 | 7 (com áudio) | médio | 860x400 | 59,2 | 16,9 | 16,8 | 55 | 5.234 | 11 MB |
 | 7 (com áudio) | alto (= médio com dpr 1) | 860x400 | 58,5 | 17,1 | 16,8 | 45 | 5.198 | 11 MB |
 | 7 (com áudio) | alto, mirante (vista geral) | 860x400 | 47,9 | — | 33,4 | 66 | 4.838 | — |
+| 9 (NPCs e itens agrupados) | baixo | 645x300 | 60,0 | 16,7 | 16,8 | 42 | 4.610 | 12 MB |
+| 9 (NPCs e itens agrupados) | médio | 860x400 | 59,1 | 16,9 | 16,8 | 45 | 4.658 | 12 MB |
+| 9 (NPCs e itens agrupados) | alto (= médio com dpr 1) | 860x400 | 60,0 | 16,7 | 16,7 | 37 | 4.490 | 12 MB |
+| 9 (NPCs e itens agrupados) | alto, mirante (vista geral) | 860x400 | 53,3 | — | 33,4 | 63 | 5.138 | — |
+
+Etapa 9: draw calls no médio 55 → 45 (−18%); a estimativa inicial (30-35) não se confirmou: o resto é o cenário (malhas por material por setor) e os NPCs.
 
 Leitura: geometria leve (≤ 45 draw calls, ~5 mil triângulos). Os frames de 33 ms vêm da GPU por software;
 no celular o gargalo provável é a resolução (preenchimento de pixels), que o preset controla.
@@ -275,6 +306,6 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 ## Próximos passos
 1. Jogar no celular no ritmo 1,5 e comparar com o original (fome/sede ao andar, tempo para a missão do 1º dia, NPCs andando a 1,73 m/s);
    testar também conversas, missão, menu, salvar/fechar o app/continuar, apagar, som e FPS com NPCs visíveis.
-2. Etapa 9: otimização e validação (APK com Capacitor/WebView local, testes técnicos, FPS, estabilidade, compatibilidade Android, offline).
+2. Etapa 9 no celular: instalar o APK do Release `teste-android` e seguir `docs/TESTE_ANDROID.md`; registrar FPS por qualidade, calor e bateria; corrigir o que aparecer.
 3. Etapa 10: expansão (regiões, personagens, histórias, atividades).
 4. Etapa de arte (pedido do usuário, depois da parte jogável): personagens com formas arredondadas e rosto simples; depois avaliar modelos .glb locais. Medir FPS a cada passo.

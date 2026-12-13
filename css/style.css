@@ -181,6 +181,9 @@ body:not(.playing) :is(#hud, #clock, #needs, #objective, #msg, #action, #npc-lab
 .card li { margin: 4px 0; }
 .small { font-size: 13px; color: #a8998a; }
 
+#fatal { position: fixed; inset: 0; z-index: 11; display: flex; align-items: center; justify-content: center; background: rgba(14,11,9,.94); padding: 24px; text-align: center; }
+#fatal[hidden] { display: none; }
+#fatal p { color: #d9cdbd; }
 #rotate { display: none; z-index: 10; font-size: 20px; text-align: center; background: #14110f; }
 @media (orientation: portrait) and (max-width: 900px) { #rotate { display: flex; } }
 

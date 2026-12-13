@@ -41,7 +41,7 @@ export function createPerfOverlay({ panel, text, copyBtn, renderer, getQuality, 
   }
 
   copyBtn.addEventListener('click', async () => {
-    const txt = 'Só Mais Um — etapa 3 (região Lapa) — medição\nAparelho/condições: (preencher)\n' + report();
+    const txt = 'Só Mais Um — medição de desempenho\nAparelho/condições: (preencher)\n' + report();
     try {
       await navigator.clipboard.writeText(txt);
       copyBtn.textContent = 'Copiado';

@@ -8,7 +8,8 @@ import { createRelationship } from './relationship.js';
 // Velocidade no ritmo original (1 min de jogo/s). Escala com o ritmo para o NPC gastar os mesmos MINUTOS DE JOGO
 // num trajeto: chega nos lugares da agenda na mesma hora e as rondas (spots/every) continuam com tempo parado no lugar.
 const SPEED = 1.15;      // m/s em 1 min/s
-const NEAR = 45;         // até aqui o NPC anda de verdade
+let NEAR = 45;           // até aqui o NPC anda de verdade (muda com a qualidade: "objetos ativos")
+export function setNpcNear(m) { NEAR = m; }
 export const NPC_RADIUS = 0.3;
 
 /** Garante o estado salvável de cada NPC (confiança/memória/posição) dentro de `state.npcs`. */

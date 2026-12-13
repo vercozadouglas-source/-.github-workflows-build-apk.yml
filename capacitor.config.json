@@ -1,0 +1,8 @@
+{
+  "appId": "com.somaisum.jogo",
+  "appName": "Só Mais Um",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#14110f"
+  }
+}

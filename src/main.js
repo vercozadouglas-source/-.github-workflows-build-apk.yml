@@ -24,7 +24,21 @@ const settings = loadSettings();
 setTimeRate(settings.timeRate);
 
 // Renderização
-const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: false, powerPreference: 'high-performance' });
+// O Three.js atual precisa de WebGL2. Sem ele, explica em vez de travar.
+function fatal(title, text, button) {
+  const f = $('fatal');
+  f.querySelector('h2').textContent = title; f.querySelector('p').textContent = text;
+  const b = f.querySelector('button'); b.hidden = !button; if (button) { b.textContent = button.label; b.onclick = button.run; }
+  f.hidden = false;
+}
+let renderer;
+try {
+  if (!document.createElement('canvas').getContext('webgl2')) throw new Error('sem WebGL2');
+  renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: false, powerPreference: 'high-performance' });
+} catch (e) {
+  fatal('Este aparelho não consegue mostrar o jogo', 'O jogo precisa de gráficos 3D (WebGL2), que este aparelho ou navegador não oferece. Atualize o "Android System WebView" (ou o Chrome) pela Play Store e abra de novo.');
+  throw e;
+}
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 70);
 
 // Mundo
@@ -48,7 +62,7 @@ initKeyboard(actions);
 const audio = createAudio(settings);
 let playing = false;
 const settingsPanel = $('settings');
-const game = createGameplay({ $, world, scene, player, actions, camera, sfx: (n) => audio.sfx(n), extraPause: () => !settingsPanel.hidden });
+const game = createGameplay({ $, world, scene, player, actions, camera, sfx: (n) => audio.sfx(n), extraPause: () => !settingsPanel.hidden || !$('fatal').hidden });
 const dialog = createDialog($('dialog'));
 
 // Configurações (no menu e no jogo)
@@ -118,6 +132,22 @@ addEventListener('visibilitychange', () => {
 });
 addEventListener('pagehide', () => save());
 
+// O Android pode descartar a parte gráfica quando o app vai para o fundo. Salva na hora e tenta recuperar;
+// se não voltar em 4 s, oferece recarregar (o "Continuar" do menu retoma do ponto salvo).
+let lostTimer = 0;
+renderer.domElement.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  save();
+  fatal('Recuperando a tela do jogo…', 'O sistema interrompeu os gráficos. Seu progresso foi salvo.');
+  clearTimeout(lostTimer);
+  lostTimer = setTimeout(() => fatal('A tela do jogo não voltou', 'Seu progresso foi salvo. Recarregue e toque em "Continuar" no menu.', { label: 'Recarregar', run: () => location.reload() }), 4000);
+});
+renderer.domElement.addEventListener('webglcontextrestored', () => {
+  clearTimeout(lostTimer);
+  $('fatal').hidden = true;
+  setQuality(settings.quality, false); resize();
+});
+
 // Menu inicial
 const menu = $('menu'), btnContinue = $('btn-continue');
 let menuT = 0;
@@ -175,6 +205,17 @@ $('btn-erase').addEventListener('click', async () => {
     button: 'Ok' });
 });
 refreshMenu();
+
+// Botão voltar do Android (só no APK): fecha o que estiver aberto; no jogo abre as configurações (pausa);
+// no menu, minimiza o app (não fecha, não perde nada).
+const CapApp = window.Capacitor?.Plugins?.App;
+CapApp?.addListener('backButton', () => {
+  const dlg = $('dialog');
+  if (!dlg.hidden) { const c = dlg.querySelector('.cancel'); if (!c.hidden) c.click(); return; }
+  if (!settingsPanel.hidden) { settingsPanel.hidden = true; return; }
+  if (playing) { if (!game.back()) openSettings(true); return; }
+  CapApp.minimizeApp();
+});
 
 // Câmera do menu: passeio lento pela praça, olhando a escadaria.
 function menuCamera(dt) {

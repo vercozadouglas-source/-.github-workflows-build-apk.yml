@@ -195,6 +195,12 @@ export function createGameplay({ $, world, scene, player, actions, camera, sfx =
         hud.setObjective(o);
       }
     },
+    /** Botão voltar: fecha mochila ou conversa. true se fechou algo. */
+    back() {
+      if (bag.open) { bag.close(); return true; }
+      if (talk.open) { endTalk(); return true; }
+      return false;
+    },
     /** Ponto seguro para salvar (pés no chão). */
     safePoint() { return { ...safe }; },
     /** true uma vez depois de algo importante (dormiu, desmaiou, missão avançou): hora de salvar. */
