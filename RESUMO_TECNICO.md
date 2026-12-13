@@ -33,7 +33,7 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 | 11.2b Clima / chuva de dia | 95fcc87 | sim | sim | **não** | plano e números aprovados |
 | 11.2c Chuva visível | b91ab05 | sim | sim | **não** | pacote liberado |
 | 11.3 Pássaros e aviões | 7adacf7 | sim | sim | **não** | pacote liberado |
-| 11.4 Preenchimento do mapa | — | não | — | — | **próximo**: proposta por região antes de código |
+| 11.4 Preenchimento do mapa | — | não | — | — | **proposta entregue, aguardando aprovação** (`docs/PROPOSTA_11.4.md`); nada construído |
 | 11.5-11.10 | — | não | — | — | planejados (`docs/AUDITORIA_11.0.md`) |
 
 ### Etapa 10 (10.1-10.4): situação real
@@ -50,12 +50,23 @@ headless com GPU por software (não substitui celular) · **validado no celular*
   3) dinheiro como valor + comprador de recicláveis, números antes do código: sim (planejado, 11.5/11.10);
   4) personagens = alternativa A, em código, prontos para GLB (contrato em `docs/ARQUITETURA_PERSONAGENS.md`; **planejado** para 11.9a, nada construído).
 - **A Etapa 11 não está só na 11.1a**: 11.1 (a-d), 11.2 (a-c) e 11.3 estão implementadas e testadas em emulação. Nenhuma foi vista no celular.
-- Em andamento: nada com código pendente. Próximo: 11.4 (proposta por região com mapa e capturas, para aprovar antes de construir).
+- Em andamento: 11.4, proposta entregue (`docs/PROPOSTA_11.4.md`, mapas e capturas em `docs/proposta_11.4/`, auditoria `scripts/audit-map.mjs` + `scripts/audit-map-draw.py`). Aguarda 3 decisões: preenchimento por região, reduzir comida grátis já no 11.4 (Lapa ≈ 261 de fome/dia no chão, 3,1× o consumo de ≈ 83), sem expansão do mapa agora.
 - Pedido de material aberto: medição de linha de base no Galaxy A32 (opcional; ver auditoria).
 - Cena antes/depois de cada pacote: `docs/CENA_ATUAL.md`. Referência de personagens: `docs/etapa11_personagens/` (só referência; protocolo v1.1).
 
 ### Regressão (estado atual do código, commit 7adacf7)
-- Regressão completa forçada (`node scripts/test-runner.mjs --all --jobs=3`) **em execução** neste momento; resultado entra no próximo commit.
+- Regressão completa forçada (`node scripts/test-runner.mjs --all --jobs=3`, 13/12/2026, 499 s): **26 aprovados, 0 falhas, 0 pulados**.
+
+| Categoria | unidade | navegador (e2e) | resultado |
+|---|---|---|---|
+| Críticas | survival, save, clock (20 testes) | ctxtest, flow, savetest | 4/4 |
+| Compatibilidade de saves | saveCompat (2) | savecompat | 2/2 |
+| NPCs e missões | npc, missions, santaTeresa (24) | npcflow, missionflow A, missionflow B, **st103 A**, **st103 B** | 6/6 |
+| Sistemas do mundo | regions, activities (16) | regiontest, sttest, stloop, st104, ratetest | 6/6 |
+| Céu, luz e clima 11.1-11.3 | daylight, clouds, weather, skyLife (25) | daylight, sky, citylights, clouds, weather, rainfx, skylife | 8/8 |
+
+- Etapa 10.3, os dois caminhos da missão da pochete: e2e **st103 A** (devolver a pochete pela Neide) e **st103 B** (pelo Seu Tião) passaram; testes de unidade "Missão da pochete: caminho A" e "caminho B" passaram (`npm test` 87/87).
+- Emulação (Chromium headless, GPU por software): **não substitui teste no celular**. FPS impressos pelos testes rodam em paralelo e não são medição.
 
 ### Build e Android
 - Build web (`npm run build:web`, 13/12/2026, commit 7adacf7): `www/` com 100 arquivos, 2,1 MB; conferência offline: nenhum endereço externo.
@@ -689,7 +700,7 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - `file://` não funciona (módulos ES exigem HTTP); no APK (Capacitor) não será problema.
 
 ## Próximos passos
-1. **11.4 (preenchimento do mapa)**: proposta por região com mapa e capturas dos espaços vazios, para aprovação antes de construir.
+1. **11.4 (preenchimento do mapa)**: proposta entregue em `docs/PROPOSTA_11.4.md`; construir 11.4a (Lapa) e 11.4b (Santa Teresa e Méier) só após aprovação.
 2. Depois, na ordem da auditoria: 11.10 + 11.5 (documento de economia com números antes do código) → 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos).
 3. **Validação no celular (pendente, depende do usuário pedir o APK)**: gerar APK novo (workflow manual) com o código atual e jogar o roteiro:
    Etapa 10 (Santa Teresa, pochete A e B, atividades, Méier, viagens, salvar/continuar) e Etapa 11 (luz do dia à noite, Lua, postes,
