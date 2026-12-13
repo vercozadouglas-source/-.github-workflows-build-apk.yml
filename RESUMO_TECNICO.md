@@ -17,6 +17,8 @@ Atualizar a cada etapa concluída.
 - Etapa 10 (expansão), em fatias. **10.1 (várias regiões) implementada e testada em emulação**; falta testar no celular.
   Segunda região escolhida pelo usuário: **Méier** (rua de prédios). Na 10.1 o Méier é só um trecho de rua PROVISÓRIO para testar a troca;
   conteúdo (NPCs, itens, água, abrigo) é a 10.2. Depois: 10.3 pessoas e histórias, 10.4 atividades.
+- Etapa 11 (evolução visual, ambiental e mecânica): especificação registrada em `docs/Etapa_11_SO_MAIS_UM_v1.pdf`. **Não iniciada** (só depois da Etapa 10 validada e autorizada).
+- APK: desde a 10.1 o workflow só roda manualmente (marcos de validação); a validação do dia a dia é pela versão HTML (artifact).
 - Numeração nova das etapas (definida pelo usuário): 8 ritmo e balanceamento · 9 otimização e validação (testes técnicos, FPS, estabilidade, Android, offline) · 10 expansão.
 
 ## Decisões (etapa 1)

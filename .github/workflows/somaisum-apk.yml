@@ -2,25 +2,10 @@ name: Só Mais Um — APK de teste
 
 # Compila o APK de teste do jogo e publica no Release "teste-android" (link fixo para baixar no celular).
 # Separado do build-apk.yml, que é de outro projeto.
+# Só roda quando pedido (aba Actions → "Run workflow"): o APK é gerado em marcos de validação,
+# não a cada alteração (documento da Etapa 11, docs/Etapa_11_SO_MAIS_UM_v1.pdf).
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/admiring-carson-k8qd2l, main]
-    paths:
-      - index.html
-      - css/**
-      - src/**
-      - vendor/**
-      - assets/textures/**
-      - assets/portraits/**
-      - assets/icon/**
-      - android/**
-      - scripts/**
-      - tests/**
-      - package.json
-      - package-lock.json
-      - capacitor.config.json
-      - .github/workflows/somaisum-apk.yml
 
 permissions:
   contents: write

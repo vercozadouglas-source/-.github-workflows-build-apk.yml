@@ -66,6 +66,7 @@ Outras regiões, combate elaborado, clima avançado, economia complexa, ciclo di
 - Para mudança grande, apresentar o plano e esperar aprovação antes de codar.
 - Não reescrever módulos estáveis sem motivo técnico. Se precisar refatorar, explicar impacto antes.
 - Testar a cada etapa, no celular. Commit a cada passo que funcionar.
+- Validação rápida pela versão HTML offline (artifact). APK só em marcos de validação (workflow manual).
 - Não declarar pronto o que não foi implementado e testado. Diferenciar: implementado, parcial, planejado, não testado.
 - Manter `RESUMO_TECNICO.md` atualizado: arquitetura, arquivos principais, funcionalidades prontas, problemas conhecidos, próximos passos.
 
@@ -80,7 +81,9 @@ Outras regiões, combate elaborado, clima avançado, economia complexa, ciclo di
 7. Interface, áudio e salvamento
 8. Ritmo do tempo e balanceamento (padrão 1,5 min de jogo por segundo real; o ritmo original, 1 min/s, continua nas configurações. Nenhum sistema é removido ou simplificado para isso)
 9. Otimização e validação (testes técnicos, FPS, estabilidade, compatibilidade Android, funcionamento offline; empacotamento APK)
-10. Expansão (novas regiões, personagens, histórias, atividades e conteúdos)
+10. Expansão, em fatias: 10.1 várias regiões · 10.2 Santa Teresa / Largo do Guimarães · 10.3 pessoas e histórias · 10.4 atividades
+11. Evolução visual, ambiental e mecânica: especificação em `docs/Etapa_11_SO_MAIS_UM_v1.pdf` (backlog oficial).
+    **Não iniciar** antes de a Etapa 10 estar concluída, validada e de haver autorização explícita; começar pela auditoria 11.0.
 
 Começar pela etapa 1 e seguir em ordem. Etapas 1 a 9 implementadas; APK de teste rodou bem no celular (sem números de desempenho registrados ainda). Etapa 10 em fatias: 10.1 (várias regiões; 2ª região = Méier) implementada, falta testar no celular.
 
