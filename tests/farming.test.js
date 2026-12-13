@@ -94,7 +94,8 @@ test('11.5c: farming ganancioso por 7 dias na Lapa: ganho por dia com teto, comi
   assert.ok(s.needs.saude > 0);
 });
 
-test('11.5c: sobrevivência honesta (chão 3×/dia + 3 h de catação): vive 5 dias sem zerar a fome', () => {
+/** Jogador honesto: chão 3×/dia + 3 h de catação. `comeAbaixo` = fome em que a pessoa come (proativa 50; reativa, só depois do aviso, 35). */
+function honesto(comeAbaixo) {
   const s = setup(11);
   const food = createInteractables([], PICKUPS.filter((p) => fomeOf(p.item)));
   const recyc = createInteractables([], PICKUPS.filter((p) => !fomeOf(p.item)));
@@ -113,7 +114,7 @@ test('11.5c: sobrevivência honesta (chão 3×/dia + 3 h de catação): vive 5 d
         sellAll(s);
         if (s.needs.fome < 60) buy('cida', s, s.npcs.cida.rel.flags, 0);
       }
-      eat(s, 50);
+      eat(s, comeAbaixo);
       s.needs.sede = Math.max(s.needs.sede, 60);
       if (s.needs.fome < NEEDS.fome.warn) horasAviso++;
       minFome = Math.min(minFome, s.needs.fome);
@@ -122,8 +123,19 @@ test('11.5c: sobrevivência honesta (chão 3×/dia + 3 h de catação): vive 5 d
     sleepNight(s);
     s.time = d * 1440 + 8 * 60;
   }
-  console.log(`honesto 5 dias: saúde ${s.needs.saude.toFixed(0)} · fome mínima ${minFome.toFixed(0)} · horas com fome em aviso ${horasAviso} · saldo R$${(moneyOf(s) / 100).toFixed(2)}`);
+  console.log(`honesto (come abaixo de ${comeAbaixo}) 5 dias: saúde ${s.needs.saude.toFixed(0)} · fome mínima ${minFome.toFixed(0)} · horas com fome em aviso ${horasAviso} · saldo R$${(moneyOf(s) / 100).toFixed(2)}`);
+  return { s, minFome, horasAviso };
+}
+
+test('11.5c: honesto PROATIVO (come aos 50): vive 5 dias e nunca chega ao aviso (a comida do chão dá folga)', () => {
+  const { s, minFome } = honesto(50);
   assert.ok(s.needs.saude > 50, 'vive bem');
-  assert.ok(minFome > 0, 'nunca zera a fome');
-  // Registro (não é critério): quanto a fome apertou. Ver RESUMO, 11.5c.
+  assert.ok(minFome >= NEEDS.fome.warn, `mínima ${minFome}`);
+});
+
+test('11.5c: honesto REATIVO (só come depois do aviso): passa pelo aviso e nunca chega ao crítico', () => {
+  const { s, minFome, horasAviso } = honesto(35);
+  assert.ok(s.needs.saude > 50, 'vive bem');
+  assert.ok(horasAviso >= 1, `a fome aperta pelo menos uma vez (${horasAviso} h em aviso)`);
+  assert.ok(minFome > NEEDS.fome.crit, `nunca chega ao crítico (mínima ${minFome})`);
 });

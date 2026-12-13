@@ -95,7 +95,18 @@ export function createNpcSim(profiles, state) {
   /** Depois de carregar outro estado (save ou novo jogo): liga cada NPC ao seu estado novo. */
   function rebind() {
     initNpcState(state, profiles);
-    for (const e of list) { e.s = state.npcs[e.id]; e.slot = slotAt(e.profile.agenda, state.time); e.path = []; e.moving = false; }
+    for (const e of list) {
+      e.s = state.npcs[e.id]; e.slot = slotAt(e.profile.agenda, state.time); e.path = []; e.moving = false;
+      // O save guarda o destino (`spot`) e a posição. Se foi salvo no meio de uma rota, retoma o caminho
+      // a partir de onde parou; antes ficava parado ali (e dormia na rua se fosse hora de dormir).
+      const { NODES, nearestNode, findPath } = navOf(e.profile);
+      const n = NODES[e.s.spot];
+      if (n && Math.hypot(n.x - e.s.x, n.z - e.s.z) > 0.5) {
+        const route = findPath(nearestNode(e.s.x, e.s.z), e.s.spot) || [e.s.spot];
+        e.path = route.map((id) => NODES[id]);
+        if (e.path.length > 1 && Math.hypot(e.path[0].x - e.s.x, e.path[0].z - e.s.z) < 0.5) e.path.shift();
+      }
+    }
   }
 
   /** Depois de um tempo fora da região (viagem): cada NPC já está no lugar que a agenda manda agora. */

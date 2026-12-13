@@ -152,3 +152,27 @@ test('ritmo: NPC perto do jogador leva os mesmos minutos de JOGO para cruzar a r
   assert.ok(a > 20 && a < 45, 'chega antes da próxima troca de lugar: ' + a.toFixed(1));
   assert.ok(Math.abs(a - b) < 0.5, `minutos de jogo: ${a.toFixed(1)} × ${b.toFixed(1)}`);
 });
+
+test('continuar um save salvo no meio da rota: o NPC retoma o caminho até o destino (não fica parado no meio)', () => {
+  const s = createState();
+  s.time = at(21);                                   // hora de ir dormir: Jorge vai para a cama
+  const sim = createNpcSim(LAPA_NPCS, s);
+  const j = sim.byId.jorge, dest = slotAt(jorge.agenda, s.time).spot;
+  // Como num save feito no meio da rota: destino já gravado, posição ainda longe dele
+  Object.assign(j.s, { spot: dest, x: -3.4, z: 14 });
+  const far = Math.hypot(NODES[dest].x - j.s.x, NODES[dest].z - j.s.z);
+  assert.ok(far > 20, 'cenário: longe do destino');
+  sim.rebind();
+  assert.ok(sim.byId.jorge.path.length > 0, 'rebind recalcula o caminho');
+  const player = { x: j.s.x, z: j.s.z + 3 };
+  for (let i = 0; i < 6000; i++) sim.update(0.1, player.x === j.s.x ? player : { x: j.s.x, z: j.s.z + 3 });
+  assert.ok(Math.hypot(NODES[dest].x - j.s.x, NODES[dest].z - j.s.z) < 0.5, 'chegou ao destino');
+});
+
+test('continuar um save com o NPC já no lugar: rebind não inventa caminho', () => {
+  const s = createState();
+  s.time = at(7);
+  const sim = createNpcSim(LAPA_NPCS, s);
+  sim.rebind();
+  for (const e of sim.list) assert.equal(e.path.length, 0, e.id);
+});
