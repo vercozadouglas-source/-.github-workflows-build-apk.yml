@@ -10,5 +10,5 @@ run() { local name="$*"; local log; log=$(timeout 600 node "$ROOT/tests/e2e/$1.c
   if [ $code -ne 0 ] || ! echo "$last" | grep -qE "erros: (nenhum|0 \[\])"; then echo "FALHOU  $name  ${last:-(sem resumo, código $code)}"; fail=1; echo "$log" > "$OUT/$1${2:-}.log"
   else echo "ok      $name  $(echo "$log" | grep -E "FPS|heap" | tail -1 | cut -c1-110)"; fi; }
 run flow; run npcflow; run missionflow A; run missionflow B; run savetest; run ratetest; run ctxtest
-run regiontest; run sttest; run stloop; run st103 A; run st103 B; run st104
+run regiontest; run sttest; run stloop; run st103 A; run st103 B; run st104; run daylight
 exit $fail

@@ -19,6 +19,7 @@ com GPU por software (SwiftShader). **Isso é emulação: não substitui o teste
 | stloop | 12 viagens Lapa ↔ Santa Teresa (memória) |
 | st103 A/B | missão "A pochete da feira" pelos dois caminhos; NPCs de Santa Teresa |
 | st104 | atividades: barraca, lixeiras, receitas, trocas de latinha |
+| daylight | ciclo de luz (11.1a): capturas em 8 horas na praça, mirante, FPS ao meio-dia e à noite |
 | layout, shots, offline, soak | telas em vários tamanhos, capturas, conferência offline, estabilidade longa (fora do `run.sh`) |
 
 Guardados no repositório na auditoria 11.0 (antes ficavam só na pasta temporária da sessão).

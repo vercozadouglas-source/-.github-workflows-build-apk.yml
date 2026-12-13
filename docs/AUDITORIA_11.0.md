@@ -111,5 +111,11 @@ do 11.6** (com bonecos de 6 draw calls, mais NPCs pesariam; o protocolo de perso
    da Lapa. Os números vêm num documento antes do código.
 4. **Personagens (11.9)**: boneco-base feito em código (sem asset externo), ou esperar um GLB?
 
+### Respostas do usuário (13/12/2026)
+1. Relógio: **sim**, tirar do HUD (entra no 11.1d).
+2. Chuva de dia muda o jogo de forma moderada: **sim** (11.2b).
+3. Dinheiro como valor no estado + comprador de recicláveis, números antes do código: **sim** (11.5).
+4. Personagens: pergunta explicada de novo (boneco feito em código × modelo GLB externo); resposta pendente, só é necessária no 11.9.
+
 ## 6. Proposta de início
 Começar pela **11.1a (ciclo de luz)**: não depende de decisão nem de material, não mexe em regras nem em save, e é a base dos pacotes seguintes.

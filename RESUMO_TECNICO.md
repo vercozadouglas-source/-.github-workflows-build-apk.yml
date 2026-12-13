@@ -23,7 +23,8 @@ Atualizar a cada etapa concluída.
   **Etapa 10 encerrada no código** (10.1-10.4). Falta a validação no celular; Etapa 11 aguarda autorização explícita.
 - Etapa 11 (evolução visual, ambiental e mecânica): especificação em `docs/Etapa_11_SO_MAIS_UM_v1.pdf`. **Autorizada pelo usuário (13/12/2026).**
   **11.0 (auditoria) feita**: `docs/AUDITORIA_11.0.md` (situação, achados, sequência em entregas pequenas, riscos, pedidos de material, decisões).
-  Nenhum pacote programado ainda; aguardando aprovação do plano. A Etapa 10 segue sem validação no celular (risco registrado).
+  Decisões do usuário: tirar o relógio (sim), chuva de dia com efeito moderado (sim), dinheiro + comprador de recicláveis (sim); personagens pendente.
+  **11.1a (ciclo de luz) implementada e testada em emulação**; falta ver no celular. A Etapa 10 segue sem validação no celular (risco registrado).
   Referência de personagens para a Etapa 11 (recebida durante a 10.4, só registrada): `docs/etapa11_personagens/`
   (prancha conceitual com 6 arquétipos, especificação, protocolo de execução v1.1 e protocolo de testes em escala progressiva:
   piloto com 1 NPC numa área real do mapa → aumento gradual → região completa e regressão). Não é modelo 3D: sem malha, rig nem animação.
@@ -85,6 +86,8 @@ Atualizar a cada etapa concluída.
 - `tests/activities.test.js`: atividades, trocas de latinha, receitas novas, save
 - `src/world/regions/meier.js`: Méier (etapa 10.1: rua com prédios e ponto de ônibus de volta; PROVISÓRIO)
 - `src/world/region.js`: `buildRegion` (monta UMA região, com cena própria) e `disposeRegion` (libera as malhas; texturas compartilhadas ficam)
+- `src/world/daylight.js`: luz do dia (11.1a): céu, neblina, luz ambiente e do Sol por hora do jogo (só números; `applyDaylight` em `region.js` aplica)
+- `tests/daylight.test.js`: ciclo contínuo, ordem de claridade, piso noturno, direção do Sol
 - `tests/e2e/`: 13 percursos no navegador (Playwright); `tests/e2e/run.sh` roda a regressão completa (emulação, não celular)
 - `tests/regions.test.js`: portais, ids únicos entre regiões, viagem, NPCs na volta, save com região
 - `src/save/save.js`: salvar/carregar/validar/apagar (localStorage, prefixo `somaisum.`); resumo "Dia 2 · 06:10 · Sob o viaduto"
@@ -266,6 +269,15 @@ Atualizar a cada etapa concluída.
   suco: sede +40, fome +15, ocupa um espaço só; a garrafa volta ao beber). Receitas aceitam `returns` (o que sobra).
 - Estado salvo: `state.world.atividades` (criado na hora; saves antigos funcionam).
 
+## Etapa 11.1a: ciclo de luz
+- Céu (fundo e neblina), luz ambiente (hemisférica) e luz direcional mudam continuamente com `state.time`, por 12 quadros-chave suavizados:
+  noite → primeira claridade (5h30) → amanhecer alaranjado (6h20) → manhã → meio-dia alto → tarde dourada → entardecer (17h25) →
+  avermelhado (18h20) → crepúsculo (19h10) → noite (20h30). Sol nasce a leste (+x), passa alto e se põe a oeste; à noite a luz vem do alto (luar).
+- Piso noturno de luz (0,78) para continuar jogável em tela pequena; ajustado depois das capturas (a primeira versão ficou escura demais).
+- Só depende da hora: igual em qualquer dia e nos dois ritmos; **não mexe em fome, sede, energia nem no save**. O menu mostra a praça numa tarde dourada fixa.
+- Custo: só troca de cores/intensidades quando o minuto de jogo muda; nenhuma luz, malha ou material novo.
+- Ainda não: Sol e Lua visíveis e fases (11.1b), postes/janelas acesas (11.1c), tirar o relógio (11.1d).
+
 ## Testes feitos
 - Chromium headless (Playwright), viewport 860x400 com toque emulado, GPU por software (SwiftShader):
   joystick + olhar com dois dedos ao mesmo tempo, subida da escada até y = 2,19 m, parada na parede do patamar e na parede oeste, aviso em retrato. Sem erros no console.
@@ -370,6 +382,14 @@ Atualizar a cada etapa concluída.
   - Regressão (percurso, conversas, missão da Lapa A e B, salvar/apagar, ritmo, perda de contexto, Méier, Santa Teresa, 12 viagens, missão da pochete A e B):
     0 erros. FPS emulação sem mudança (largo com 3 NPCs 60,0-60,2; praça da Lapa 60,0): atividades não acrescentam geometria.
 
+- Etapa 11.1a (13/12/2026):
+  - `npm test`: 62 testes (4 novos em `tests/daylight.test.js`: sem saltos de minuto em minuto em 2 dias, inclusive na virada; meio-dia > tarde >
+    entardecer > noite; piso noturno; amanhecer/entardecer quentes; Sol a leste de manhã, a oeste à tarde; independe do dia).
+  - Navegador (`tests/e2e/daylight.cjs`): capturas da praça da Lapa em 8 horas e do mirante ao entardecer e à noite. Brilho médio da imagem
+    (0-255): 6h20 87 · 9h 115 · 12h 124 · 15h30 112 · 17h25 86 · 18h20 54 · 19h10 32 · 23h 26 (era 22 antes do ajuste do piso).
+  - FPS emulação na praça: 59,7 ao meio-dia (45 draw calls), 60,0 à noite (42): sem custo mensurável.
+  - Regressão completa (`tests/e2e/run.sh`, 14 percursos): 0 erros.
+
 ## Medições em emulação (não representam celular)
 Chromium headless, GPU por software (SwiftShader, Vulkan), CPU Xeon 2,1 GHz 4 núcleos, janela 860x400, dpr 1.
 Caminhando e girando na praça por 12 s (todos os 6 setores visíveis):
@@ -417,7 +437,7 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 ## Problemas conhecidos
 - Texturas em baixa resolução e não seamless: emendas visíveis em pisos grandes.
 - Sem rampas/superfícies inclinadas (só caixas).
-- Iluminação fixa de fim de tarde; sem ciclo dia/noite (adiado).
+- Ciclo de luz contínuo (11.1a), mas ainda sem Sol/Lua visíveis, sem postes acesos e sem sombras.
 - Colisão testa todos os colisores a cada subpasso (lista única); se a região crescer muito, filtrar por setor.
 - Props sem variação: mesmas formas repetidas.
 - Itens no mundo são caixinhas coloridas (provisório), desenhadas juntas num só InstancedMesh (etapa 9).

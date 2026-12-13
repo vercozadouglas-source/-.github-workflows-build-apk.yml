@@ -4,7 +4,7 @@ import { initTouch } from './input/touch.js';
 import { initKeyboard } from './input/keyboard.js';
 import { createPlayer, updatePlayer } from './player/controller.js';
 import { createFpCamera } from './camera/fpCamera.js';
-import { buildRegion, disposeRegion } from './world/region.js';
+import { buildRegion, disposeRegion, applyDaylight } from './world/region.js';
 import { REGIONS, DEFAULT_REGION, regionDef } from './world/regions.js';
 import { createMaterials } from './world/textures.js';
 import { createSectorManager } from './world/sectorManager.js';
@@ -49,6 +49,7 @@ const mats = createMaterials('assets/textures/', (done, total, failed) => {
   status.textContent = failed ? `textura não carregou: ${failed}` : (done < total ? `texturas ${done}/${total}` : 'pronto');
 });
 let world = null, sectorMgr = null, game = null;
+const MENU_TIME = 16.6 * 60;   // o menu mostra a praça numa tarde dourada
 function useRegion(id) {
   const def = regionDef(id);
   if (world?.id === def.id) return world;
@@ -283,6 +284,7 @@ function frame(now) {
   }
   const entered = sectorMgr.update(dt, playing ? player.pos : camera.position, camera.far + 10);
   if (entered && playing) toast.show(entered.name);
+  applyDaylight(world, playing ? game.state.time : MENU_TIME);
   renderer.render(world.scene, camera);
   if (playing) perf.frame(dtMs, now);
 }

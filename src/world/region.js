@@ -1,15 +1,17 @@
 import * as THREE from 'three';
 import { createSectorBuilder } from './builder.js';
+import { daylightAt } from './daylight.js';
 export { LAPA } from './regions/lapa.js';
 
 // Monta UMA região (cena própria, colisores, setores, pontos de interesse). Só a região atual fica na memória:
 // ao viajar, a anterior é desmontada com disposeRegion. Os materiais/texturas (mats) são criados uma vez e compartilhados.
 export function buildRegion(def, mats) {
   const scene = new THREE.Scene();
-  const sky = 0xc8c2b8;                     // fim de tarde nublado (provisório; sem ciclo dia/noite)
-  scene.background = new THREE.Color(sky);
-  scene.fog = new THREE.Fog(sky, 25, 70);
-  scene.add(new THREE.HemisphereLight(0xe6ebef, 0x5b5046, 2.1));
+  // Céu e luz mudam com a hora do jogo (etapa 11.1a): applyDaylight a cada quadro. Valores iniciais = fim de tarde.
+  scene.background = new THREE.Color(0xc8c2b8);
+  scene.fog = new THREE.Fog(0xc8c2b8, 25, 70);
+  const hemi = new THREE.HemisphereLight(0xe6ebef, 0x5b5046, 2.1);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffe2bd, 1.9);
   sun.position.set(-30, 40, 20);
   scene.add(sun);
@@ -33,7 +35,20 @@ export function buildRegion(def, mats) {
     for (const c of col) colliders.push(c);
   }
   return { id: def.id, name: def.name, def, scene, colliders, sectors, spawn: def.spawn, wake: def.wake || def.spawn,
-    pois: allPois, pickups: def.pickups || [], npcs: def.npcs || [], mats };
+    pois: allPois, pickups: def.pickups || [], npcs: def.npcs || [], mats, lights: { hemi, sun }, lastLightMin: null };
+}
+
+/** Céu, neblina e luzes para a hora do jogo (minutos). Só recalcula quando o minuto muda (barato: algumas cores por quadro). */
+export function applyDaylight(world, minutes) {
+  const m = Math.floor(minutes);
+  if (world.lastLightMin === m) return;
+  world.lastLightMin = m;
+  const L = daylightAt(minutes), { hemi, sun } = world.lights;
+  world.scene.background.setHex(L.sky);
+  world.scene.fog.color.setHex(L.sky);
+  hemi.color.setHex(L.hemiSky); hemi.groundColor.setHex(L.hemiGround); hemi.intensity = L.hemi;
+  sun.color.setHex(L.sun); sun.intensity = L.sunI;
+  sun.position.set(L.dir[0] * 50, L.dir[1] * 50, L.dir[2] * 50);
 }
 
 /** Libera da placa de vídeo as malhas da região (os materiais compartilhados ficam). */
