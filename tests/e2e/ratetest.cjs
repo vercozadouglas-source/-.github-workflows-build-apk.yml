@@ -1,0 +1,37 @@
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path');
+const ROOT = process.argv[2];
+const W = +(process.argv[3] || 860), H = +(process.argv[4] || 400);
+const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.jpg':'image/jpeg', '.png':'image/png' };
+(async () => {
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: true, hasTouch: true });
+  await ctx.setOffline(true);
+  const errors = [], ext = [];
+  await ctx.route('**/*', r => { const u = new URL(r.request().url()); if (u.host !== 'jogo.local') { ext.push(u.href); return r.abort(); }
+    const p = path.join(ROOT, u.pathname); r.fulfill({ status: fs.existsSync(p)?200:404, contentType: TYPES[path.extname(p)], body: fs.existsSync(p)?fs.readFileSync(p):'' }); });
+  const page = await ctx.newPage();
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto('http://jogo.local/index.html');
+  await page.waitForFunction(() => document.getElementById('start-status').textContent === 'pronto', null, { timeout: 20000 });
+  await page.tap('#btn-new');
+  const t0 = await page.evaluate(() => SMU.game.state.time); await page.waitForTimeout(4000);
+  const t1 = await page.evaluate(() => SMU.game.state.time);
+  console.log('ritmo 1,5: 4 s reais =', (t1 - t0).toFixed(2), 'min de jogo');
+  await page.tap('#btn-opts'); await page.waitForTimeout(200);
+  console.log('botão:', await page.evaluate(() => document.getElementById('btn-rate').textContent));
+  await page.screenshot({ path: `r-${W}-config.png` });
+  await page.tap('#btn-rate'); await page.waitForTimeout(100);
+  console.log('depois do toque:', await page.evaluate(() => document.getElementById('btn-rate').textContent), '| salvo:', await page.evaluate(() => JSON.parse(localStorage.getItem('somaisum.settings.v1')).timeRate));
+  await page.click('#settings [data-act=close]');
+  const t2 = await page.evaluate(() => SMU.game.state.time); await page.waitForTimeout(4000);
+  const t3 = await page.evaluate(() => SMU.game.state.time);
+  console.log('ritmo original: 4 s reais =', (t3 - t2).toFixed(2), 'min de jogo');
+  await page.reload(); await page.waitForFunction(() => document.getElementById('start-status').textContent === 'pronto');
+  await page.tap('#btn-continue'); await page.waitForTimeout(300);
+  const t4 = await page.evaluate(() => SMU.game.state.time); await page.waitForTimeout(4000);
+  console.log('após recarregar (deve manter o original):', ((await page.evaluate(() => SMU.game.state.time)) - t4).toFixed(2));
+  console.log('externas:', ext.length, 'erros:', errors.length ? errors : 'nenhum');
+  await browser.close();
+})();

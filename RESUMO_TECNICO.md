@@ -21,7 +21,9 @@ Atualizar a cada etapa concluída.
   **10.3 (pessoas e histórias: Seu Tião, Neide, Damião + missão "A pochete da feira") implementada e testada em emulação**; falta testar no celular.
   **10.4 (atividades: ajudar na feira, catar latinha/papelão, 2 receitas) implementada e testada em emulação**; falta testar no celular.
   **Etapa 10 encerrada no código** (10.1-10.4). Falta a validação no celular; Etapa 11 aguarda autorização explícita.
-- Etapa 11 (evolução visual, ambiental e mecânica): especificação registrada em `docs/Etapa_11_SO_MAIS_UM_v1.pdf`. **Não iniciada** (só depois da Etapa 10 validada e autorizada).
+- Etapa 11 (evolução visual, ambiental e mecânica): especificação em `docs/Etapa_11_SO_MAIS_UM_v1.pdf`. **Autorizada pelo usuário (13/12/2026).**
+  **11.0 (auditoria) feita**: `docs/AUDITORIA_11.0.md` (situação, achados, sequência em entregas pequenas, riscos, pedidos de material, decisões).
+  Nenhum pacote programado ainda; aguardando aprovação do plano. A Etapa 10 segue sem validação no celular (risco registrado).
   Referência de personagens para a Etapa 11 (recebida durante a 10.4, só registrada): `docs/etapa11_personagens/`
   (prancha conceitual com 6 arquétipos, especificação, protocolo de execução v1.1 e protocolo de testes em escala progressiva:
   piloto com 1 NPC numa área real do mapa → aumento gradual → região completa e regressão). Não é modelo 3D: sem malha, rig nem animação.
@@ -83,6 +85,7 @@ Atualizar a cada etapa concluída.
 - `tests/activities.test.js`: atividades, trocas de latinha, receitas novas, save
 - `src/world/regions/meier.js`: Méier (etapa 10.1: rua com prédios e ponto de ônibus de volta; PROVISÓRIO)
 - `src/world/region.js`: `buildRegion` (monta UMA região, com cena própria) e `disposeRegion` (libera as malhas; texturas compartilhadas ficam)
+- `tests/e2e/`: 13 percursos no navegador (Playwright); `tests/e2e/run.sh` roda a regressão completa (emulação, não celular)
 - `tests/regions.test.js`: portais, ids únicos entre regiões, viagem, NPCs na volta, save com região
 - `src/save/save.js`: salvar/carregar/validar/apagar (localStorage, prefixo `somaisum.`); resumo "Dia 2 · 06:10 · Sob o viaduto"
 - `src/audio/audio.js`: áudio PROVISÓRIO sintetizado com Web Audio (sem arquivos): ambiente por setor, carros ao longe, garoa, passos, sons de ação

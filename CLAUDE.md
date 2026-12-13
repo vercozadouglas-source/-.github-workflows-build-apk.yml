@@ -83,7 +83,8 @@ Outras regiões, combate elaborado, clima avançado, economia complexa, ciclo di
 9. Otimização e validação (testes técnicos, FPS, estabilidade, compatibilidade Android, funcionamento offline; empacotamento APK)
 10. Expansão, em fatias: 10.1 várias regiões · 10.2 Santa Teresa / Largo do Guimarães · 10.3 pessoas e histórias · 10.4 atividades
 11. Evolução visual, ambiental e mecânica: especificação em `docs/Etapa_11_SO_MAIS_UM_v1.pdf` (backlog oficial).
-    **Não iniciar** antes de a Etapa 10 estar concluída, validada e de haver autorização explícita; começar pela auditoria 11.0.
+    Autorizada em 13/12/2026. Auditoria 11.0 em `docs/AUDITORIA_11.0.md`; cada pacote só começa com o plano aprovado.
+    Regressão: `npm test` + `tests/e2e/run.sh` a cada entrega.
 
 Começar pela etapa 1 e seguir em ordem. Etapas 1 a 9 implementadas; APK de teste rodou bem no celular (sem números de desempenho registrados ainda). Etapa 10 em fatias: 10.1 (várias regiões; Méier provisório), 10.2 (Santa Teresa), 10.3 (pessoas e histórias) e 10.4 (atividades) implementadas: Etapa 10 encerrada no código, falta validar no celular. Referência de personagens para a Etapa 11 em `docs/etapa11_personagens/` (protocolo v1.1: piloto com 1 NPC no mapa real, depois escala progressiva).
 
