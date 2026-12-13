@@ -178,6 +178,7 @@ Hoje cada item tem um relógio próprio fixo (`respawnH`). Proposta, em duas cam
 - **Lixo de bar de madrugada**: só a garrafa da rua comercial ganhou janela; a latinha continua vindo das lixeiras (catar), que já
   rendem mais de manhã (10.4).
 - **Teste honesto**: o plano pedia que o jogador honesto passasse pela "fome em aviso" pelo menos uma vez. **Não passa** (fome mínima 50).
+  - **Resolvido em 13/12/2026:** o robô comia aos 50 (acima do aviso, 40). Com limiar 35 (come só depois do aviso): 12 h em aviso em 5 dias, mínima 35, saúde 100. Nenhum número do jogo mudou; o teste agora cobre as duas condutas (`tests/farming.test.js`).
   O teste registra o valor em vez de exigir; é um achado de balanço: só com o chão da Lapa e um pouco de catação a fome não aperta.
   Ajustar exige decisão do usuário (ex.: menos comida no chão ou fome mais rápida); nada foi mudado.
 - Correção encontrada pelo teste de lugares: a garrafa `st-garrafa-4` (11.4b) estava dentro da área de uma lixeira; foi para o lado (x 29,4).

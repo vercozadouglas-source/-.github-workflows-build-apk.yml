@@ -57,8 +57,8 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 - Pedido de material aberto: medição de linha de base no Galaxy A32 (opcional; ver auditoria).
 - Cena antes/depois de cada pacote: `docs/CENA_ATUAL.md`. Referência de personagens: `docs/etapa11_personagens/` (só referência; protocolo v1.1).
 
-### Regressão (estado atual do código, commit 61028e2)
-- Regressão completa forçada (`node scripts/test-runner.mjs --all --jobs=3`), 13/12/2026, sempre 0 falhas e 0 pulados: código da 11.3 26/26 (499 s); 11.4b, commit 59e4036, 26/26 (494 s, `npm test` 93/93); 11.5, commit 24cc6f0, 28/28 (`npm test` 104/104); 11.10, commit f38fb92, 29/29 (507 s, `npm test` 112/112); 11.9a P1, commit 7a9711c, 30/30 (510 s, `npm test` 116/116); **11.9a P4, commit 61028e2, 32/32 (508 s, `npm test` 120/120)**. A tabela abaixo é a da 11.9a P1.
+### Regressão (estado atual do código, commit 69cb15a)
+- Regressão completa forçada (`node scripts/test-runner.mjs --all --jobs=3`), 13/12/2026, sempre 0 falhas e 0 pulados: código da 11.3 26/26 (499 s); 11.4b, commit 59e4036, 26/26 (494 s, `npm test` 93/93); 11.5, commit 24cc6f0, 28/28 (`npm test` 104/104); 11.10, commit f38fb92, 29/29 (507 s, `npm test` 112/112); 11.9a P1, commit 7a9711c, 30/30 (510 s, `npm test` 116/116); 11.9a P4, commit 61028e2, 32/32 (508 s, `npm test` 120/120); **correções do `rebind()` e do teste de fome, commit 69cb15a, 32/32 (0 falhas, 0 pulados; `npm test` 123/123)**. A tabela abaixo é a da 11.9a P1.
 
 | Categoria | unidade | navegador (e2e) | resultado |
 |---|---|---|---|
@@ -502,8 +502,7 @@ headless com GPU por software (não substitui celular) · **validado no celular*
   saldo na mochila, pão comprado da Cida, troca esgotada, save com dinheiro). Categoria nova "economia" na regressão.
 - Farming ganancioso (7 dias, Lapa): R$ 2,76 no 1º dia e R$ 4,14-4,60 nos seguintes, saldo final R$ 24,23; comida grátis 119-184/dia (limite 208).
   A mochila de 8 espaços é o que segura o acúmulo.
-- **Achado (não corrigido, precisa de decisão)**: jogador honesto (só chão + 3 h de catação, 5 dias) fica com saúde 100, fome mínima 50 e
-  0 horas com fome em aviso. O plano previa passar pela faixa de aviso pelo menos uma vez; o teste registra o valor em vez de exigir.
+- **Achado do jogador honesto (resolvido em 13/12/2026, sem mudar números do jogo):** o robô do teste comia aos 50, acima do aviso (40), então nunca via o aviso. Medido com 3 limiares de comer (5 dias, só chão + 3 h de catação): come aos 50 → fome mínima 50, 0 h em aviso, saldo R$ 6,54; aos 40 → mínima 40, 0 h; aos 35 → mínima 35, **12 h em aviso**, saldo R$ 0,70; aos 30 → mínima 30, 25 h em aviso, saldo R$ 0,70. Saúde 100 em todos. Conclusão: a comida do chão dá folga a quem come cedo, mas quem espera o aviso passa por ele e nunca chega ao crítico (20); nada a rebalancear. O teste agora tem duas versões (proativo e reativo) em `tests/farming.test.js`.
 
 ## Etapa 11.9a P1: desenho dos NPCs separado do comportamento (feito, sem mudança visual)
 - `src/npc/npcView.js` foi removido. Agora: `src/npc/view/characterView.js` (diretor por região: posição no chão, nome flutuante, estado de animação), `animationState.js` (função pura: pose da simulação → postura + `talking`; fase do balanço pelo id), `looks.js` (leitura do `look` com padrões; `look.rig` escolhe o corpo, padrão `boxes`) e `rigs/boxes.js` (o boneco de caixas de antes, movido sem mudar).
@@ -769,12 +768,12 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - Props sem variação: mesmas formas repetidas. Peças da 11.4 também são caixas provisórias; cartazes são retângulos lisos (sem imagem).
 - Os dois cantos de outras pessoas sob o viaduto ainda não têm dono no jogo (NPC); fica para 11.6.
 - 11.5: o ferro-velho é uma banca provisória (caixas), sem dono visível. Passagem de ônibus e curativo seguem grátis (decisão 4).
-- 11.5: o jogador honesto nunca chega à fome em aviso (ver seção 11.5); balanço a decidir com o jogo no celular.
+- 11.5: quem come cedo (aos 50) nunca vê o aviso de fome; quem espera o aviso vê (12 h em 5 dias). Medido só em simulação; confirmar com o jogo no celular.
 - 11.10: item adiado só pela distância (12 m), sem linha de visão; dá para ver um item aparecer a 13 m.
 - Itens no mundo são caixinhas coloridas (provisório), desenhadas juntas num só InstancedMesh (etapa 9).
 - Bonecos dos NPCs ainda são caixas sem rosto (provisório), **exceto o Seu Jorge** (corpo procedural, piloto 11.9a; os outros 5 aguardam a aprovação do piloto). Desde a etapa 9 cada NPC custa 6 draw calls (antes ~12).
 - NPCs andam pelo grafo sem desviar do jogador (o jogador é que é barrado). Animação de verdade só no Seu Jorge (piloto).
-- **Bug antigo da simulação (achado no P4, não corrigido, vem da etapa 5):** `rebind()` em `src/npc/npcs.js` (usado ao continuar um save) zera `path`, mas o save já guarda o novo `spot`; um NPC salvo no meio de uma rota fica onde estava (reproduzido: a 54,9 m do destino mesmo após 60 s) e, se for hora de dormir, dorme na rua. Correção proposta: em `rebind()`, recalcular o caminho se o NPC estiver a mais de 0,5 m do nó do destino. Aguarda o OK do usuário.
+- Bug antigo do `rebind()` (etapa 5, achado no P4): **corrigido em 13/12/2026**. Salvo no meio da rota, o NPC agora retoma o caminho até o destino ao continuar (antes ficava parado onde estava e, na hora de dormir, dormia na rua). Testes novos em `tests/npc.test.js` (o primeiro falha sem a correção).
 - Chão molhado sem brilho nem reflexo (materiais Lambert, escolha de custo); materiais compartilhados: o chão sob o viaduto também escurece na chuva (11.2c).
 - Na garoa, dormir "aqui" sob o viaduto continua molhando (regra antiga mantida); na chuva de dia o viaduto protege. Diferença conhecida, não corrigida.
 - O sorteio diário do clima (11.2b) usa o gerador do save: a partir do 2º dia, outros sorteios (marmita, acordar) caem em momentos diferentes de antes.
@@ -791,8 +790,8 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - `file://` não funciona (módulos ES exigem HTTP); no APK (Capacitor) não será problema.
 
 ## Próximos passos
-1. Usuário ver no jogo a 11.4, 11.5 e 11.10 (link do artifact) e decidir o achado do jogador honesto (fome nunca em aviso).
-2. Depois, na ordem da auditoria: 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos). **Plano da 11.9a aprovado (6 decisões, 13/12/2026): `docs/PLANO_11.9a.md`**; P1-P5 feitos (abaixo); **aguardando o usuário jogar o piloto (Seu Jorge) e aprovar** antes da fase B (outros 5 NPCs). Também aguarda OK para corrigir o `rebind()` (Problemas conhecidos).
+1. Usuário ver no jogo a 11.4, 11.5 e 11.10 (link do artifact) e jogar o piloto do Seu Jorge (11.9a).
+2. Depois, na ordem da auditoria: 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos). **Plano da 11.9a aprovado (6 decisões, 13/12/2026): `docs/PLANO_11.9a.md`**; P1-P5 feitos (abaixo); **aguardando o usuário jogar o piloto (Seu Jorge) e aprovar** antes da fase B (outros 5 NPCs). `rebind()` e balanço da fome resolvidos (ver Problemas conhecidos).
 3. **Validação no celular (pendente, depende do usuário pedir o APK)**: gerar APK novo (workflow manual) com o código atual e jogar o roteiro:
    Etapa 10 (Santa Teresa, pochete A e B, atividades, Méier, viagens, salvar/continuar) e Etapa 11 (luz do dia à noite, Lua, postes,
    relógio fora, nuvens, chuva com aviso e abrigo, gotas e opção de desligar, pássaros/avião). Registrar FPS por qualidade, calor e bateria
