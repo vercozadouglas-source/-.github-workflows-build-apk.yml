@@ -35,13 +35,13 @@ src/npc/view/
 **Interface `CharacterRig`:** qualquer visual implementa estas funções, e o resto do jogo só conhece esta interface.
 - `create(look)`: monta o personagem a partir dos dados de aparência.
 - `object3d`: o que vai para a cena (pivô nos pés, frente = −z, 1 unidade = 1 m).
-- `setAnimation(state, { speed })`: estados `idle`, `walk`, `sit`, `lie`, `talk`, `turn`, `react`.
+- `setAnimation(postura, { talking })`: posturas `idle`, `walk`, `sit`, `lie`, `juggle` (a Bia). **Conversa não é postura** (11.9a P1): quem está sentado ou deitado conversa assim; `talking` vai à parte e o rig sem gesto de conversa só ignora. `turn` e `react` ficam para depois.
 - `update(dt)`: avança a animação.
 - `setLOD(nível)`: de perto completo; de longe simplificado ou parado.
 - `dispose()`
 
 **Regras:**
-- O **estado de animação** é decidido no diretor a partir da simulação: andando → `walk`; pose `sentado` → `sit`; em conversa → `talk`. A simulação nunca chama animação.
+- O **estado de animação** é decidido no diretor a partir da simulação (`src/npc/view/animationState.js`, função pura testada): andando → `walk`; pose `sentado` → `sit`; em conversa → `talking: true`. A simulação nunca chama animação.
 - **Aparência em dados** (`look`) separada do perfil de comportamento. Trocar o visual de um NPC = trocar o `look` ou o tipo de rig, sem tocar na agenda nem nas falas.
 - **Animações por nome**, com o mesmo conjunto nos dois tipos:
   - no procedural, são funções que mexem as juntas;
@@ -66,3 +66,7 @@ src/npc/view/
 2. Aprovado o piloto: os outros NPCs, um a um, medindo (fase B), e depois as regiões completas, as transições e os saves (fase C).
 3. **11.6** (mais gente) usa o mesmo diretor e rigs compartilhados.
 4. GLB: quando houver arquivo com licença, só se adiciona `rigs/glb.js` e um teste de troca em 1 NPC.
+
+## Estado de implementação
+- **11.9a P1 (feito, 13/12/2026)**: `src/npc/view/` com `characterView.js` (diretor), `animationState.js`, `looks.js` e `rigs/boxes.js` (o boneco de caixas de antes, sem mudança visual). `npcView.js` foi removido. Escolha do corpo por NPC: `look.rig` (padrão `boxes`). Fase do balanço agora vem do id (determinística).
+- 11.9a P2 em diante: rig procedural, animações, piloto Jorge (`docs/PLANO_11.9a.md`): **não feito**.

@@ -13,7 +13,7 @@ import { createInventoryPanel } from '../ui/inventoryPanel.js';
 import { ICONS } from '../ui/icons.js';
 import { ALL_NPCS } from '../npc/index.js';
 import { createNpcSim, initNpcState } from '../npc/npcs.js';
-import { createNpcView } from '../npc/npcView.js';
+import { createCharacterView } from '../npc/view/characterView.js';
 import { openConversation, choose } from '../npc/dialogue.js';
 import { createDialoguePanel } from '../ui/dialoguePanel.js';
 import { createMissions } from '../missions/missions.js';
@@ -56,7 +56,7 @@ export function createGameplay({ $, player, actions, camera, sfx = () => {}, ext
     sim = w.npcs.length ? createNpcSim(w.npcs, state) : NO_SIM;
     const staticColliders = w.colliders.slice();
     for (const e of sim.list) w.colliders.push(e.box);
-    npcView = createNpcView(w.scene, sim, staticColliders, camera, $('npc-labels'));
+    npcView = createCharacterView(w.scene, sim, staticColliders, camera, $('npc-labels'));
     pickups.sync(state);
     target = null;
   }
@@ -261,7 +261,7 @@ export function createGameplay({ $, player, actions, camera, sfx = () => {}, ext
         if (talking) sim.update(0, player.pos, talking.id);
         hud.setAction(null);
       }
-      npcView?.update(dt, now / 1000, player.pos);
+      npcView?.update(dt, now / 1000, player.pos, talking?.id);
       hud.update(state, now);
       if (!busy) {
         const o = missions.objective(state.region);
@@ -277,6 +277,7 @@ export function createGameplay({ $, player, actions, camera, sfx = () => {}, ext
     },
     /** Ponto seguro para salvar (pés no chão). */
     safePoint() { return { ...safe }; },
+    get npcView() { return npcView; },                  // só para testes (contagens)
     /** true uma vez depois de algo importante (dormiu, desmaiou, missão avançou): hora de salvar. */
     takeCheckpoint() { const c = checkpoint; checkpoint = false; return c; },
     /** Troca o estado inteiro (save carregado ou jogo novo), sem recriar o mundo. */
