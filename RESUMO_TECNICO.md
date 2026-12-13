@@ -40,6 +40,10 @@ Atualizar a cada etapa concluída.
 ## Testes feitos
 - Chromium headless (Playwright), viewport 860x400 com toque emulado, GPU por software (SwiftShader):
   joystick + olhar com dois dedos ao mesmo tempo, subida da escada até y = 2,19 m, parada na parede do patamar e na parede oeste, aviso em retrato. Sem erros no console.
+- Offline (13/12/2026): navegador em modo offline com toda requisição fora do projeto bloqueada e registrada.
+  28 requisições, todas locais (index.html, css, src, vendor, assets); 0 externas; 0 fontes web; jogo inicia e anda.
+  Busca no código: nenhuma URL, CDN, fonte remota, @import, fetch/XHR/WebSocket. Fontes = do sistema (system-ui).
+  Único "http://" no Three.js é o namespace XHTML usado em createElementNS (não faz requisição).
 - Números da emulação (SwiftShader, não representam celular): 12 draw calls, 624 triângulos, 12 texturas, ~10 MB de heap JS.
 
 ## Medições em aparelho real
