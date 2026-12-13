@@ -59,9 +59,9 @@ export const MEIER = {
   ],
   // 11.4b: só recicláveis (≈ 6 por dia). Comida zero continua.
   pickups: [
-    { id: 'me-garrafa-1', item: 'garrafa_vazia', x: -27.2, y: S, z: -6.5, respawnH: 16 },
-    { id: 'me-papelao-1', item: 'papelao', x: -28.4, y: S, z: -5.2, respawnH: 16 },
-    { id: 'me-garrafa-2', item: 'garrafa_vazia', x: 9.3, y: S, z: 6.4, respawnH: 16 },
-    { id: 'me-papelao-2', item: 'papelao', x: 22.5, y: S, z: 6.3, respawnH: 16 },
+    { id: 'me-garrafa-1', item: 'garrafa_vazia', x: -27.2, y: S, z: -6.5, respawnH: 16, spots: [[-19, S, -6.4]] },
+    { id: 'me-papelao-1', item: 'papelao', x: -28.4, y: S, z: -5.2, respawnH: 16, spots: [[2.6, S, -6.5]] },
+    { id: 'me-garrafa-2', item: 'garrafa_vazia', x: 9.3, y: S, z: 6.4, respawnH: 16, spots: [[-2.4, S, 6.6]] },
+    { id: 'me-papelao-2', item: 'papelao', x: 22.5, y: S, z: 6.3, respawnH: 16, spots: [[13.5, S, 6.5]] },
   ],
 };

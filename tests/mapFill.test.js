@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGIONS } from '../src/world/regions.js';
+import { perDay } from '../src/world/respawn.js';
 import { LAPA_NAV } from '../src/world/navgraph.js';
 import { ST_NAV } from '../src/world/regions/santaTeresaNav.js';
 import { ITEMS } from '../src/inventory/items.js';
@@ -28,7 +29,7 @@ export function groundFoodPerDay(def) {
   let fome = 0;
   for (const p of def.pickups) {
     const f = ITEMS[p.item]?.use?.fome;
-    if (f > 0 && p.respawnH < 1000) fome += (24 / p.respawnH) * f;
+    if (f > 0 && p.respawnH < 1000) fome += perDay(p) * f;
   }
   return fome;
 }
@@ -42,12 +43,12 @@ test('11.4: comida grátis no chão da Lapa entre 1,3× e 1,7× o consumo diári
 
 test('11.4: recicláveis no chão da Lapa ≥ 40 por dia', () => {
   const rec = REGIONS.lapa.pickups.filter((p) => p.item === 'garrafa_vazia' || p.item === 'papelao')
-    .reduce((s, p) => s + 24 / p.respawnH, 0);
+    .reduce((s, p) => s + perDay(p), 0);
   assert.ok(rec >= 40, `recicláveis/dia: ${rec}`);
 });
 
 test('11.4b: recicláveis no chão: Santa Teresa 20-26/dia, Méier 5-8/dia; Méier sem comida; Santa Teresa com a comida de antes', () => {
-  const rec = (id) => REGIONS[id].pickups.filter((p) => p.item === 'garrafa_vazia' || p.item === 'papelao').reduce((a, p) => a + 24 / p.respawnH, 0);
+  const rec = (id) => REGIONS[id].pickups.filter((p) => p.item === 'garrafa_vazia' || p.item === 'papelao').reduce((a, p) => a + perDay(p), 0);
   assert.ok(rec('santaTeresa') >= 20 && rec('santaTeresa') <= 26, `ST: ${rec('santaTeresa')}`);
   assert.ok(rec('meier') >= 5 && rec('meier') <= 8, `Méier: ${rec('meier')}`);
   assert.equal(groundFoodPerDay(REGIONS.meier), 0);

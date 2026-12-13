@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ITEMS } from '../inventory/items.js';
 import { pickupAvailable } from '../core/survival.js';
+import { spotsOf } from './respawn.js';
 
 // Itens no mundo: caixinhas coloridas PROVISÓRIAS.
 // Desempenho: todas numa malha instanciada só (1 desenho por quadro, em vez de 1 por item).
@@ -19,16 +20,16 @@ export function createPickupMeshes(scene, pickups) {
   };
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat, pickups.length);
   mesh.frustumCulled = false;   // poucos itens espalhados pela região: não compensa recortar
-  const shown = [], hidden = new THREE.Matrix4().makeScale(0, 0, 0), color = new THREE.Color();
-  pickups.forEach((p, i) => {
+  const hidden = new THREE.Matrix4().makeScale(0, 0, 0), color = new THREE.Color();
+  // 11.10: uma matriz por lugar possível de cada item (original + alternativos).
+  const shown = pickups.map((p) => spotsOf(p).map(([x, y, z]) => {
     const [w, h, d] = SIZE[p.item] || [0.2, 0.2, 0.2];
-    const m = new THREE.Matrix4().compose(
-      new THREE.Vector3(p.x, p.y + h / 2, p.z),
-      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (p.x * 7.3 + p.z * 3.1) % Math.PI),
+    return new THREE.Matrix4().compose(
+      new THREE.Vector3(x, y + h / 2, z),
+      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (x * 7.3 + z * 3.1) % Math.PI),
       new THREE.Vector3(w, h, d));
-    shown.push(m);
-    mesh.setColorAt(i, color.set(ITEMS[p.item].color));
-  });
+  }));
+  pickups.forEach((p, i) => mesh.setColorAt(i, color.set(ITEMS[p.item].color)));
   scene.add(mesh);
   const vis = [];
   return {
@@ -36,10 +37,10 @@ export function createPickupMeshes(scene, pickups) {
     sync(state) {
       let changed = false;
       pickups.forEach((p, i) => {
-        const v = pickupAvailable(state, p.id);
+        const v = pickupAvailable(state, p.id) ? (state.world.lugar?.[p.id] ?? 0) : -1;   // -1 = escondido; senão, índice do lugar
         if (vis[i] === v) return;
         vis[i] = v; changed = true;
-        mesh.setMatrixAt(i, v ? shown[i] : hidden);
+        mesh.setMatrixAt(i, v < 0 ? hidden : shown[i][v] || shown[i][0]);
       });
       if (changed) mesh.instanceMatrix.needsUpdate = true;
     },

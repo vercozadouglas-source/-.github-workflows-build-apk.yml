@@ -6,6 +6,7 @@
 // - Comida e recicláveis por dia: itens do chão (24 h / tempo de reaparecimento).
 import { writeFileSync } from 'node:fs';
 import { REGIONS } from '../src/world/regions.js';
+import { perDay as rate } from '../src/world/respawn.js';
 import { NODES as LAPA_NODES } from '../src/world/navgraph.js';
 import { ITEMS } from '../src/inventory/items.js';
 
@@ -120,10 +121,10 @@ for (const def of Object.values(REGIONS)) {
   const perDay = { comida: 0, reciclavel: 0, outros: 0, lista: [] };
   for (const p of def.pickups || []) {
     if (ITEMS[p.item]?.quest || p.respawnH > 1000) continue;
-    const n = +(24 / p.respawnH).toFixed(2);
+    const n = +rate(p).toFixed(2);
     const cat = COMIDA.includes(p.item) ? 'comida' : RECICLAVEL.includes(p.item) ? 'reciclavel' : 'outros';
     perDay[cat] = +(perDay[cat] + n).toFixed(2);
-    perDay.lista.push(`${p.item} (a cada ${p.respawnH} h)`);
+    perDay.lista.push(`${p.item} (a cada ${p.respawnH} h${p.window ? `, só das ${p.window[0]} às ${p.window[1]} h` : ''}${p.spots ? `, ${p.spots.length + 1} lugares` : ''})`);
   }
 
   out[def.id] = { name: def.name, sectors, per, blobs: blobs.slice(0, 8), perDay, boxes, props: props.map((b) => [b.x0, b.z0, b.x1, b.z1]), pois, lights, covers, pickups: def.pickups || [], nodes, cells };

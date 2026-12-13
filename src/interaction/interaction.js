@@ -3,6 +3,7 @@ import { addItem, count, room } from '../inventory/inventory.js';
 import { pickupAvailable, markTaken } from '../core/survival.js';
 import { runActivity } from '../activities/activities.js';
 import { sellAll } from '../economy/money.js';
+import { spotOf } from '../world/respawn.js';
 
 const REACH = 1.8;        // alcance (m)
 const NEAR = 0.9;         // perto assim, não precisa estar olhando
@@ -20,8 +21,11 @@ export function createInteractables(pois, pickups) {
 export function findTarget(list, state, pos, yaw) {
   const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
   let best = null, bestD = Infinity;
-  for (const t of list) {
-    if (t.kind === 'pickup' && !pickupAvailable(state, t.id)) continue;
+  for (let t of list) {
+    if (t.kind === 'pickup') {
+      if (!pickupAvailable(state, t.id)) continue;
+      if (t.spots) t = { ...t, ...spotOf(state, t) };          // 11.10: o item pode ter voltado em outro lugar
+    }
     const dx = t.x - pos.x, dz = t.z - pos.z;
     const d = Math.hypot(dx, dz);
     if (d > REACH || Math.abs((t.y ?? pos.y) - pos.y) > 1.6) continue;

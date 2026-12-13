@@ -6,6 +6,7 @@ import { useItem, discardItem } from '../inventory/inventory.js';
 import { craft } from '../crafting/recipes.js';
 import { createInteractables, findTarget, actionLabel, perform } from '../interaction/interaction.js';
 import { createPickupMeshes } from '../world/pickups.js';
+import { respawnTick } from '../world/respawn.js';
 import { createHud } from '../ui/hud.js';
 import { createDialog } from '../ui/dialog.js';
 import { createInventoryPanel } from '../ui/inventoryPanel.js';
@@ -242,7 +243,7 @@ export function createGameplay({ $, player, actions, camera, sfx = () => {}, ext
         for (const m of r.alerts) { hud.message(m.text, m.level); sfx(m.level === 'critico' ? 'alert' : 'notice'); }
         if (r.fainted) doFaint();
         pickupTimer -= dt;
-        if (pickupTimer <= 0) { pickupTimer = 1; pickups.sync(state); }
+        if (pickupTimer <= 0) { pickupTimer = 1; if (world) respawnTick(state, world.pickups, player.pos, rainAt(state) >= RAIN.wetAt); pickups.sync(state); }
         sim.update(dt, player.pos);
         for (const m of events.update({ sector: sectorAt(player.pos), pos: player.pos, covered })) { hud.message(m.text, m.level); sfx('notice'); }
         // Ponto seguro para o save: última posição com os pés no chão.

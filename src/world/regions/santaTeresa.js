@@ -188,17 +188,17 @@ export const SANTA_TERESA = {
   ],
   // Itens coletáveis (PROVISÓRIOS: caixinhas coloridas). Comida pouca, materiais mais comuns.
   pickups: [
-    { id: 'st-manga-1', item: 'manga', x: -15, y: BASE, z: -2.4, respawnH: 12 },
-    { id: 'st-garrafa-1', item: 'garrafa_vazia', x: 18.5, y: BASE, z: -11.3, respawnH: 8 },
-    { id: 'st-garrafa-2', item: 'garrafa_vazia', x: 65, y: MIRANTE_Y, z: 10.5, respawnH: 8 },
-    { id: 'st-papelao-1', item: 'papelao', x: 11.2, y: BASE, z: 22.4, respawnH: 6 },
-    { id: 'st-papelao-2', item: 'papelao', x: -9, y: BASE, z: 22.4, respawnH: 6 },
+    { id: 'st-manga-1', item: 'manga', x: -15, y: BASE, z: -2.4, respawnH: 12, spots: [[-17.6, BASE, -2.6], [-14.4, BASE, -5.4]] },
+    { id: 'st-garrafa-1', item: 'garrafa_vazia', x: 18.5, y: BASE, z: -11.3, respawnH: 8, spots: [[16.5, BASE, -10.8], [19, BASE, -6]] },
+    { id: 'st-garrafa-2', item: 'garrafa_vazia', x: 65, y: MIRANTE_Y, z: 10.5, respawnH: 8, spots: [[57, MIRANTE_Y, 6], [66.8, MIRANTE_Y, -5]] },
+    { id: 'st-papelao-1', item: 'papelao', x: 11.2, y: BASE, z: 22.4, respawnH: 3, spots: [[15.5, BASE, 22.9]], window: [14.5, 24] },
+    { id: 'st-papelao-2', item: 'papelao', x: -9, y: BASE, z: 22.4, respawnH: 3, spots: [[-13.5, BASE, 22.6]], window: [14.5, 24] },
     { id: 'st-pano-1', item: 'pano', x: 64, y: MIRANTE_Y, z: -10.6, respawnH: 18 },
     // 11.4b: recicláveis junto do lixo novo (fundo da feira, ladeira, largo). Comida não muda: Santa Teresa já está abaixo do consumo.
-    { id: 'st-papelao-3', item: 'papelao', x: 17, y: BASE, z: 14.2, respawnH: 8 },
-    { id: 'st-garrafa-3', item: 'garrafa_vazia', x: 13.2, y: BASE, z: 13.6, respawnH: 8 },
-    { id: 'st-garrafa-4', item: 'garrafa_vazia', x: 28.8, y: BASE + 0.15 * 5, z: 3.2, respawnH: 16 },
-    { id: 'st-papelao-4', item: 'papelao', x: 12.4, y: BASE, z: -10.3, respawnH: 16 },
+    { id: 'st-papelao-3', item: 'papelao', x: 17, y: BASE, z: 14.2, respawnH: 8, spots: [[14.2, BASE, 16.6]] },
+    { id: 'st-garrafa-3', item: 'garrafa_vazia', x: 13.2, y: BASE, z: 13.6, respawnH: 8, spots: [[9.5, BASE, 13.0]] },
+    { id: 'st-garrafa-4', item: 'garrafa_vazia', x: 29.4, y: BASE + 0.15 * 5, z: 3.2, respawnH: 16, spots: [[37.4, BASE + 0.15 * 9, -3.2]] },
+    { id: 'st-papelao-4', item: 'papelao', x: 12.4, y: BASE, z: -10.3, respawnH: 16, spots: [[-18, BASE, -10.6]] },
     // Da missão "A pochete da feira" (10.3): aparece uma vez só, no meio da ladeira.
     { id: 'st-pochete', item: 'pochete', x: 35.5, y: 3.2, z: 2.6, respawnH: 1e7 },
   ],

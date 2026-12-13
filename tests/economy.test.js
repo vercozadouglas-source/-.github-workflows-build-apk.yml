@@ -9,6 +9,7 @@ import { offersFor, canTrade, doTrade, tradesLeft } from '../src/economy/trade.j
 import { createRelationship } from '../src/npc/relationship.js';
 import { makeSave, validate } from '../src/save/save.js';
 import { REGIONS } from '../src/world/regions.js';
+import { perDay as rate } from '../src/world/respawn.js';
 import { NEEDS, RULES } from '../src/needs/config.js';
 import { ALL_NPCS } from '../src/npc/index.js';
 import { createInteractables, perform } from '../src/interaction/interaction.js';
@@ -115,7 +116,7 @@ function lapaFoodCeiling(bandName) {
   let f = 0;
   for (const p of REGIONS.lapa.pickups) {
     const v = ITEMS[p.item]?.use?.fome;
-    if (v > 0 && p.respawnH < 1000) f += (24 / p.respawnH) * v;
+    if (v > 0 && p.respawnH < 1000) f += rate(p) * v;
   }
   for (const id of ['cida', 'jorge']) {
     for (const o of offersFor(P[id], bandName)) {
@@ -139,7 +140,7 @@ test('11.5: comida grátis ou por troca na Lapa ≤ 2,5× o consumo (era ≈ 5,4
 
 test('11.5: ganho máximo por dia no ferro-velho ≤ R$ 6,50 (todo reciclável da Lapa + lixeiras)', () => {
   const perDay = { latinha: 13, garrafa_vazia: 0, papelao: 0 };
-  for (const p of REGIONS.lapa.pickups) if (perDay[p.item] !== undefined) perDay[p.item] += 24 / p.respawnH;
+  for (const p of REGIONS.lapa.pickups) if (perDay[p.item] !== undefined) perDay[p.item] += rate(p);
   perDay.garrafa_vazia += 2;   // lixeira do beco
   const s = st();
   let cents = 0;

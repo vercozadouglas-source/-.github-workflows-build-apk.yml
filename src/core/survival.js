@@ -52,4 +52,5 @@ export function passTime(state, minutes, ctx = {}) {
 
 // Itens no mundo: disponível se não houver horário de reaparecimento no futuro.
 export const pickupAvailable = (state, id) => !(state.world.pickups[id] > state.time);
-export function markTaken(state, p) { state.world.pickups[p.id] = state.time + p.respawnH * 60; }
+// 11.10: quando e onde volta (janela, cota da zona, lugares alternativos) em src/world/respawn.js.
+export { markTaken } from '../world/respawn.js';
