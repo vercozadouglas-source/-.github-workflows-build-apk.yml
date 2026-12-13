@@ -20,6 +20,8 @@ import { GAIT, advancePhase, walkAmplitude, blendWeight } from '../gait.js';
 //   bag: true/'rafia' (saco atrás do quadril, alça cruzada) | 'tiracolo' (bolsa menor, alça cruzada) | 'mochila' (nas costas)   bagColor, strapColor
 
 export const BODY_MAT = new THREE.MeshLambertMaterial({ vertexColors: true });
+const BALL_MAT = new THREE.MeshLambertMaterial();             // bolinhas dos malabares (cor por instância)
+const BALL_COLORS = [0xd8443a, 0xf0c020, 0x3fae5a];
 
 /** Nomes dos ossos (o GLB futuro deve usar os mesmos, ou um mapa para eles). */
 export const BONES = ['root', 'hips', 'spine', 'chest', 'neck', 'head',
@@ -178,8 +180,10 @@ function buildBody(look) {
   }
 
   if (hat === 'turbante') {   // faixa de pano enrolada: calota larga com a borda mais grossa
-    const tb = [[0, 1.745], [0.075, 1.74], [0.125, 1.715], [0.14, 1.66], [0.143, 1.62], [0.135, 1.59], [0.12, 1.585]].map(([r, y]) => [S(r), S(y)]);
-    parts.push({ geo: lathe(upward(tb), 8), matrix: M().makeScale(1, 1, 1.03), color: hatColor, skin: [[B.head, 1]] });
+    const tb = [[0, 1.79], [0.07, 1.785], [0.125, 1.752], [0.145, 1.69], [0.146, 1.63], [0.137, 1.597], [0.12, 1.585]].map(([r, y]) => [S(r), S(y)]);
+    const top2 = look.hatColor2 ?? hatColor;   // segunda cor: a volta de cima do pano (retrato da Cida: azul e lilás)
+    parts.push({ geo: lathe(upward(tb), 8), matrix: M().makeScale(1, 1, 1.03), color: (p) => (p.y > S(1.72) ? top2 : hatColor), skin: [[B.head, 1]] });
+    parts.push({ geo: ellipsoid(S(0.062), S(0.05), S(0.052), 5, 3), matrix: at(0, S(1.748), S(0.088)), color: top2, skin: [[B.head, 1]] });   // nó atrás
   } else if (hat === 'capuz') {   // capuz levantado: casca aberta na frente, com a gola caída sobre os ombros
     const hd = [[0, 1.768], [0.05, 1.755], [0.105, 1.72], [0.15, 1.65], [0.158, 1.58], [0.175, 1.49], [0.2, 1.41]].map(([r, y]) => [S(r), S(y)]);
     parts.push({ geo: new THREE.LatheGeometry(upward(hd).map(([r, y]) => new THREE.Vector2(r, y)), 8, Math.PI + 0.8, Math.PI * 2 - 1.6), matrix: M().makeScale(1, 1, 1.05), color: look.hoodColor ?? jacket, skin: (l) => (l.y > S(1.5) ? [[B.head, 1]] : [[B.neck, 1]]) });
@@ -260,7 +264,9 @@ const POSES = {
   lie: { upLegL: [0.15, 0, 0], legL: [-0.3, 0, 0], upLegR: [0.05, 0, 0], legR: [-0.1, 0, 0],
     upperArmL: [0.05, 0, 0.02], foreArmL: [0.25, 0, 0], upperArmR: [0.05, 0, -0.02], foreArmR: [0.15, 0, 0], head: [-0.15, 0, 0] },   // braços ao longo do corpo
 };
-POSES.juggle = POSES.idle;
+// Malabares: antebraços para a frente na altura da cintura, mãos perto do centro, olhar para cima (as bolinhas)
+POSES.juggle = { upperArmL: [0.4, 0, 0.2], upperArmR: [0.4, 0, -0.2], foreArmL: [1.15, 0, 0], foreArmR: [1.15, 0, 0], head: [-0.22, 0, 0], neck: [-0.08, 0, 0] };
+const JUGGLE = { f: 0.75, h: 0.42 };   // ciclo de cada bolinha (por s) e altura do arremesso (m, para 1,72 m)
 
 const N = BONES.length;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -320,7 +326,10 @@ export function createProceduralRig(look, { phase = 0 } = {}) {
       set('chest', 0.012 * br); set('head', 0, Math.sin(t * 0.3 + ph) * 0.15);
     } else if (p === 'lie') {
       set('chest', 0.015 * br); set('head', 0, 0.04 * Math.sin(t * 0.2 + ph));
-    } else {   // idle / juggle: respira, troca o peso de perna, olha em volta
+    } else if (p === 'juggle') {   // mãos sobem e descem alternadas no ritmo dos arremessos; respira; sem olhar em volta
+      const w = t * JUGGLE.f * Math.PI * 3 + ph;
+      set('foreArmL', 0.16 * Math.sin(w)); set('foreArmR', -0.16 * Math.sin(w)); set('chest', 0.012 * br);
+    } else {   // idle: respira, troca o peso de perna, olha em volta
       const w = Math.sin(t * 0.35 + ph * 1.3), look = Math.sin(t * 0.4 + ph) * 0.3 + Math.sin(t * 0.9 + ph * 2) * 0.08;
       set('chest', 0.012 * br); set('hips', 0, 0, 0.018 * w); set('spine', 0, 0, -0.012 * w);
       set('upLegL', 0, 0, -0.012 * w); set('upLegR', 0, 0, -0.012 * w);
@@ -348,13 +357,42 @@ export function createProceduralRig(look, { phase = 0 } = {}) {
     group.rotation.set(curG[0], 0, 0); group.position.set(0, curG[1], curG[2]);
   }
 
+  // Bolinhas dos malabares: 1 desenho só (InstancedMesh), só existem para quem tem a pose; seguem as mãos de verdade.
+  let balls = null;
+  const vL = new THREE.Vector3(), vR = new THREE.Vector3(), mtx = new THREE.Matrix4();
+  if (look.juggle) {
+    balls = new THREE.InstancedMesh(new THREE.SphereGeometry(0.036, 6, 4), BALL_MAT, 3);
+    BALL_COLORS.forEach((c, i) => balls.setColorAt(i, new THREE.Color(c)));
+    balls.frustumCulled = false; balls.visible = false;
+    group.add(balls);
+  }
+  function placeBalls(t) {
+    const on = posture === 'juggle' && transLeft === 0;
+    balls.visible = on;
+    if (!on) return;
+    group.updateMatrixWorld(true);
+    bones[B.handL].getWorldPosition(vL); group.worldToLocal(vL);
+    bones[B.handR].getWorldPosition(vR); group.worldToLocal(vR);
+    const H = JUGGLE.h * k, lift = 0.05 * k;
+    for (let i = 0; i < 3; i++) {
+      const u = (t * JUGGLE.f + i / 3 + phase) % 1, half = u < 0.5, sv = half ? u * 2 : u * 2 - 1;
+      const a = half ? vR : vL, b = half ? vL : vR;   // vai de uma mão para a outra, em arco
+      mtx.makeTranslation(a.x + (b.x - a.x) * sv, a.y + lift + H * 4 * sv * (1 - sv), a.z + (b.z - a.z) * sv - 0.04 * k);
+      balls.setMatrixAt(i, mtx);
+    }
+    balls.instanceMatrix.needsUpdate = true;
+  }
+
   return {
     object3d: group,
     height: look.height,
     skinned: mesh,
     bones,                    // só leitura, para testes
     setAnimation(p, o = {}) {
-      want = POSES[p] ? p : 'idle'; talking = !!o.talking; speed = o.speed ?? speed; lookYaw = o.lookYaw ?? 0;
+      talking = !!o.talking;
+      want = POSES[p] ? p : 'idle';
+      if (want === 'juggle' && talking) want = 'idle';   // para os malabares para conversar
+      speed = o.speed ?? speed; lookYaw = o.lookYaw ?? 0;
       movedAcc += o.moved || 0;
     },
     setLOD(n) { lod = n; },
@@ -375,7 +413,9 @@ export function createProceduralRig(look, { phase = 0 } = {}) {
         for (let i = 0; i < 3; i++) curG[i] = fromG[i] + (tgtG[i] - fromG[i]) * w;
       } else { cur.set(tgt); curHipsY = tgtHipsY; for (let i = 0; i < 3; i++) curG[i] = tgtG[i]; }
       applyPose();
+      if (balls) placeBalls(t);
     },
-    dispose() { geo.dispose(); mesh.skeleton.dispose(); group.removeFromParent(); },
+    balls,                    // só leitura, para testes
+    dispose() { geo.dispose(); mesh.skeleton.dispose(); if (balls) { balls.geometry.dispose(); balls.dispose(); } group.removeFromParent(); },
   };
 }

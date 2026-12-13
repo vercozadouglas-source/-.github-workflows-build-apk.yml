@@ -5,7 +5,10 @@ export default {
   gender: 'f',
   portrait: 'assets/portraits/bia.png',
   bio: 'Saiu de casa há quatro meses, depois de uma briga que não gosta de contar. Faz malabares no sinal e guarda cada moeda num pote. Quer voltar a estudar.',
-  look: { skin: 0x7a4a30, top: 0x6b4a2e, legs: 0x4f79a8, extra: 0x6b4a2e, hair: 0x2a1a12, height: 1.64, hat: 'cabelo' },
+  look: { rig: 'procedural', skin: 0x7a4a30, top: 0x6b4a2e, legs: 0x4f79a8, extra: 0x6b4a2e, hair: 0x2a1a12, height: 1.64, hat: 'cabelo',
+    // 11.9b: corpo procedural (retrato: cabelo crespo na altura do ombro, regata marrom); mochila e as 3 bolinhas dos malabares
+    hairStyle: 'crespo', sleeve: 'regata', collar: false, bag: 'mochila', bagColor: 0x4a5560, strapColor: 0x30363c,
+    body: { shoulder: 0.88, chest: 1.04, waist: 0.86, hip: 1.04 }, shoe: 0xd8d4cc, juggle: true },
   trust0: 5,
   mult: { ajudou: 1.3, ofendeu: 1.2, acordou: 0.5, deu_item: 1.1 },
   agenda: [

@@ -5,7 +5,10 @@ export default {
   gender: 'f',
   portrait: 'assets/portraits/cida.png',
   bio: 'Vende café e pão na praça há vinte anos. Criou três filhos assim. Mora longe e pega dois ônibus para chegar antes do sol.',
-  look: { skin: 0x6b4630, top: 0x8f86c9, legs: 0x3f5f9a, extra: 0xd8cbb8, hair: 0x4f86b8, height: 1.58, hat: 'turbante' },
+  look: { rig: 'procedural', skin: 0x6b4630, top: 0x8f86c9, legs: 0x3f5f9a, extra: 0xd8cbb8, hair: 0x4f86b8, height: 1.58, hat: 'turbante',
+    // 11.9b: corpo procedural (retrato: turbante azul, blusa lilás, avental claro de alças)
+    hatColor: 0x4f86b8, hatColor2: 0x9a7cc4, hairStyle: 'nenhum', sleeve: 'curta', collar: false, apron: 0xe9e3d6,
+    body: { shoulder: 0.93, chest: 1.08, waist: 1.0, hip: 1.12 }, shoe: 0x4a3a30 },
   trust0: 10,
   mult: { ofendeu: 1.4, deu_item: 0.8 },
   agenda: [

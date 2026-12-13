@@ -15,7 +15,7 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto('http://jogo.local/index.html');
   await page.waitForFunction(() => document.getElementById('start-status').textContent === 'pronto', null, { timeout: 20000 });
-  // 11.9a P3: animações do corpo procedural do Seu Jorge no mapa real: passo por distância, pé no chão, transições, pausa, conversa, distância.
+  // 11.9a P3 / 11.9b: animações do corpo procedural (Seu Jorge; malabares da Bia) no mapa real: passo por distância, pé no chão, transições, pausa, conversa, distância.
   await page.tap('#btn-new'); await page.waitForTimeout(400);
   await page.evaluate(() => document.querySelector('#dialog .ok')?.click());
   const fail = (m) => { errors.push(m); console.log('FALHA:', m); };
@@ -107,18 +107,31 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   // 5) Transições: andando → sentado no beco, sem estalo (nenhum osso salta mais de 0,5 rad entre quadros) e pés no chão sentado
   await place(-30, -1.6, -Math.PI / 2); await page.evaluate(() => { SMU.game.state.time = 11.95 * 60; }); await look(-36, -1.6, -40.5, -1.6); await page.waitForTimeout(500);
   await page.evaluate(() => { SMU.game.state.time = 12.05 * 60; });   // agenda: sentar no beco (12h)
-  let maxJump = 0, last = null, sat = false;
-  for (let i = 0; i < 400 && !sat; i++) {
-    await page.waitForTimeout(40);
-    const e = await E(), b = await body();
-    if (last) maxJump = Math.max(maxJump, Math.abs(b.thighL - last.thighL), Math.abs(b.kneeL - last.kneeL));
-    last = b; if (e.pose === 'sentado') { sat = true; }
-  }
+  // Amostra dentro da página, a cada quadro (medir de fora dependia do atraso de cada consulta: 0,3 a 0,8 rad no mesmo código).
+  // Estalo = velocidade de osso alta numa janela de ≥ 50 ms. A mistura de 0,25 s chega a ~12 rad/s; um estalo de 1,9 rad num quadro passa de 39.
+  await page.evaluate(() => {
+    const rig = SMU.game.npcView.rigOf('jorge'), b = (n) => rig.bones.find((x) => x.name === n), S = (window.__sit = []);
+    const tick = () => { S.push({ t: performance.now(), th: b('upLegL').rotation.x, kn: b('legL').rotation.x, pose: SMU.game.sim.byId.jorge.pose }); if (S.length < 600) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+  let sat = false;
+  for (let i = 0; i < 160 && !sat; i++) { await page.waitForTimeout(100); sat = await page.evaluate(() => window.__sit.some((x) => x.pose === 'sentado')); }
+  await page.waitForTimeout(600);
+  const maxJump = await page.evaluate(() => {
+    const S = window.__sit; let v = 0;
+    for (let i = 0; i < S.length; i++) {
+      let j = i + 1; while (j < S.length && S[j].t - S[i].t < 50) j++;
+      if (j >= S.length) break;
+      const dt = (S[j].t - S[i].t) / 1000;
+      v = Math.max(v, Math.abs(S[j].th - S[i].th) / dt, Math.abs(S[j].kn - S[i].kn) / dt);
+    }
+    return v;
+  });
   await page.waitForTimeout(500);
   const sentado = await body();
-  console.log('sentou:', sat, '· maior salto de osso entre quadros', maxJump.toFixed(2), 'rad · coxa sentado', sentado.thighL.toFixed(2), '· pé', sentado.footLy.toFixed(3));
+  console.log('sentou:', sat, '· maior velocidade de osso', maxJump.toFixed(1), 'rad/s · coxa sentado', sentado.thighL.toFixed(2), '· pé', sentado.footLy.toFixed(3));
   if (!sat) fail('não chegou a sentar');
-  if (maxJump > 0.6) fail('estalo na transição: ' + maxJump);
+  if (maxJump > 20) fail('estalo na transição: ' + maxJump.toFixed(1) + ' rad/s');
   if (sentado.thighL < 1.7) fail('não sentou de verdade');
   if (sentado.footLy < 0.03 || sentado.footLy > 0.2) fail('pé fora do chão sentado: ' + sentado.footLy);
 
@@ -127,6 +140,41 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   await page.waitForTimeout(800);
   const far = await page.evaluate(() => SMU.game.npcView.stats());
   console.log('longe:', JSON.stringify(far));
+  // 7) 11.9b: Bia fazendo malabares no sinal (10h): braços à frente, 3 bolinhas no ar entre as mãos; para os malabares para conversar
+  await page.evaluate(() => { SMU.game.state.time = 10 * 60; });
+  await page.waitForTimeout(300);
+  await page.evaluate(() => { const e = SMU.game.sim.byId.bia; e.path = []; e.moving = false; e.s.x = -3; e.s.z = 9.6; e.s.yaw = Math.PI; });
+  await look(-3, 11.2, -3, 9.6); await page.waitForTimeout(1000);
+  const jug = () => page.evaluate(() => {
+    const rig = SMU.game.npcView.rigOf('bia'), b = (n) => rig.bones.find((x) => x.name === n);
+    const ys = [0, 1, 2].map((i) => rig.balls.instanceMatrix.array[i * 16 + 13]);
+    rig.object3d.updateWorldMatrix(true, true);
+    const h = b('handR'), hand = h.getWorldPosition(new h.position.constructor()).y - rig.object3d.parent.position.y;
+    return { pose: SMU.game.sim.byId.bia.pose, visivel: rig.balls.visible, armL: b('upperArmL').rotation.x, armR: b('upperArmR').rotation.x, ys, hand };
+  });
+  const j1 = await jug(); await page.waitForTimeout(230); const j2 = await jug();
+  console.log('malabares:', JSON.stringify(j1), '→', JSON.stringify(j2.ys.map((y) => +y.toFixed(2))));
+  if (j1.pose !== 'malabares') fail('Bia não está no sinal fazendo malabares: ' + j1.pose);
+  if (!j1.visivel) fail('bolinhas não aparecem');
+  if (j1.armL < 0.25 || j1.armR < 0.25) fail('braços não estão à frente');
+  if (Math.max(...j1.ys) < j1.hand + 0.1) fail('bolinhas não sobem acima das mãos');
+  if (j1.ys.every((y, i) => Math.abs(y - j2.ys[i]) < 0.01)) fail('bolinhas paradas');
+  await page.screenshot({ path: `a-${W}-malabares.png` });
+  const lb = await page.evaluate(() => { const a = document.getElementById('action'); return a.hidden ? '' : a.textContent; });
+  if (!/Conversar com Bia/.test(lb)) fail('sem botão de conversa com a Bia: ' + lb);
+  await page.tap('#action'); await page.waitForTimeout(800);
+  const jt = await jug();
+  console.log('conversando com a Bia: bolinhas visíveis', jt.visivel);
+  if (jt.visivel) fail('continua fazendo malabares durante a conversa');
+  for (let i = 0; i < 4 && await page.evaluate(() => !document.getElementById('talk').hidden); i++) {
+    await page.evaluate(() => { document.querySelector('#talk .opts button[data-id="tchau"]')?.click() || document.querySelector('#talk .opts button[data-id="__close"]')?.click(); });
+    await page.waitForTimeout(400);
+  }
+  await page.waitForTimeout(800);
+  const jb = await jug();
+  console.log('depois da conversa: bolinhas visíveis', jb.visivel);
+  if (!jb.visivel) fail('não voltou aos malabares depois da conversa');
+
   console.log('erros:', errors.length, JSON.stringify(errors), '| externos:', ext.length);
   await browser.close();
 })();

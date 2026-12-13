@@ -52,8 +52,9 @@ test('11.9a: a simulação não depende do desenho (nada do perfil/sim importa T
   assert.equal(JSON.stringify(st.npcs), antes);
 });
 
-test('11.9a P3: só o Seu Jorge usa o corpo procedural (piloto aprovado); os outros seguem de caixas', () => {
-  for (const p of ALL_NPCS) assert.equal(lookOf(p).rig, p.id === 'jorge' ? 'procedural' : 'boxes', p.id);
+test('11.9b: corpo procedural no Jorge (piloto) e nos que já entraram na fase B; os outros seguem de caixas', () => {
+  const PROC = ['jorge', 'cida', 'bia'];
+  for (const p of ALL_NPCS) assert.equal(lookOf(p).rig, PROC.includes(p.id) ? 'procedural' : 'boxes', p.id);
 });
 
 test('11.9a P3: o passo vem da distância andada: andar sem se mover (pausa, conversa) vira parado', () => {
