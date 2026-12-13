@@ -759,7 +759,7 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 
 ## Próximos passos
 1. Usuário ver no jogo a 11.4, 11.5 e 11.10 (link do artifact) e decidir o achado do jogador honesto (fome nunca em aviso).
-2. Depois, na ordem da auditoria: 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos).
+2. Depois, na ordem da auditoria: 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos). **Plano da 11.9a escrito (rascunho, aguardando revisão e as 6 decisões): `docs/PLANO_11.9a.md`**; nenhum código da 11.9a foi feito.
 3. **Validação no celular (pendente, depende do usuário pedir o APK)**: gerar APK novo (workflow manual) com o código atual e jogar o roteiro:
    Etapa 10 (Santa Teresa, pochete A e B, atividades, Méier, viagens, salvar/continuar) e Etapa 11 (luz do dia à noite, Lua, postes,
    relógio fora, nuvens, chuva com aviso e abrigo, gotas e opção de desligar, pássaros/avião). Registrar FPS por qualidade, calor e bateria
