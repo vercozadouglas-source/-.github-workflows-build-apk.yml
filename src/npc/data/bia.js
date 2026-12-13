@@ -56,7 +56,7 @@ export default {
     notaEstado: {
       sede: 'Você tá precisando de água, hein. O bebedouro da praça funciona.',
       fome: 'Você comeu hoje? Eu sei como é, às vezes a gente esquece.',
-      energia: 'Você parece cansado. A marquise é tranquila pra dormir.',
+      energia: 'Tá com cara de quem não dorme faz tempo. Se quiser, pergunta se dá pra dormir na marquise comigo.',
     },
     dormindo: ['Bia dorme na marquise, abraçada à mochila, os malabares do lado.'],
     acordado: ['Ai! Que susto… Ah, é você. Aconteceu alguma coisa?'],

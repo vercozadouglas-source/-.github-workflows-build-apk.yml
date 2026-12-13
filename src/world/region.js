@@ -35,6 +35,8 @@ export const LAPA = {
     { id: 'papelao-2', item: 'papelao', x: -30.5, y: 0.15, z: 20.3, respawnH: 4 },
     { id: 'papelao-3', item: 'papelao', x: 41.5, y: 0.15, z: -19.5, respawnH: 4 },
     { id: 'pano-1', item: 'pano', x: -38.6, y: 0.85, z: -0.8, respawnH: 12 },
+    // Só aparece quando o evento da marmita acontece (src/events/events.js).
+    { id: 'marmita-1', item: 'marmita', x: -8, y: 0.63, z: -1.2, respawnH: 100000 },
     { id: 'curativo-1', item: 'curativo', x: 22, y: 0.63, z: 0.6, respawnH: 24 },
   ],
 };

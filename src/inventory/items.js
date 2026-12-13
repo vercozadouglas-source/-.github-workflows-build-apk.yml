@@ -11,6 +11,7 @@ export const ITEMS = {
   curativo:      { name: 'Curativo', plural: 'curativos', stack: 3, color: 0xe9e6df, verb: 'Usar', use: { saude: 20 }, desc: 'Ajuda a recuperar a saúde.' },
   cama_papelao:  { name: 'Cama de papelão', plural: 'camas de papelão', stack: 1, color: 0xa98257, desc: 'Com ela, dormir fora do abrigo descansa mais.' },
   cafe:          { name: 'Copo de café', plural: 'copos de café', stack: 2, color: 0x4a2c1a, verb: 'Beber', use: { energia: 12, sede: 4 }, desc: 'Café da barraca da Dona Cida. Dá um ânimo.' },
+  marmita:       { name: 'Marmita', plural: 'marmitas', stack: 2, color: 0xd9c7a0, verb: 'Comer', use: { fome: 45, sede: -3 }, desc: 'Arroz, feijão e um pedaço de frango. Ainda morna.' },
   agasalho:      { name: 'Agasalho improvisado', plural: 'agasalhos improvisados', stack: 1, color: 0x7f6a8a, desc: 'Descansa mais ao dormir fora do abrigo.' },
 };
 

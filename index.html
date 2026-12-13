@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14110f">
 <title>Só Mais Um — região Lapa</title>
-<meta name="claude:search" content="Protótipo de movimentação em primeira pessoa de um jogo 3D feito com Three.js, para jogar no celular na horizontal. Um joystick de toque à esquerda faz andar e arrastar à direita faz olhar, numa pequena região inspirada na Lapa, no Rio, com escadaria de azulejos, praça com bebedouro, rua comercial com toldos, trecho sob viaduto, beco e área de descanso. Tem três personagens com rotina e memória para conversar, ajudar e negociar, fome, sede, energia e saúde, itens para pegar, mochila, receitas simples e lugares para sentar e dormir, além de um painel de desempenho.">
+<meta name="claude:search" content="Protótipo de movimentação em primeira pessoa de um jogo 3D feito com Three.js, para jogar no celular na horizontal. Um joystick de toque à esquerda faz andar e arrastar à direita faz olhar, numa pequena região inspirada na Lapa, no Rio, com escadaria de azulejos, praça com bebedouro, rua comercial com toldos, trecho sob viaduto, beco e área de descanso. Tem três personagens com rotina e memória para conversar, ajudar e negociar, uma missão inicial para achar um lugar coberto para a noite com dois caminhos, eventos como garoa de madrugada e marmita deixada num banco, fome, sede, energia e saúde, itens para pegar, mochila, receitas simples e lugares para sentar e dormir, além de um painel de desempenho.">
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
 </head>
@@ -17,6 +17,7 @@
 
 <div id="place" aria-live="polite"></div>
 <div id="clock"></div>
+<button id="objective" type="button" hidden aria-label="Ver objetivo">Objetivo</button>
 <div id="needs"></div>
 <div id="msg" role="status" aria-live="polite"></div>
 <button id="action" type="button" hidden></button>
@@ -64,7 +65,7 @@
 <div id="start">
   <div class="card">
     <h1>Só Mais Um</h1>
-    <p class="sub">Lapa · NPCs e conversas (etapa 5) · formas provisórias</p>
+    <p class="sub">Lapa · missão inicial e eventos (etapa 6) · formas provisórias</p>
     <ul>
       <li><b>Esquerda:</b> toque e arraste para andar. Empurre até a borda para correr.</li>
       <li><b>Direita:</b> arraste para olhar.</li>

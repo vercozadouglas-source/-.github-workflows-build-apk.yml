@@ -5,6 +5,7 @@ import { dayOf } from '../core/clock.js';
 export const EVENTS = {
   cumprimentou: 3, perguntou: 2, ajudou: 15, deu_item: 0, negociou: 4,
   ofendeu: -25, acordou: -10, recusou: -3, aceitou_ajuda: 1,
+  vizinho: 10,   // passou a noite no mesmo teto (missão inicial)
 };
 const MAX_MEMORY = 8;
 const OFFENSE_DECAY_PER_DAY = 0.6;

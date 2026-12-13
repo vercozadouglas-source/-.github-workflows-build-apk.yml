@@ -8,7 +8,7 @@ const NAMES = { sede: 'Sede', fome: 'Fome', energia: 'Energia', saude: 'Saúde' 
 const LV = { ok: '', aviso: 'atenção', critico: 'crítico' };
 
 // Mochila: necessidades em detalhe, itens (usar/descartar), receitas e "dormir aqui".
-export function createInventoryPanel(root, { onUse, onDiscard, onCraft, onSleepHere, sleepLabel }) {
+export function createInventoryPanel(root, { onUse, onDiscard, onCraft, onSleepHere, sleepLabel, journal = () => [] }) {
   let selected = null, state = null;
 
   function effects(s) {
@@ -46,7 +46,10 @@ export function createInventoryPanel(root, { onUse, onDiscard, onCraft, onSleepH
       return `<div class="recipe"><div><b>${r.name}</b><small>${need}</small><p>${r.desc}</p></div>
         <button type="button" data-craft="${r.id}" ${c.ok ? '' : 'disabled'}>${c.ok ? 'Fazer' : c.why}</button></div>`;
     }).join('');
+    const missions = journal().map((j) => `<div class="journal"><p><b>${j.title}</b>${j.done ? ' <span class="done">· concluída</span>' : ''}</p>
+        ${j.objective ? `<p>${j.objective}</p>` : ''}${j.log.length ? `<ul>${j.log.slice(-4).map((l) => `<li>${l}</li>`).join('')}</ul>` : ''}</div>`).join('');
     root.querySelector('.body').innerHTML = `
+      ${missions ? `<section><h3>Objetivo</h3>${missions}</section>` : ''}
       <section><h3>Como você está</h3>${needs}${eff ? `<ul class="eff">${eff}</ul>` : ''}
         <button type="button" data-act="sleep" class="ghost">${sleepLabel(s)}</button></section>
       <section><h3>Mochila (${s.inventory.items.length}/${s.inventory.slots})</h3><div class="slots">${slots.join('')}</div>${detail}</section>

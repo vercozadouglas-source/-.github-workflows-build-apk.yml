@@ -28,6 +28,7 @@ export function createDialoguePanel(root, onChoose) {
         const b = document.createElement('button');
         b.type = 'button'; b.dataset.id = o.id; b.textContent = o.label; b.disabled = !!o.disabled;
         if (o.id === 'grosso') b.className = 'rude';
+        if (o.mission) b.className = 'mission';
         return b;
       }));
       root.hidden = false;

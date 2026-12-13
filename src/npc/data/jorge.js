@@ -39,7 +39,7 @@ export default {
       desconfiado: ['Hum.'],
     },
     dicas: [
-      'Embaixo do viaduto tem um barraco de zinco vazio. Dá pra dormir. Chove menos que lá fora.',
+      'O barraco de zinco ali embaixo do viaduto é onde eu guardo meu material. Quem dorme lá, dorme com a minha licença.',
       'Papelão aparece na frente das lojas no fim do dia. Quem chega primeiro leva.',
       'A marquise lá depois do beco é o lugar mais tranquilo pra descansar. Pouca gente passa.',
       'Eu era pedreiro. Ajudei a levantar metade desses prédios aí. Hoje nem me deixam usar o banheiro.',
@@ -59,7 +59,7 @@ export default {
     notaEstado: {
       sede: 'Tua boca tá rachando. Bebedouro da praça. Agora.',
       fome: 'Tá com fome, né? Dá pra ver. Canteiro da praça tem manga.',
-      energia: 'Tu tá morto de cansaço. Barraco de zinco, ali atrás. Ninguém usa.',
+      energia: 'Tu tá morto de cansaço. Senta num banco, pelo menos. Dormir no meio do caminho é pedir problema.',
     },
     dormindo: ['Jorge dorme encolhido no colchonete, o chapéu cobrindo o rosto.'],
     acordado: ['Quê?! …Ah, é você. Que é que foi, no meio da noite?'],

@@ -15,6 +15,9 @@ import { createNpcSim } from '../npc/npcs.js';
 import { createNpcView } from '../npc/npcView.js';
 import { openConversation, choose } from '../npc/dialogue.js';
 import { createDialoguePanel } from '../ui/dialoguePanel.js';
+import { createMissions } from '../missions/missions.js';
+import { createEvents, nightOf } from '../events/events.js';
+import { hourOf } from './clock.js';
 
 const WAKE_SPOT = { x: -47, z: -19.5, yaw: 0 };   // área de descanso, de frente para a marquise
 
@@ -24,18 +27,26 @@ export function createGameplay({ $, world, scene, player, actions, camera }) {
   const survival = createSurvival(state);
   const interactables = createInteractables(world.pois, world.pickups);
   const pickups = createPickupMeshes(scene, world.pickups);
-  const hud = createHud({ clock: $('clock'), needs: $('needs'), msg: $('msg'), action: $('action') });
+  const hud = createHud({ clock: $('clock'), needs: $('needs'), msg: $('msg'), action: $('action'), objective: $('objective') });
   const dialog = createDialog($('dialog'));
   let busy = false, target = null, pickupTimer = 0;
+  const sectorAt = (p) => world.sectors.find(({ area: [x0, z0, x1, z1] }) => p.x >= x0 && p.x <= x1 && p.z >= z0 && p.z <= z1)?.id || null;
 
   // NPCs: simulação (dados) + bonecos (visual). Colisores dos NPCs entram na lista do jogador.
   const sim = createNpcSim(LAPA_NPCS, state);
   const staticColliders = world.colliders.slice();
   for (const e of sim.list) world.colliders.push(e.box);
   const npcView = createNpcView(scene, sim, staticColliders, camera, $('npc-labels'));
+
+  // Missão inicial e eventos do mundo (etapa 6).
+  const missions = createMissions(state);
+  const events = createEvents(state, {
+    profiles: Object.fromEntries(LAPA_NPCS.map((p) => [p.id, p])),
+    npcPos: (id) => { const e = sim.byId[id]; return { x: e.s.x, z: e.s.z, hidden: e.hidden }; },
+  });
   let talking = null;
   // NPC ainda a caminho da cama conta como acordado.
-  const talkCtx = () => ({ npc: { rel: talking.s.rel, slot: talking.path.length ? { ...talking.slot, pose: 'em_pe' } : talking.slot }, profile: talking.profile, state, now: state.time });
+  const talkCtx = () => ({ npc: { rel: talking.s.rel, slot: talking.path.length ? { ...talking.slot, pose: 'em_pe' } : talking.slot }, profile: talking.profile, state, now: state.time, hooks: missions.hooks });
   const talk = createDialoguePanel($('talk'), (id) => {
     if (id === '__close') { endTalk(); return; }
     const r = choose(talkCtx(), id);
@@ -58,6 +69,7 @@ export function createGameplay({ $, world, scene, player, actions, camera }) {
     onCraft: (id) => hud.message(craft(state, id).text),
     onSleepHere: () => { bag.close(); doSleep(false); },
     sleepLabel: (s) => `Dormir aqui (${PLACE_TEXT[sleepPlace(s, false)]})`,
+    journal: () => missions.journal(),
   });
   $('btn-bag').innerHTML = ICONS.bag;
   $('btn-bag').addEventListener('click', () => (bag.open ? bag.close() : bag.show(state)));
@@ -77,20 +89,37 @@ export function createGameplay({ $, world, scene, player, actions, camera }) {
     if (r.text) hud.message(r.text);
     if (r.event === 'pickup') pickups.sync(state);
     if (r.event === 'sit') { player.seated = true; player.vel.x = player.vel.z = 0; }
-    if (r.event === 'sleep') doSleep(r.sheltered);
+    if (r.event === 'sleep') doSleep(r.sheltered, target.id);
     survival.resync();
   }
 
-  async function doSleep(sheltered) {
+  /** poiId: lugar de dormir (barraco, marquise...) ou null para "dormir aqui". */
+  async function doSleep(sheltered, poiId = null) {
+    if (poiId) {
+      const c = missions.canSleep(poiId);
+      if (!c.ok) { hud.message(c.text); return; }
+    }
     busy = true; standUp();
-    const place = sleepPlace(state, sheltered);
-    await dialog.show({ title: 'Dormindo…', text: `Você se ajeita ${PLACE_TEXT[place]} e fecha os olhos.`, wait: 1800 });
-    const r = sleep(state, place);
+    const startedAt = state.time;
+    const ev = events.beforeSleep({ sheltered, sector: sectorAt(player.pos), startedAt });
+    const place = ev.place || sleepPlace(state, sheltered);
+    const wet = ev.garoa && !sheltered;
+    await dialog.show({ title: 'Dormindo…', text: wet ? 'Você se encolhe e tenta dormir, mas a garoa não dá trégua.' : `Você se ajeita ${PLACE_TEXT[place]} e fecha os olhos.`, wait: 1800 });
+    // De noite dorme até amanhecer (6h), a não ser que algo acorde antes; de dia, até descansar.
+    const night = nightOf(startedAt) != null;
+    const maxH = night ? Math.min(ev.maxHours, Math.max(1, (30 - hourOf(startedAt)) % 24)) : Math.min(ev.maxHours, 8);
+    const r = sleep(state, place, maxH, { wakeWhenRested: !night });
     const b = r.before, a = r.after;
-    let text = `Dormiu ${r.hours.toFixed(r.hours % 1 ? 1 : 0)} h ${PLACE_TEXT[place]}. Energia ${Math.round(b.energia)} → ${Math.round(a.energia)}. `
+    let text = `Dormiu ${r.hours.toFixed(r.hours % 1 ? 1 : 0)} h ${wet ? 'na garoa' : PLACE_TEXT[place]}. Energia ${Math.round(b.energia)} → ${Math.round(a.energia)}. `
       + `Sede ${Math.round(a.sede)}, fome ${Math.round(a.fome)}.`;
-    if (place === 'chao') text += ' Dormir no chão descansa pouco: uma cama de papelão ou um abrigo ajudam.';
+    if (ev.notes.length) text += ' ' + ev.notes.join(' ');
+    else if (place === 'chao') text += ' Dormir no chão descansa pouco: uma cama de papelão ou um abrigo ajudam.';
     await dialog.show({ title: 'Acordou', text, button: 'Levantar' });
+    const epi = missions.afterSleep({ poiId, startedAt, garoa: ev.garoa });
+    if (epi) {
+      await dialog.show({ title: epi.title, text: epi.text, button: 'Continuar' });
+      hud.message('Objetivo concluído: ' + epi.title + '.');
+    }
     survival.resync(); pickups.sync(state);
     busy = false;
   }
@@ -113,6 +142,8 @@ export function createGameplay({ $, world, scene, player, actions, camera }) {
   return {
     state,
     sim,
+    missions,
+    events,
     paused,
     /** Antes de mover o jogador: limites de cansaço e levantar ao mexer. */
     beforeMove() {
@@ -133,6 +164,7 @@ export function createGameplay({ $, world, scene, player, actions, camera }) {
         pickupTimer -= dt;
         if (pickupTimer <= 0) { pickupTimer = 1; pickups.sync(state); }
         sim.update(dt, player.pos);
+        for (const m of events.update({ sector: sectorAt(player.pos), pos: player.pos })) hud.message(m.text, m.level);
         target = null;
         if (!player.seated) {
           const item = findTarget(interactables, state, player.pos, player.yaw);
@@ -147,6 +179,7 @@ export function createGameplay({ $, world, scene, player, actions, camera }) {
       }
       npcView.update(dt, now / 1000, player.pos);
       hud.update(state, now);
+      hud.setObjective(busy ? undefined : missions.objective());
     },
   };
 }

@@ -24,7 +24,8 @@ export function findTarget(list, state, pos, yaw) {
     const d = Math.hypot(dx, dz);
     if (d > REACH || Math.abs((t.y ?? pos.y) - pos.y) > 1.6) continue;
     if (d > NEAR && (dx * fx + dz * fz) / d < FACING) continue;
-    if (d < bestD) { best = t; bestD = d; }
+    const score = t.kind === 'pickup' ? d - 0.4 : d;   // item em cima de um banco: pegar vem antes de sentar
+    if (score < bestD) { best = t; bestD = score; }
   }
   return best;
 }

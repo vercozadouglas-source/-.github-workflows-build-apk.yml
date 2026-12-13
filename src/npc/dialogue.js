@@ -5,7 +5,8 @@ import { remember, trustOf, band, recentMemory, oncePerDay, doneToday } from './
 import { offersFor, canTrade, doTrade, describe } from '../economy/trade.js';
 
 // Conversa por templates condicionais (sem geração online).
-// ctx = { npc (estado do NPC: rel, slot), profile, state (jogador), now }
+// ctx = { npc (estado do NPC: rel, slot), profile, state (jogador), now, hooks? }
+// hooks (missões): { options(ctx) -> [opção], choose(ctx, id) -> { line, hud? } | null }
 // view = { line, note, options: [{ id, label, disabled? }], mood, end? }
 
 const AWAKE_MIN = 30;   // minutos acordado depois de ser acordado
@@ -32,7 +33,7 @@ function playerRemark(ctx) {
 function baseOptions(ctx) {
   const { npc, profile, state, now } = ctx;
   const b = mood(ctx);
-  const o = [];
+  const o = (ctx.hooks?.options(ctx) || []).map((m) => ({ ...m, mission: true }));
   if (wantsWater(profile, npc, now)) {
     o.push({ id: 'darAgua', label: count(state.inventory, 'garrafa_agua') ? 'Dar sua garrafa de água' : 'Dar água (você não tem)', disabled: !count(state.inventory, 'garrafa_agua') });
     o.push({ id: 'negarAgua', label: 'Não tenho como ajudar agora' });
@@ -76,6 +77,8 @@ export function choose(ctx, id) {
   const next = (line, extra = {}) => ({ line, note: '', mood: mood(ctx), options: baseOptions(ctx), ...extra });
   const b = mood(ctx);
 
+  const m = ctx.hooks?.choose(ctx, id);
+  if (m) return next(m.line, { hud: m.hud || '' });
   if (id === 'deixar') return { end: true, line: '' };
   if (id === 'acordar') {
     remember(rel, profile, 'acordou', now);

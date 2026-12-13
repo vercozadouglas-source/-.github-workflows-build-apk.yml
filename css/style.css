@@ -70,6 +70,15 @@ button:focus-visible { outline: 2px solid #f2b134; outline-offset: 2px; }
 [data-level=aviso] { color: #f2b134; } [data-level=aviso] .bar i { background: #f2b134; }
 [data-level=critico] { color: #ff7a66; } [data-level=critico] .bar i { background: #ff7a66; }
 
+/* Objetivo: botão discreto ao lado do relógio; o texto aparece na faixa de mensagens */
+#objective {
+  position: fixed; top: calc(2px + env(safe-area-inset-top)); left: calc(118px + env(safe-area-inset-left));
+  min-height: 36px; padding: 0 12px; font-size: 13px; color: #cfe0f2; background: rgba(20,17,15,.5);
+  border-color: rgba(143,184,222,.45);
+}
+#objective[hidden] { display: none; }
+#objective::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #8fb8de; vertical-align: 1px; }
+
 /* Mensagens */
 #msg {
   position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%);
@@ -77,8 +86,10 @@ button:focus-visible { outline: 2px solid #f2b134; outline-offset: 2px; }
   font-size: 15px; text-align: center; opacity: 0; transition: opacity .4s; pointer-events: none;
 }
 #msg.on { opacity: 1; }
+body:has(#talk:not([hidden])) #msg { opacity: 0; }   /* a conversa já mostra o que importa */
 #msg[data-level=critico] { border: 1px solid #ff7a66; }
 #msg[data-level=aviso] { border: 1px solid #f2b134; }
+#msg[data-level=objetivo] { border: 1px solid #8fb8de; }
 
 /* Botão de ação contextual */
 #action {
@@ -170,6 +181,10 @@ button.ghost { background: transparent; }
 .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
 .opts button { min-height: 44px; text-align: left; font-size: 14px; padding: 4px 12px; }
 .opts button.rude { color: #ff9a85; }
+.opts button.mission { border-color: #8fb8de; color: #cfe0f2; }
+.opts button.mission::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #8fb8de; vertical-align: 1px; }
+.journal p { margin: 4px 0; } .journal ul { margin: 4px 0 0; padding-left: 18px; color: #a8998a; font-size: 13px; }
+.journal .done { color: #9fd38a; }
 
 /* Telas baixas (ex.: navegador dentro de app, 320-380 px de altura) */
 @media (max-height: 380px) {

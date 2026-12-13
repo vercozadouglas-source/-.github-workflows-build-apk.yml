@@ -11,14 +11,15 @@ export function sleepPlace(state, sheltered) {
 
 /**
  * Dorme até a energia encher ou `maxHours` (mínimo 1 h). Avança o relógio.
+ * Com `wakeWhenRested: false` (sono da noite) dorme as `maxHours` inteiras, até o amanhecer.
  * Retorna um resumo; a animação de tempo passando fica na interface.
  */
-export function sleep(state, place, maxHours = 8) {
+export function sleep(state, place, maxHours = 8, { wakeWhenRested = true } = {}) {
   const before = { ...state.needs };
   const agasalho = count(state.inventory, 'agasalho') > 0;
   const step = 0.25;
   let h = 0;
-  while (h < maxHours && !(h >= 1 && state.needs.energia >= 100)) {
+  while (h < maxHours && !(wakeWhenRested && h >= 1 && state.needs.energia >= 100)) {
     tickNeeds(state, step, { resting: 'dormindo', place, agasalho });
     state.time += step * 60;
     h += step;

@@ -7,12 +7,15 @@ const KEYS = ['sede', 'fome', 'energia', 'saude'];
 const SHOW_AFTER_CHANGE = 3500; // ms visível depois de melhorar
 
 // HUD contextual: relógio discreto; necessidades só aparecem quando importam; um botão de ação.
-export function createHud({ clock, needs, msg, action }) {
+export function createHud({ clock, needs, msg, action, objective }) {
   needs.innerHTML = KEYS.map((k) => `<div class="need" id="need-${k}" hidden>${ICONS[k]}<span class="bar"><i></i></span></div>`).join('');
   const chips = Object.fromEntries(KEYS.map((k) => [k, needs.querySelector('#need-' + k)]));
   for (const k of KEYS) chips[k].setAttribute('aria-label', NAMES[k]);
   const last = {}, shownAt = {};
-  let clockText = '', queue = [], msgTimer = 0, onAction = null;
+  let clockText = '', queue = [], msgTimer = 0, onAction = null, objText = null;
+
+  // Objetivo: aparece como aviso quando muda; depois fica só um botão discreto que mostra de novo.
+  objective?.addEventListener('click', () => { if (objText) api.message('Objetivo: ' + objText); });
 
   action.addEventListener('click', () => onAction?.());
 
@@ -26,7 +29,7 @@ export function createHud({ clock, needs, msg, action }) {
     msgTimer = setTimeout(nextMsg, Math.max(3000, m.text.length * 60));
   }
 
-  return {
+  const api = {
     update(state, now) {
       const t = formatClock(state.time);
       if (t !== clockText) { clock.textContent = t; clockText = t; }
@@ -58,5 +61,14 @@ export function createHud({ clock, needs, msg, action }) {
       if (action.textContent !== label) action.textContent = label;
       action.hidden = false;
     },
+    /** undefined = não mexe (ex.: durante o sono); null = sem objetivo. */
+    setObjective(text) {
+      if (text === undefined || text === objText) return;
+      objText = text;
+      if (objective) objective.hidden = !text;
+      queue = queue.filter((m) => m.level !== 'objetivo');   // objetivo antigo na fila não vale mais
+      if (text) api.message('Objetivo: ' + text, 'objetivo');
+    },
   };
+  return api;
 }

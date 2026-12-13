@@ -8,6 +8,7 @@ Atualizar a cada etapa concluída.
 - Etapa 3 (região inicial Lapa): **implementada e testada** em emulação (percurso automático) e no celular (Galaxy A32, 67,8 FPS no preset alto).
 - Etapa 4 (ciclo de sobrevivência): **implementada e testada** em emulação (13 testes unitários + fluxo completo + layout em 3 telas) e jogada no celular (Galaxy A32, 13/12/2026): balanço aprovado pelo usuário.
 - Etapa 5 (interação e NPCs): **implementada e testada em emulação** (23 testes unitários + fluxo das 3 conversas em 4 tamanhos de tela). **Falta testar no celular.**
+- Etapa 6 (história e eventos): **implementada e testada em emulação** (30 testes unitários + os dois caminhos da missão no navegador em 4 tamanhos de tela). **Falta testar no celular.**
 
 ## Decisões (etapa 1)
 - Stack: HTML5 + JavaScript + Three.js r187 (WebGL2), tudo local em `vendor/`, sem build obrigatório.
@@ -44,7 +45,12 @@ Atualizar a cada etapa concluída.
 - `src/npc/npcView.js`: bonecos provisórios de caixas (em pé, andando, sentado, deitado, malabares) e nomes sobre a cabeça até 7 m
 - `src/world/navgraph.js`: grafo de pontos de caminhada da região + busca de rota
 - `src/economy/trade.js`: trocas simples de itens (dependem da confiança)
-- `src/ui/dialoguePanel.js`: painel de conversa (retrato, humor, fala, opções)
+- `src/ui/dialoguePanel.js`: painel de conversa (retrato, humor, fala, opções; opções de missão marcadas em azul)
+- `src/missions/missions.js`: junta as missões (objetivo atual, opções extras nas conversas, licença para dormir, depois de dormir, diário)
+- `src/missions/noite.js`: missão inicial "Um lugar para a noite" (dados + regras). Nova missão = novo arquivo no mesmo formato + entrada em `MISSIONS`
+- `src/events/events.js`: eventos do mundo (garoa, marmita, pão da Dona Cida, Bia divide; ser acordado ao relento)
+- `src/core/rng.js`: sorteio determinístico com a semente guardada no estado (save reproduzível, testes fixam a semente)
+- `tests/missions.test.js`: missão (2 caminhos, licença revogada) e eventos
 - `assets/portraits/`: retratos 128 px recortados de `reference_board_02`
 - `src/input/actions.js`, `touch.js`, `keyboard.js`: ações abstratas, joystick dinâmico + arrastar para olhar (multitoque), WASD
 - `src/player/controller.js`: velocidade, aceleração, gravidade, colisão círculo×AABB, sobe degraus até 0,36 m
@@ -95,6 +101,23 @@ Atualizar a cada etapa concluída.
     NPC dormindo: Deixar dormir ou Acordar. O jogo pausa durante a conversa. Respostas mudam com hora, confiança e memória.
   - NPCs bloqueiam passagem (colisor) exceto deitados; botão "Conversar com X" tem prioridade sobre item quase à mesma distância.
   - Estado dos NPCs (posição, memória, confiança) fica em `state.npcs`, pronto para o save.
+- Missão inicial e eventos (etapa 6):
+  - **"Um lugar para a noite"**: começa no dia 1. Objetivo: falar com a Dona Cida, que avisa da garoa da madrugada e aponta os dois lugares cobertos.
+    O barraco de zinco agora é do Jorge e a marquise é da Bia: dormir lá exige licença (antes era livre).
+    - Caminho A (Jorge): desconfiado recusa; ao ficar "neutro" (ex.: dar comida) pede 2 garrafas PET vazias; entregou, libera o barraco. Amigo libera direto.
+    - Caminho B (Bia): pede que você leve a própria cama de papelão; com a cama, libera a marquise (e só dorme lá com a cama).
+    - Conclui ao dormir à noite (19h-5h) num lugar liberado; epílogo diferente por caminho, presente (café ou manga) e +10 de confiança ("vizinho").
+    - A licença cai se a pessoa passar a desconfiar de você (ex.: ser grosso).
+    - Falar com a Dona Cida não é obrigatório: dá para ir direto ao Jorge ou à Bia.
+  - Objetivo na tela: aparece na faixa de mensagens quando muda; depois fica um botão discreto "Objetivo" ao lado do relógio que mostra de novo.
+    Na mochila: seção "Objetivo" com o passo atual e o diário (últimos 4 acontecimentos).
+  - Garoa: 22h-5h. Na 1ª noite sempre (a Dona Cida avisa); depois 35% das noites. Aviso às 19h, mensagens de início e fim.
+    Dormir ao relento na garoa: a cama de papelão encharca e se perde, dorme como no chão e acorda antes (4 h, 6 h com agasalho). Sem efeito visual de chuva ainda.
+  - Ao relento sem garoa, à noite: 35% de chance de ser acordado depois de 2,5-4 h (segurança da loja na rua comercial, barulho do bar na praça, carro de som).
+  - Bons: marmita num banco da praça (45% dos dias, 12h-18h; some se ninguém pegar); Dona Cida amiga dá o pão que sobrou ao fechar (11h30-12h, perto dela);
+    Bia amiga divide um pão (19h-21h, perto dela). Cada um no máximo 1x por dia.
+  - Sono da noite (começando entre 19h e 5h) vai até amanhecer (6h), a não ser que algo acorde antes; de dia continua "até descansar".
+  - Item em cima de banco: "Pegar" tem prioridade sobre "Sentar".
 - Interface reorganizada: botões Mochila e Opções (qualidade/desempenho) no canto superior direito.
 - Andar (1,9 m/s) e correr (3,9 m/s, joystick no limite ou Shift), olhar com pitch limitado a ±85°.
 - Colisão com paredes (desliza), sobe e desce degraus/meio-fio, cai de bordas.
@@ -133,6 +156,15 @@ Atualizar a cada etapa concluída.
   - Corrigido: plural nas trocas ("2 garrafas PET vazias"); NPC a caminho da cama era tratado como dormindo.
   - Regressão: percurso da etapa 3 e fluxo da etapa 4 continuam passando.
 
+- Etapa 6 (13/12/2026):
+  - `npm test`: 30 testes (13 sobrevivência + 10 NPCs + 7 missão/eventos: dois caminhos, licença revogada, garoa determinística, cama encharcada, aviso, pão da Dona Cida, marmita).
+  - Navegador (offline), caminho A em 860x400, 836x323, 640x360 e 915x412: objetivo inicial → Dona Cida → barraco recusado sem licença → Jorge recusa (desconfiado)
+    → dar feijão → pede garrafas (botão desativado sem elas) → entregar → dormir às 21h → 9 h até 6h → epílogo → "Objetivo concluído", botão some, diário na mochila.
+  - Caminho B (860x400): marquise recusada → Bia pede cama → fazer cama na mochila → liberada → marmita no banco (evento forçado) → aviso de garoa às 19h30
+    → dormir na marquise → epílogo + manga; noite seguinte ao relento na garoa: cama encharcada, 4 h de sono.
+  - 0 erros, 0 requisições externas. Regressão: percurso da etapa 3, fluxo da etapa 4 (com licença do barraco) e conversas da etapa 5 passam.
+  - Corrigido: objetivo antigo ficava na fila de mensagens; mensagem aparecia atrás do painel de conversa; dormir à noite com energia alta acordava 1 h depois.
+
 ## Medições em emulação (não representam celular)
 Chromium headless, GPU por software (SwiftShader, Vulkan), CPU Xeon 2,1 GHz 4 núcleos, janela 860x400, dpr 1.
 Caminhando e girando na praça por 12 s (todos os 6 setores visíveis):
@@ -151,6 +183,10 @@ Caminhando e girando na praça por 12 s (todos os 6 setores visíveis):
 | 5 | médio | 860x400 | 60,0 | 16,7 | 16,7 | 52 | 4.526 | 12 MB |
 | 5 | alto (= médio com dpr 1) | 860x400 | 60,0 | 16,7 | 16,8 | 52 | 4.526 | 12 MB |
 | 5 | alto, mirante (vista geral) | 860x400 | 48-54,5 | — | 33,4 | 64-66 | 4.838 | — |
+| 6 | baixo | 645x300 | 60,0 | 16,7 | 16,7 | 49 | 4.478 | 10 MB |
+| 6 | médio | 860x400 | 59,3 | 16,9 | 16,7 | 53 | 4.550 | 10 MB |
+| 6 | alto (= médio com dpr 1) | 860x400 | 60,0 | 16,7 | 16,7 | 51 | 4.514 | 10 MB |
+| 6 | alto, mirante (vista geral) | 860x400 | 52,1 | — | 33,4 | 64 | 4.814 | — |
 
 Leitura: geometria leve (≤ 45 draw calls, ~5 mil triângulos). Os frames de 33 ms vêm da GPU por software;
 no celular o gargalo provável é a resolução (preenchimento de pixels), que o preset controla.
@@ -172,7 +208,9 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - Itens no mundo são caixinhas coloridas (provisório); 1 draw call por item visível (12 no total).
 - Bonecos dos NPCs são caixas sem malha mesclada: cada NPC visível custa ~12 draw calls (mirante: 66). Se pesar no celular, mesclar por NPC.
 - NPCs andam pelo grafo sem desviar do jogador (o jogador é que é barrado); sem animação de verdade.
-- Missão inicial ainda não existe (etapa 6): o "Pedir ajuda" dá dicas e itens, mas não abre missão.
+- Garoa só existe nas mensagens e nas regras: sem chuva visível nem som (clima avançado e áudio estão adiados).
+- Uma só missão; o progresso e os eventos ficam no estado, mas ainda não são salvos (etapa 7).
+- Mudança de balanço: o barraco e a marquise deixaram de ser livres. Sem licença, a opção é dormir ao relento ("Dormir aqui" na mochila).
 - Balanço das necessidades aprovado no primeiro teste no celular; números em `src/needs/config.js` se precisar ajustar.
 - Sem save ainda: recarregar a página recomeça (salvamento é a etapa 7; o estado já está pronto para serializar).
 - Dormir é seguro em qualquer lugar por enquanto; riscos (roubo, ser acordado) ficam para os eventos da etapa 6.
@@ -180,6 +218,6 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - `file://` não funciona (módulos ES exigem HTTP); no APK (Capacitor) não será problema.
 
 ## Próximos passos
-1. Testar a etapa 5 no celular (conversas, painel na tela do A32, FPS com NPCs visíveis).
-2. Etapa 6: história e eventos — missão inicial com duas formas de resolver, ligada aos NPCs; eventos simples (ex.: riscos ao dormir).
-3. Etapa 7: interface, áudio e salvamento (Novo Jogo, Continuar, Apagar progresso com confirmação).
+1. Testar as etapas 5 e 6 no celular (conversas, missão pelos dois caminhos, painel na tela do A32, FPS com NPCs visíveis).
+2. Etapa 7: interface, áudio e salvamento (menu Novo Jogo, Continuar, Apagar progresso com confirmação; salvar `state` inteiro).
+3. Etapa de arte (pedido do usuário, depois da parte jogável): personagens com formas arredondadas e rosto simples; depois avaliar modelos .glb locais. Medir FPS a cada passo.
