@@ -535,6 +535,15 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 - **FPS (portão final, emulação SwiftShader, 860x400, qualidade média, 3 rodadas alternadas):** câmera fixa 60,0 × 59,7; girando 59,9 × 59,7; pior quadro 22,3 × 27,8 ms (ruído de vsync, 1 quadro de 33 ms em cada). **Sem diferença mensurável em emulação. O custo real de skinning em GPU de celular NÃO foi medido** (precisa do APK, só se o usuário pedir). Script: `tests/e2e/fps-piloto.cjs`.
 - Pendente: o usuário jogar o piloto e aprovar; só então a fase B.
 
+## Etapa 11.9b B1: gerador de corpo com parâmetros (feito; plano 11.9b aprovado em 13/12/2026, 7 decisões)
+- `src/npc/view/rigs/procedural.js` agora lê parâmetros opcionais do `look` (lista no cabeçalho do arquivo): `body` (multiplicadores `shoulder`, `chest`, `waist`, `hip`, `depth`), `sleeve` (`longa`/`curta`/`regata`), `apron`, `suspenders`, `collar`, `hairStyle` (`curto`/`crespo`/`preso`/`nenhum`), `hat` (`chapeu`/`turbante`/`capuz`), `bag` (`rafia`/`tiracolo`/`mochila`), `bagColor`, `strapColor`, `sleeveColor`, `hoodColor`, `shoe`. Mesmo esqueleto de 18 ossos para todos.
+- **Jorge idêntico ao piloto:** teste confere o hash SHA-1 da geometria (posição, normal, cor, ossos, pesos, índices) e os 1.498 triângulos. Sem parâmetros o código gera byte a byte o mesmo corpo.
+- Testes: `tests/bodyGenerator.test.js` (7): o Jorge igual; 5 combinações dentro do orçamento (≤ 1.500; medido: Cida 1.460, Bia 1.394, Tião 1.294, Neide 1.472, Damião 1.434), pesos somam 1, pé no chão, altura e largura razoáveis; parâmetros mudam o corpo só quando pedidos. Ajuda nova `tests/helpers/useThree.js` deixa o Node importar o Three.js empacotado (testes de geometria sem navegador).
+- Folha de teste visual (fora do mapa, só para ver a geometria): `tests/e2e/variantes.cjs`. **Ainda não é o aceite visual**: as aparências finais e o mapa real vêm no B2/B3.
+- Regressão completa **32/32** (0 falhas, 0 pulados; `npm test` 130/130), commit 0eaeb39.
+- Nenhum NPC além do Jorge usa o corpo novo ainda (os looks da Cida, Bia, Tião, Neide e Damião não mudaram).
+- Pendente de ajuste no B3: o capuz vê-se alto de frente (a gola caída sobre os ombros), a mochila da Bia é um bloco liso.
+
 ## Etapa 11.10: reaparecimento por zona (decisão 3 do doc de economia)
 - `src/world/respawn.js` (puro, sem Three.js). Recicláveis e mangas têm 1-2 lugares alternativos no mesmo setor (26 dos 31 itens que voltam);
   ao serem pegos, voltam num deles (hash do id + hora, sem gastar o gerador do save: os outros sorteios não mudam).
@@ -791,7 +800,7 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 
 ## Próximos passos
 1. Usuário ver no jogo a 11.4, 11.5 e 11.10 (link do artifact) e jogar o piloto do Seu Jorge (11.9a).
-2. Depois, na ordem da auditoria: 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos). **Plano da 11.9a aprovado (6 decisões, 13/12/2026): `docs/PLANO_11.9a.md`**; P1-P5 feitos (abaixo); **aguardando o usuário jogar o piloto (Seu Jorge) e aprovar** antes da fase B (outros 5 NPCs). Rascunho do plano da fase B em `docs/PLANO_11.9b.md` (7 decisões pedidas, ~7 h; nada construído). `rebind()` e balanço da fome resolvidos (ver Problemas conhecidos).
+2. Depois, na ordem da auditoria: 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos). **Plano da 11.9a aprovado (6 decisões, 13/12/2026): `docs/PLANO_11.9a.md`**; P1-P5 feitos (abaixo); **aguardando o usuário jogar o piloto (Seu Jorge) e aprovar** antes da fase B (outros 5 NPCs). Plano da fase B em `docs/PLANO_11.9b.md`: **aprovado (7 decisões) em 13/12/2026**; B1 feito, B2 (Cida e Bia, portão visual 1) é o próximo. `rebind()` e balanço da fome resolvidos (ver Problemas conhecidos).
 3. **Validação no celular (pendente, depende do usuário pedir o APK)**: gerar APK novo (workflow manual) com o código atual e jogar o roteiro:
    Etapa 10 (Santa Teresa, pochete A e B, atividades, Méier, viagens, salvar/continuar) e Etapa 11 (luz do dia à noite, Lua, postes,
    relógio fora, nuvens, chuva com aviso e abrigo, gotas e opção de desligar, pássaros/avião). Registrar FPS por qualidade, calor e bateria
