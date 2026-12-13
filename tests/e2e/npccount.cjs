@@ -48,21 +48,38 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   // Contrato do rig (docs/ARQUITETURA_PERSONAGENS.md): cada tipo de corpo cumpre a mesma interface e libera tudo no dispose
   const contrato = await page.evaluate(async () => {
     const res = {};
-    const look = { skin: 0x7a5236, top: 0xa08a68, legs: 0x6c6a66, extra: 0x3f5a7a, hair: 0xd8cfb8, height: 1.72, hat: 'chapeu' };
-    const mods = { boxes: ['/src/npc/view/rigs/boxes.js', 'createBoxesRig'] };
+    const look = (await import('/src/npc/data/jorge.js')).default.look;   // o piloto, com barba, chapéu e sacola (o caso mais caro)
+    const mods = { boxes: ['/src/npc/view/rigs/boxes.js', 'createBoxesRig'], procedural: ['/src/npc/view/rigs/procedural.js', 'createProceduralRig'] };
+    const THREE = await import('three');
     for (const [nome, [path, fn]] of Object.entries(mods)) {
       const m = await import(path), rig = m[fn](look, { phase: 1 });
       const info = SMU.renderer.info.memory.geometries;
       const falta = ['setAnimation', 'update', 'setLOD', 'dispose'].filter((k) => typeof rig[k] !== 'function');
       if (!rig.object3d || !(rig.height > 1.5)) falta.push('object3d/height');
       for (const p of ['idle', 'walk', 'sit', 'lie', 'juggle']) { rig.setAnimation(p, { talking: true }); rig.update(0.016, 1.234); }
+      // corpo procedural: orçamento, um desenho só, ossos, altura e pés no chão (em pé e sentado)
+      if (rig.skinned) {
+        const g = rig.skinned.geometry, tris = g.index.count / 3;
+        let meshes = 0; rig.object3d.traverse((o) => { if (o.isMesh) meshes++; });
+        const box = () => { rig.object3d.updateMatrixWorld(true); return new THREE.Box3().setFromObject(rig.object3d, true); };
+        rig.setAnimation('idle'); rig.update(0.016, 0); const em = box();
+        rig.setAnimation('sit'); rig.update(0.016, 0); const se = box();
+        rig.setAnimation('lie'); rig.update(0.016, 0); const de = box();
+        res[nome + ':medidas'] = { tris, meshes, ossos: rig.skinned.skeleton.bones.length, emPe: [+em.min.y.toFixed(3), +em.max.y.toFixed(3)], sentado: [+se.min.y.toFixed(3), +se.max.y.toFixed(3)], deitado: [+de.min.y.toFixed(3), +de.max.y.toFixed(3)] };
+        const m = res[nome + ':medidas'];
+        if (tris > 1500) falta.push('triângulos ' + tris + ' > 1500');
+        if (meshes !== 1) falta.push('malhas ' + meshes);
+        if (Math.abs(m.emPe[0]) > 0.02 || m.emPe[1] < look.height || m.emPe[1] > look.height + 0.12) falta.push('altura/pé em pé ' + m.emPe);
+        if (Math.abs(m.sentado[0]) > 0.02 || m.sentado[1] > 1.3) falta.push('sentado fora do chão ' + m.sentado);
+        if (Math.abs(m.deitado[0]) > 0.03 || m.deitado[1] > 0.5) falta.push('deitado fora do chão ' + m.deitado);
+      }
       rig.setLOD(1); rig.dispose();
-      res[nome] = { falta, aposDispose: rig.object3d.parent === null };
+      res[nome] = { falta, aposDispose: rig.object3d.parent === null, geometriasLiberadas: SMU.renderer.info.memory.geometries <= info };
     }
     return res;
   });
   console.log('CONTRATO', JSON.stringify(contrato));
-  for (const [n, c] of Object.entries(contrato)) { if (c.falta.length || !c.aposDispose) errors.push(`rig ${n} não cumpre o contrato: ${JSON.stringify(c)}`); }
+  for (const [n, c] of Object.entries(contrato)) { if (n.includes(':')) continue; if (c.falta.length || !c.aposDispose) errors.push(`rig ${n} não cumpre o contrato: ${JSON.stringify(c)}`); }
   const viewStats = await page.evaluate(() => SMU.game.npcView?.stats?.());
   console.log('DIRETOR', JSON.stringify(viewStats));
   if (!viewStats || viewStats.npcs !== 3) errors.push('diretor não expôs contagens');

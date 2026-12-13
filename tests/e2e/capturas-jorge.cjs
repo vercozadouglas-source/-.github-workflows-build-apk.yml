@@ -1,4 +1,4 @@
-// 11.9a: captura o Seu Jorge sentado (beco, 13h) e deitado (viaduto, 23h) no mapa real. Uso (de tests/e2e/out): node ../capturas-jorge.cjs ROOT 860 400 NOME → v-NOME-jorge-*.png
+// 11.9a: captura o Seu Jorge sentado (beco, 13h) e deitado (viaduto, 23h) no mapa real. Uso (de tests/e2e/out): node ../capturas-jorge.cjs ROOT 860 400 NOME [boxes|procedural] → v-NOME-jorge-*.png
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = process.argv[2];
@@ -19,6 +19,12 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   await page.tap('#btn-new'); await page.waitForTimeout(400);
   await page.evaluate(() => document.querySelector('#dialog .ok')?.click());
   const tag = process.argv[5];
+  if (process.argv[6]) {   // corpo do Jorge (boxes | procedural): recarrega a Lapa passando por Santa Teresa
+    await page.evaluate((rig) => { SMU.setRig('jorge', rig); const s = SMU.game.state; SMU.useRegion('santaTeresa'); s.region = 'santaTeresa'; }, process.argv[6]);
+    await page.waitForTimeout(600);
+    await page.evaluate(() => { const s = SMU.game.state; SMU.useRegion('lapa'); s.region = 'lapa'; });
+    await page.waitForTimeout(900);
+  }
   const shot = async (name, hour, id, dx, dz, spot) => {
     await page.evaluate((h) => { const s = SMU.game.state; SMU.setCover(0); s.events.clima ||= {}; for (let d = 1; d <= 3; d++) s.events.clima[d] = { tipo: 'limpo' }; s.time = h * 60; }, hour);
     await page.waitForTimeout(500);

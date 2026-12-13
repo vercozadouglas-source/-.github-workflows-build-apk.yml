@@ -2,11 +2,12 @@ import * as THREE from 'three';
 import { animationState, phaseOf } from './animationState.js';
 import { lookOf } from './looks.js';
 import { createBoxesRig } from './rigs/boxes.js';
+import { createProceduralRig } from './rigs/procedural.js';
 
 // Diretor do desenho dos NPCs (11.9a). Um por região. Só LÊ a simulação (posição, direção, pose, escondido, perfil);
 // a simulação nunca lê o desenho. Cada NPC tem um rig (corpo) escolhido por `look.rig`; trocar o corpo não mexe em
 // agenda, falas, colisão nem save. O diretor cuida do que é comum: posição no chão, nome flutuante, estado de animação.
-const RIGS = { boxes: createBoxesRig };
+const RIGS = { boxes: createBoxesRig, procedural: createProceduralRig };
 
 export function createCharacterView(scene, sim, staticColliders, camera, labelsRoot) {
   const views = sim.list.map((e) => {

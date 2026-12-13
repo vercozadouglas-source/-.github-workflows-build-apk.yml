@@ -5,7 +5,8 @@ export default {
   gender: 'm',
   portrait: 'assets/portraits/jorge.png',
   bio: 'Foi pedreiro até a obra parar e o joelho não aguentar. Está na rua há sete anos. Conhece cada canto da Lapa, e quase ninguém conhece ele.',
-  look: { skin: 0x7a5236, top: 0xa08a68, legs: 0x6c6a66, extra: 0x3f5a7a, hair: 0xd8cfb8, height: 1.72, hat: 'chapeu' },
+  look: { skin: 0x7a5236, top: 0xa08a68, legs: 0x6c6a66, extra: 0x3f5a7a, hair: 0xd8cfb8, height: 1.72, hat: 'chapeu',
+    hatColor: 0xc8b48a, beard: true, beardColor: 0xa8a196, bag: true },   // 11.9a: chapéu de aba mole cor de areia, barba curta, sacola de ráfia (corpo procedural)
   trust0: -20,
   mult: { cumprimentou: 0.5, perguntou: 0.7, deu_item: 1.2, ajudou: 1.3, ofendeu: 0.8 },
   agenda: [
