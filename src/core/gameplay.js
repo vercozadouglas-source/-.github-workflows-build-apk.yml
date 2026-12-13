@@ -18,6 +18,7 @@ import { createDialoguePanel } from '../ui/dialoguePanel.js';
 import { createMissions } from '../missions/missions.js';
 import { createEvents, nightOf } from '../events/events.js';
 import { hourOf } from './clock.js';
+import { RAIN, rainAt, isCovered } from '../weather/weather.js';
 
 
 // Ciclo de sobrevivência ligado ao jogo: estado, HUD, interação, mochila, sono e desmaio.
@@ -173,16 +174,17 @@ export function createGameplay({ $, player, actions, camera, sfx = () => {}, ext
     }
     busy = true; standUp();
     const startedAt = state.time;
-    const ev = events.beforeSleep({ sheltered, sector: sectorAt(player.pos), startedAt });
+    const ev = events.beforeSleep({ sheltered, sector: sectorAt(player.pos), startedAt, covered: isCovered(world?.covers, player.pos) });
     const place = ev.place || sleepPlace(state, sheltered);
-    const wet = ev.garoa && !sheltered;
-    await dialog.show({ title: 'Dormindo…', text: wet ? 'Você se encolhe e tenta dormir, mas a garoa não dá trégua.' : `Você se ajeita ${PLACE_TEXT[place]} e fecha os olhos.`, wait: 1800 });
+    const wet = (ev.garoa && !sheltered) || ev.chuva;
+    const agua = ev.chuva ? 'a chuva' : 'a garoa';
+    await dialog.show({ title: 'Dormindo…', text: wet ? `Você se encolhe e tenta dormir, mas ${agua} não dá trégua.` : `Você se ajeita ${PLACE_TEXT[place]} e fecha os olhos.`, wait: 1800 });
     // De noite dorme até amanhecer (6h), a não ser que algo acorde antes; de dia, até descansar.
     const night = nightOf(startedAt) != null;
     const maxH = night ? Math.min(ev.maxHours, Math.max(1, (30 - hourOf(startedAt)) % 24)) : Math.min(ev.maxHours, 8);
     const r = sleep(state, place, maxH, { wakeWhenRested: !night });
     const b = r.before, a = r.after;
-    let text = `${sleptFor(r.hours, night)} ${wet ? 'na garoa' : PLACE_TEXT[place]}. Energia ${Math.round(b.energia)} → ${Math.round(a.energia)}. `
+    let text = `${sleptFor(r.hours, night)} ${wet ? (ev.chuva ? 'na chuva' : 'na garoa') : PLACE_TEXT[place]}. Energia ${Math.round(b.energia)} → ${Math.round(a.energia)}. `
       + `Sede ${Math.round(a.sede)}, fome ${Math.round(a.fome)}.`;
     if (ev.notes.length) text += ' ' + ev.notes.join(' ');
     else if (place === 'chao') text += ' Dormir no chão descansa pouco: uma cama de papelão ou um abrigo ajudam.';
@@ -234,13 +236,15 @@ export function createGameplay({ $, player, actions, camera, sfx = () => {}, ext
     update(dt, now) {
       if (!paused()) {
         const running = actions.run && player.speed > 2.4;
-        const r = survival.update(dt, { running, resting: player.seated ? 'sentado' : null });
+        const covered = isCovered(world?.covers, player.pos);
+        const chuva = !covered && rainAt(state) >= RAIN.wetAt;                 // 11.2b: ao relento na chuva cansa mais
+        const r = survival.update(dt, { running, resting: player.seated ? 'sentado' : null, chuva });
         for (const m of r.alerts) { hud.message(m.text, m.level); sfx(m.level === 'critico' ? 'alert' : 'notice'); }
         if (r.fainted) doFaint();
         pickupTimer -= dt;
         if (pickupTimer <= 0) { pickupTimer = 1; pickups.sync(state); }
         sim.update(dt, player.pos);
-        for (const m of events.update({ sector: sectorAt(player.pos), pos: player.pos })) { hud.message(m.text, m.level); sfx('notice'); }
+        for (const m of events.update({ sector: sectorAt(player.pos), pos: player.pos, covered })) { hud.message(m.text, m.level); sfx('notice'); }
         // Ponto seguro para o save: última posição com os pés no chão.
         safeTimer -= dt;
         if (safeTimer <= 0 && player.onGround) { safeTimer = 1; Object.assign(safe, { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: player.yaw }); }

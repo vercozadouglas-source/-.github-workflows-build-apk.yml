@@ -9,10 +9,18 @@ export function createSectorBuilder(mats) {
   const colliders = [];
   const pois = [];
   const lights = [];   // postes (11.1c): halo e luz no chão desenhados juntos pela região
+  const covers = [];   // áreas cobertas (11.2b): toldo, marquise, viaduto, ponto de ônibus. Chuva não pega embaixo.
   return {
     colliders,
     pois,
     lights,
+    covers,
+    /** Cobertura: retângulo no chão (x, z) e altura do teto. */
+    cover(x0, z0, x1, z1, y) {
+      if (x1 < x0) [x0, x1] = [x1, x0];
+      if (z1 < z0) [z0, z1] = [z1, z0];
+      covers.push({ x0, z0, x1, z1, y });
+    },
     /** Lâmpada de poste: posição da lâmpada e altura do chão embaixo. */
     light(x, y, z, ground) { lights.push({ x, y, z, ground }); },
     /** Ponto interativo (banco, cama...) registrado junto com a geometria. */
@@ -32,7 +40,7 @@ export function createSectorBuilder(mats) {
         mesh.matrixAutoUpdate = false;
         group.add(mesh);
       }
-      return { group, colliders, pois, lights };
+      return { group, colliders, pois, lights, covers };
     },
   };
 }

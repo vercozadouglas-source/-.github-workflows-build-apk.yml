@@ -112,3 +112,11 @@ buildRegion(def, mats) ──► scene, colliders, sectors, pois, pickups, npcs,
 - `src/world/region.js`: `applyDaylight(world, minutos, cobertura)` aplica `cloudyLight`; `src/main.js`: cobertura por minuto de jogo
   (lê a garoa sorteada), `SMU.setCover` para testes; `src/settings/quality.js`: `clouds` por preset;
 - testes: `tests/clouds.test.js`, `tests/e2e/clouds.cjs`.
+
+## 12. Arquivos alterados pela 11.2b
+- novo `src/weather/weather.js` (clima do dia, chuva, cobertura de nuvens, áreas cobertas);
+- `src/world/builder.js`: `b.cover()`; `props.js`: toldos e ponto de ônibus registram cobertura; `viaduto.js`, `descanso.js`, `praca.js`, `santaTeresa.js`: coberturas;
+- `src/world/region.js`: junta `covers`; luz com chuva; `src/world/clouds.js`: `cloudyLight(L, cobertura, chuva)`;
+- `src/events/events.js`: sorteio, avisos, cama encharcada, sono na chuva; `src/needs/*`: `rainEnergyMult`; `src/core/gameplay.js`: coberto/chuva;
+- `src/activities/activities.js`: feira fecha; `src/audio/audio.js`: nível de chuva 0..2; `src/settings/quality.js`: neblina com chuva; `src/main.js`; `src/core/state.js`;
+- testes: `tests/weather.test.js`, `tests/e2e/weather.cjs`.

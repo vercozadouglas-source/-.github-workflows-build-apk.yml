@@ -75,6 +75,7 @@ const feirinha = {
       b.box('wood', x - 1.3, BASE, 19.6, x + 1.3, BASE + 0.9, 20.6);                  // banca
       for (const [px, pz] of [[x - 1.4, 19.4], [x + 1.4, 19.4], [x - 1.4, 21], [x + 1.4, 21]]) b.box('iron', px - 0.04, BASE, pz - 0.04, px + 0.04, BASE + 2.3, pz + 0.04);
       b.box(aw, x - 1.6, BASE + 2.3, 19.0, x + 1.6, BASE + 2.38, 21.4, false);        // toldo
+      b.cover?.(x - 1.6, 19.0, x + 1.6, 21.4, BASE + 2.3);
       b.box('leaf', x - 1.1, BASE + 0.9, 19.8, x - 0.2, BASE + 1.05, 20.4, false);     // verduras
       b.box('awningY', x + 0.1, BASE + 0.9, 19.8, x + 1.0, BASE + 1.05, 20.4, false);  // frutas
       crate(b, x + 2.0, 20.8, BASE, 0.55); crate(b, x + 2.0, 20.8, BASE + 0.55, 0.55);
@@ -120,6 +121,7 @@ const mirante = {
     rail(b, 'brick', 62, 11.75, 70, 12, Y, 1.0);
     building(b, 'plasterG', 52, -20, 68, -12, 9, '+z', { y0: Y });                  // casarão antigo
     b.box('concreteS', 53, Y + 3.0, -12, 67, Y + 3.2, -9, false);                    // varanda
+    b.cover?.(53, -12, 67, -9, Y + 3.0);                                               // 11.2b: seco na varanda
     for (const x of [53.3, 60, 66.7]) b.box('wood', x - 0.15, Y, -9.3, x + 0.15, Y + 3.0, -9);
     building(b, 'plasterY', 52, 12, 62, 20, 7, '-z', { y0: Y });
     building(b, 'brick', 68, -20, 76, -12, 6, '-x', { y0: Y, door: false });

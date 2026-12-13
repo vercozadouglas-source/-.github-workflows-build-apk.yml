@@ -11,6 +11,13 @@ function onFace(b, mat, face, plane, u0, u1, y0, y1, d0, d1, collide = false) {
   else b.box(mat, a, y0, u0, c, y1, u1, collide);
 }
 
+/** Registra a área embaixo de algo preso na fachada (toldo) como coberta (11.2b). */
+function coverOnFace(b, face, plane, u0, u1, depth, y) {
+  const s = face[0] === '+' ? 1 : -1;
+  if (face[1] === 'z') b.cover?.(u0, plane, u1, plane + s * depth, y);
+  else b.cover?.(plane, u0, plane + s * depth, u1, y);
+}
+
 /**
  * Prédio com fachada detalhada em um dos lados.
  * x0..x1, z0..z1: planta; h: altura; face: lado da rua.
@@ -35,7 +42,10 @@ export function building(b, mat, x0, z0, x1, z1, h, face, opts = {}) {
   if (opts.shop) {
     onFace(b, 'metal', face, plane, mid - 2.2, mid + 1.0, y0 + S, y0 + 2.8, 0, 0.06);
     onFace(b, 'dark', face, plane, mid + 1.4, mid + 2.5, y0 + S, y0 + 2.3, 0, 0.05);
-    if (opts.awning) onFace(b, opts.awning, face, plane, mid - 3, mid + 3, y0 + 2.95, y0 + 3.08, 0, 1.6);
+    if (opts.awning) {
+      onFace(b, opts.awning, face, plane, mid - 3, mid + 3, y0 + 2.95, y0 + 3.08, 0, 1.6);
+      coverOnFace(b, face, plane, mid - 3, mid + 3, 1.6, y0 + 2.95);
+    }
   } else if (opts.door !== false) {
     onFace(b, 'dark', face, plane, mid - 0.6, mid + 0.6, y0 + S, y0 + 2.4, 0, 0.05);
   }
@@ -124,6 +134,7 @@ export function busStop(b, x, z, face = '-z', y = S) {
   for (const px of [x - 1.4, x + 1.4]) b.box('steel', px - 0.05, y, back - 0.05, px + 0.05, y + 2.5, back + 0.05);
   b.box('glass', x - 1.5, y + 0.3, back - 0.03, x + 1.5, y + 2.2, back + 0.03);
   b.box('steel', x - 1.6, y + 2.5, z - 0.8, x + 1.6, y + 2.6, z + 0.8, false);
+  b.cover?.(x - 1.6, z - 0.8, x + 1.6, z + 0.8, y + 2.5);
   b.box('wood', x - 1.2, y + 0.45, back - 0.4 * s - 0.15, x + 1.2, y + 0.5, back - 0.4 * s + 0.15, false);
   b.box('awningY', x + 1.2, y + 2.6, z - 0.75 * s - 0.03, x + 1.9, y + 3.1, z - 0.75 * s + 0.03, false);   // placa "ÔNIBUS"
 }

@@ -28,6 +28,7 @@ export default {
     // Barraca de café e pão da Dona Cida (balcão, toldo e caixa térmica)
     b.box('wood', -15.5, S, 6.2, -12.5, S + 0.95, 6.9);
     b.box('awningR', -15.8, 2.3, 5.2, -12.2, 2.38, 7.2, false);
+    b.cover?.(-15.8, 5.2, -12.2, 7.2, 2.3);                              // toldo da Dona Cida (11.2b)
     for (const [x, z] of [[-15.7, 5.3], [-12.3, 5.3], [-15.7, 7.1], [-12.3, 7.1]]) b.box('iron', x - 0.04, S, z - 0.04, x + 0.04, 2.3, z + 0.04);
     b.box('awningB', -15.2, S + 0.95, 6.3, -14.6, S + 1.3, 6.8, false);
     b.box('steel', -13.4, S + 0.95, 6.35, -13.1, S + 1.25, 6.65, false);

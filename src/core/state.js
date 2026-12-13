@@ -11,7 +11,7 @@ export function createState(seed = (Math.random() * 2 ** 32) >>> 0) {
     inventory: { slots: 8, items: [] },                      // [{ id, qty }]
     world: { pickups: {}, permissoes: {} },                  // pickups: id -> minuto em que reaparece (ausente = disponível)
                                                              // permissoes: lugar -> true (ex.: dormir no barraco do Jorge)
-    events: { garoa: {}, feitos: {}, marmita: {} },          // eventos do mundo (etapa 6)
+    events: { garoa: {}, feitos: {}, marmita: {}, clima: {} }, // eventos do mundo (etapa 6); clima: tempo de cada dia (11.2b)
     missions: {},                                            // progresso das missões (etapa 6)
     rng: seed >>> 0,                                         // semente do sorteio (src/core/rng.js)
     stats: { desmaios: 0 },

@@ -47,13 +47,13 @@ export function cloudCoverAt(minutes, garoaNight = () => false) {
  * Luz com nuvens: céu fechado tira força do Sol (sombra some) e deixa a luz mais difusa e um pouco mais cinza.
  * L = daylightAt(min). Devolve um novo objeto; não mexe em L. Com cobertura baixa praticamente não muda nada.
  */
-export function cloudyLight(L, cover) {
+export function cloudyLight(L, cover, rain = 0) {
   const c = clamp01((cover - 0.3) / 0.7);     // até 30% de cobertura o Sol passa inteiro
   const day = 1 - L.nightW;
   return {
     ...L,
-    sunI: L.sunI * (1 - 0.6 * c),
-    hemi: L.hemi * (1 + 0.12 * c * day),        // luz difusa compensa parte do Sol: cenário continua legível
+    sunI: L.sunI * (1 - 0.6 * c) * (1 - 0.3 * rain),
+    hemi: L.hemi * (1 + 0.12 * c * day) * (1 - 0.15 * rain),   // luz difusa compensa parte do Sol; na chuva (11.2b) cai um pouco
     sky: grey(L.sky, 0.38 * c),
     hemiSky: grey(L.hemiSky, 0.3 * c),
     sun: grey(L.sun, 0.25 * c),

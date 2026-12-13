@@ -12,6 +12,7 @@ export default {
 
     // Marquise
     b.box('concreteS', -55, 3.1, -26, -42, 3.35, -21.5, false);
+    b.cover?.(-55, -26, -42, -21.5, 3.1);                                // marquise (11.2b)
     for (const x of [-54.5, -48.5, -42.5]) b.box('concrete', x - 0.2, S, -21.9, x + 0.2, 3.1, -21.5);
 
     mattress(b, -52.5, -24.2, true);

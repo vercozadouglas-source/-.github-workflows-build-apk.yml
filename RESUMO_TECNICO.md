@@ -25,7 +25,7 @@ Atualizar a cada etapa concluída.
   **11.0 (auditoria) feita**: `docs/AUDITORIA_11.0.md` (situação, achados, sequência em entregas pequenas, riscos, pedidos de material, decisões).
   Decisões do usuário: tirar o relógio (sim), chuva de dia com efeito moderado (sim), dinheiro + comprador de recicláveis (sim); personagens = alternativa A (em código, pronto para GLB; `docs/ARQUITETURA_PERSONAGENS.md`, implementa no 11.9a).
   Descrição da cena (câmera, luz, céu, terreno, objetos, tempo, dependências; antes e depois da 11.1a): `docs/CENA_ATUAL.md`.
-  **11.1a (ciclo de luz), 11.1b (Sol, Lua e fases, estrelas) 11.1c (postes e janelas acesas) 11.1d (sem relógio na tela) e 11.2a (nuvens) implementadas e testadas em emulação**; falta ver no celular. A Etapa 10 segue sem validação no celular (risco registrado).
+  **11.1a (ciclo de luz), 11.1b (Sol, Lua e fases, estrelas) 11.1c (postes e janelas acesas) 11.1d (sem relógio na tela) 11.2a (nuvens) e 11.2b (clima: chuva de dia) implementadas e testadas em emulação**; falta ver no celular. A Etapa 10 segue sem validação no celular (risco registrado).
   Referência de personagens para a Etapa 11 (recebida durante a 10.4, só registrada): `docs/etapa11_personagens/`
   (prancha conceitual com 6 arquétipos, especificação, protocolo de execução v1.1 e protocolo de testes em escala progressiva:
   piloto com 1 NPC numa área real do mapa → aumento gradual → região completa e regressão). Não é modelo 3D: sem malha, rig nem animação.
@@ -333,6 +333,26 @@ Atualizar a cada etapa concluída.
   Com pouca nuvem nada muda. Regras de jogo não mudam (clima com efeito vem na 11.2b).
 - Recalculado uma vez por minuto de jogo; por quadro só um número (posição do vento).
 
+## Etapa 11.2b: clima (plano aprovado em 13/12/2026)
+- `src/weather/weather.js` (puro): limpo, nublado, chuva (só de dia) e garoa (madrugada, regra antiga intacta em `events.js`).
+- Sorteio do dia às 5h, uma vez, pelo sorteio do jogo; guardado em `state.events.clima[d]` (campo novo; saves antigos ganham na hora).
+  1º dia sempre limpo. Chuva em 20% dos dias, começa entre 10h e 16h, dura 1 h a 2 h30, sobe e desce em 20 min.
+  Dos dias sem chuva, 25% ficam nublados (cobertura 0,7). Céu fecha 2 h antes da chuva e abre em 1 h30 depois.
+  Céu, som e neblina só **leem** o que foi sorteado.
+- Avisos (`events.js`): 1 h antes ("Vai chover daqui a pouco..."), começo e fim. Nunca chove sem aviso.
+- Efeito, só ao relento (intensidade ≥ 0,3), sem dano direto à saúde:
+  - andando: energia 1,5× (4 → 6 por hora; `RULES.rainEnergyMult`);
+  - cama de papelão na mochila: aviso ao pegar chuva; encharca depois de 30 min **seguidos** ao relento (uma por chuva); entrar na cobertura zera;
+  - dormir de dia na chuva (ou logo antes dela) ao relento: igual à garoa (chão, até 4 h, 6 h com agasalho, cama estraga);
+  - feira da Neide fechada durante a chuva; catar latinha continua.
+- Áreas cobertas registradas pelo construtor (`b.cover`), como as lâmpadas: toldos das lojas e o ponto de ônibus em todas as regiões (automático
+  em `building`/`busStop`), viaduto, marquise da área de descanso, toldo da Dona Cida, toldos da feirinha e varanda do Tião. Retângulo + altura do teto
+  (em cima do toldo não protege). Lapa: 11 áreas.
+- Visual e som: céu fechado (0,95), Sol -30% e luz difusa -15% na chuva, neblina começa mais perto (até metade) e o fundo some 15% antes;
+  som de água até 2× o da garoa (garoa igual a antes). Gotas visíveis e diferença garoa × chuva: 11.2c.
+- Não mudou: rotinas dos NPCs, missões, regra e sorteio da garoa (inclusive dormir "aqui" sob o viaduto na garoa continua molhando, como antes),
+  ritmo do tempo. Observação: o novo sorteio diário usa o mesmo gerador do save, então a sequência de outros sorteios (marmita, acordar) muda a partir do 2º dia.
+
 ## Testes feitos
 - Chromium headless (Playwright), viewport 860x400 com toque emulado, GPU por software (SwiftShader):
   joystick + olhar com dois dedos ao mesmo tempo, subida da escada até y = 2,19 m, parada na parede do patamar e na parede oeste, aviso em retrato. Sem erros no console.
@@ -474,6 +494,15 @@ Atualizar a cada etapa concluída.
   - FPS emulação (rodando sozinho, 2 vezes): olhando o céu (pior caso) 57,8-57,9 com nuvens e 60 sem, no médio; 60,5 no baixo.
     Praça 46-54 com e sem nuvens (variação da máquina maior que a diferença). Draw calls: nenhum a mais.
   - Regressão completa (`npm run test:all`): 23/23 aprovados.
+
+- Etapa 11.2b (13/12/2026):
+  - `npm test`: 83 testes (9 novos em `tests/weather.test.js`: sorteio guardado e repetível, proporções 20%/25% em 4000 dias, horários e duração;
+    ler o clima não sorteia; rampas; aviso ≥ 1 h antes, começo e fim; energia 1,5× sem dano à saúde; cama só depois de 30 min seguidos, cobertura zera;
+    sono de dia na chuva; feira fechada; cobertura por altura; save antigo sem `clima`).
+  - Navegador (`tests/e2e/weather.cjs`): chuva marcada no dia 2; mensagens aviso → começo → fim na ordem; energia medida no jogo:
+    6,00/h na praça × 4,00/h sob o viaduto (razão 1,50); capturas da praça e do viaduto na chuva (legível).
+    FPS emulação na praça (2 vezes): 40,1-43,5 sem chuva × 44,6-46,1 com chuva, mesmos 51 draw calls (sem custo medível; máquina mais carregada que nas medições anteriores).
+  - Regressão completa (`npm run test:all`): 24/24 aprovados (saves da etapa 9 continuam abrindo).
 
 ## Medições em emulação (não representam celular)
 Chromium headless, GPU por software (SwiftShader, Vulkan), CPU Xeon 2,1 GHz 4 núcleos, janela 860x400, dpr 1.

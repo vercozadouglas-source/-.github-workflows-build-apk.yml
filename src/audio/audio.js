@@ -61,7 +61,7 @@ export function createAudio(settings) {
     ambLP.frequency.setTargetAtTime(s.lp, now, t / 3);
     ambGain.gain.setTargetAtTime(s.noise * k, now, t / 3);
     humGain.gain.setTargetAtTime(s.hum * k, now, t / 3);
-    rainGain.gain.setTargetAtTime(rain ? (scene === 'viaduto' ? 0.05 : 0.11) : 0, now, t / 3);
+    rainGain.gain.setTargetAtTime((+rain || 0) * (scene === 'viaduto' ? 0.05 : 0.11), now, t / 3);   // rain: 0..2 (garoa 1, chuva forte 2)
   }
 
   // Envelope curto: tom (sine/triangle) ou ruído filtrado.
@@ -98,7 +98,7 @@ export function createAudio(settings) {
     unlock,
     get running() { return !!ctx && ctx.state === 'running'; },
     setVolume(v) { settings.volume = v; if (ctx) master.gain.setTargetAtTime(v, ctx.currentTime, 0.05); },
-    /** sector: id do setor (ou 'menu'); isNight e isRain mudam o ambiente. */
+    /** sector: id do setor (ou 'menu'); isNight e isRain (nível 0..2, ou booleano) mudam o ambiente. */
     setScene(sector, isNight, isRain) {
       const n = sector || 'praca';
       if (n === scene && isNight === night && isRain === rain) return;

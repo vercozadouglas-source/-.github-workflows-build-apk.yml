@@ -5,6 +5,7 @@ import { addItem, room } from '../inventory/inventory.js';
 import { qty } from '../inventory/items.js';
 import { remember, trustOf, band } from '../npc/relationship.js';
 import { ALL_NPCS } from '../npc/index.js';
+import { RAIN, rainAt } from '../weather/weather.js';
 
 // Atividades (etapa 10.4): trabalhos curtos que fazem o tempo passar e rendem itens.
 // Usam o que já existe: pontos de interesse (type 'atividade'), inventário, confiança dos NPCs e agendas.
@@ -34,6 +35,7 @@ function give(state, items) {
 function feira(state, t) {
   const h = hourOf(state.time), day = dayOf(state.time), st = store(state);
   const desmontar = h >= 13;
+  if (rainAt(state) >= RAIN.wetAt) return { text: 'Com essa chuva a Neide está recolhendo a lona e cobrindo as frutas. A feira volta quando a chuva passar.' };
   const here = npcAt(state, 'neide', desmontar ? ['barraca', 'feiraFundo'] : ['barraca'], t.x, t.z, 6);
   if (!here) return { text: h < 13 ? 'A Neide não está na barraca agora. Ela abre cedo, lá pelas seis e meia.' : 'A feira já foi desmontada. A Neide volta amanhã cedo.' };
   if (!state.world.permissoes.feira && bandOf(state, 'neide') !== 'amigo') {

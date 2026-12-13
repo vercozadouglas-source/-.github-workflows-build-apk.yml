@@ -11,6 +11,7 @@ export default {
     b.box('concreteS', 38, 0, 21, 50, S, 35);
 
     b.box('concreteS', 37.5, 7, -41, 50.5, 8.3, 36, false);           // tabuleiro
+    b.cover?.(37.5, -41, 50.5, 36, 7);                                    // embaixo do viaduto não chove (11.2b)
     b.box('concreteS', 37.5, 8.3, -41, 37.8, 9.3, 36, false);         // guarda-corpo
     b.box('concreteS', 50.2, 8.3, -41, 50.5, 9.3, 36, false);
     for (const z of [-34, -26, -18, -10, -2, 6, 22, 30]) {

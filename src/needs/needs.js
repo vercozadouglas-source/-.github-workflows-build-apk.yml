@@ -4,7 +4,7 @@ const clamp = (v) => (v < 0 ? 0 : v > 100 ? 100 : v);
 
 /**
  * Avança as necessidades por `hours` horas de jogo.
- * ctx: { running, resting: null | 'sentado' | 'dormindo', place: 'abrigo'|'papelao'|'chao', agasalho }
+ * ctx: { running, resting: null | 'sentado' | 'dormindo', place: 'abrigo'|'papelao'|'chao', agasalho, chuva }
  * Retorna as causas que tiraram saúde neste intervalo.
  */
 export function tickNeeds(state, hours, ctx = {}) {
@@ -24,6 +24,7 @@ export function tickNeeds(state, hours, ctx = {}) {
   } else {
     let loss = NEEDS.energia.decay * (ctx.running ? RULES.runEnergyMult : 1);
     if (n.fome < RULES.hungryBelow) loss *= RULES.hungryEnergyMult;
+    if (ctx.chuva) loss *= RULES.rainEnergyMult;
     n.energia = clamp(n.energia - loss * hours);
   }
 

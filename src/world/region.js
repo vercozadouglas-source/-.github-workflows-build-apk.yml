@@ -29,13 +29,13 @@ export function buildRegion(def, mats) {
 
   const sectors = [];
   const colliders = [];
-  const lamps = [];
+  const lamps = [], covers = [];
   const allPois = [...def.pois];
   for (const s of def.sectors) {
     const b = createSectorBuilder(mats);
     s.build(b);
-    const { group, colliders: col, pois, lights } = b.finish(s.id);
-    lamps.push(...lights);
+    const { group, colliders: col, pois, lights, covers: cv } = b.finish(s.id);
+    lamps.push(...lights); covers.push(...cv);
     pois.forEach((p, i) => allPois.push({ id: `${s.id}-${p.type}-${i}`, sector: s.id, ...p }));
     scene.add(group);
     const box = new THREE.Box3().setFromObject(group);
@@ -43,16 +43,16 @@ export function buildRegion(def, mats) {
     for (const c of col) colliders.push(c);
   }
   return { id: def.id, name: def.name, def, scene, colliders, sectors, spawn: def.spawn, wake: def.wake || def.spawn,
-    pois: allPois, pickups: def.pickups || [], npcs: def.npcs || [], mats, lights: { hemi, sun }, sky, city: addCity(scene, lamps), lastLightMin: null };
+    pois: allPois, pickups: def.pickups || [], npcs: def.npcs || [], mats, lights: { hemi, sun }, sky, city: addCity(scene, lamps), covers, lastLightMin: null };
 }
 
 /** Céu, neblina e luzes para a hora do jogo (minutos). Só recalcula quando o minuto muda (barato: algumas cores por quadro). */
-export function applyDaylight(world, minutes, cover = 0) {
+export function applyDaylight(world, minutes, cover = 0, rain = 0) {
   const m = Math.floor(minutes);
   setCloudTime(world.sky, minutes);                     // nuvens andam a cada quadro (um uniforme)
-  if (world.lastLightMin === m && world.lastCover === cover) return;
-  world.lastLightMin = m; world.lastCover = cover;
-  const L = cloudyLight(daylightAt(minutes), cover), { hemi, sun } = world.lights;
+  if (world.lastLightMin === m && world.lastCover === cover && world.lastRain === rain) return;
+  world.lastLightMin = m; world.lastCover = cover; world.lastRain = rain;
+  const L = cloudyLight(daylightAt(minutes), cover, rain), { hemi, sun } = world.lights;
   world.scene.background.setHex(L.sky);
   world.scene.fog.color.setHex(L.sky);
   hemi.color.setHex(L.hemiSky); hemi.groundColor.setHex(L.hemiGround); hemi.intensity = L.hemi;

@@ -12,9 +12,10 @@ export const PRESETS = {
 export const ORDER = ['baixo', 'medio', 'alto'];
 
 /** Neblina acompanha a distância de renderização (também chamada ao trocar de região: cena nova). */
-export function applyFog(scene, name) {
+/** rain 0..1 (11.2b): na chuva a neblina começa mais perto e o fundo some um pouco antes, sem fechar a vista. */
+export function applyFog(scene, name, rain = 0) {
   const q = PRESETS[name] || PRESETS.medio;
-  if (scene.fog) { scene.fog.near = q.far * 0.35; scene.fog.far = q.far; }
+  if (scene.fog) { scene.fog.near = q.far * 0.35 * (1 - 0.5 * rain); scene.fog.far = q.far * (1 - 0.15 * rain); }
 }
 
 export function applyQuality(name, { renderer, camera, scene }) {

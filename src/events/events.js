@@ -2,6 +2,7 @@ import { dayOf, hourOf } from '../core/clock.js';
 import { rand } from '../core/rng.js';
 import { count, addItem, removeItem, room } from '../inventory/inventory.js';
 import { trustOf, band, oncePerDay, remember } from '../npc/relationship.js';
+import { RAIN, sortToday, rainAt } from '../weather/weather.js';
 
 // Eventos do mundo, com condições claras (lugar, hora, abrigo, confiança) e no máximo uma vez por dia.
 // Sem punição arbitrária: o que é ruim é avisado antes e tem como evitar.
@@ -49,12 +50,38 @@ export function createEvents(state, { profiles, npcPos }) {
   return {
     /** Depois de carregar outro estado. */
     reset() { init(); lastMin = -1; },
-    /** Chamado a cada quadro; trabalha uma vez por minuto de jogo. ctx = { sector, pos }. Retorna mensagens. */
-    update({ sector, pos }) {
+    /** Chamado a cada quadro; trabalha uma vez por minuto de jogo. ctx = { sector, pos, covered }. Retorna mensagens. */
+    update({ sector, pos, covered = false }) {
       const min = Math.floor(state.time);
       if (min === lastMin) return [];
+      const step = lastMin < 0 ? 1 : Math.min(5, min - lastMin);   // minutos desde a última vez (limitado: dormir/viajar não conta)
       lastMin = min;
       const out = [], t = state.time, h = hourOf(t), d = dayOf(t);
+
+      // Chuva de dia (11.2b): sorteada às 5h, sempre avisada antes; molha só ao relento.
+      const w = sortToday(state, t), m = t % 1440;
+      if (w?.tipo === 'chuva') {
+        if (m >= w.ini - RAIN.warn && m < w.ini && done(`chuvaAviso:${d}`)) {
+          out.push({ text: 'O céu está fechando para os lados do mar. Vai chover daqui a pouco: toldo, marquise ou o viaduto protegem.', level: 'aviso' });
+        }
+        const r = rainAt(state, t);
+        if (r >= RAIN.wetAt && done(`chuvaIni:${d}`)) {
+          state.events.feitos[`chuvaAviso:${d}`] = true;
+          out.push({ text: 'Começou a chover. Debaixo de toldo, marquise ou do viaduto você fica seco.', level: 'aviso' });
+        }
+        if (m > w.fim + RAIN.ramp && state.events.feitos[`chuvaIni:${d}`] && done(`chuvaFim:${d}`)) out.push({ text: 'A chuva passou.' });
+        // Cama de papelão na mochila: encharca depois de um tempo seguido na chuva, ao relento (uma vez por chuva)
+        if (r >= RAIN.wetAt && !covered) {
+          const wet = (state.events.chuvaMin || 0) + step;
+          state.events.chuvaMin = wet;
+          if (count(state.inventory, 'cama_papelao')) {
+            if (done(`camaAviso:${d}`)) out.push({ text: 'A chuva está molhando a sua cama de papelão. Procure abrigo antes que ela encharque.', level: 'aviso' });
+            if (wet >= RAIN.camaAfter && done(`camaMolhou:${d}`) && removeItem(state.inventory, 'cama_papelao', 1)) {
+              out.push({ text: 'A sua cama de papelão encharcou e desmanchou. Não serve mais.', level: 'aviso' });
+            }
+          }
+        } else state.events.chuvaMin = 0;
+      } else if (state.events.chuvaMin) state.events.chuvaMin = 0;
 
       // Garoa: aviso no começo da noite, começo e fim.
       if (h >= 19 && h < GAROA.from && garoaOf(state, d) && done(`garoaAviso:${d}`)) {
@@ -114,12 +141,24 @@ export function createEvents(state, { profiles, npcPos }) {
 
     /**
      * Antes de dormir. Ao relento, à noite: a garoa molha (estraga a cama de papelão, acorda cedo);
-     * sem garoa, às vezes alguém ou algo te acorda. Retorna { place?, maxHours, notes, garoa }.
+     * sem garoa, às vezes alguém ou algo te acorda. De dia, na chuva (11.2b), ao relento e fora de cobertura: igual à garoa.
+     * Retorna { place?, maxHours, notes, garoa, chuva }.
      */
-    beforeSleep({ sheltered, sector, startedAt = state.time }) {
+    beforeSleep({ sheltered, sector, startedAt = state.time, covered = false }) {
       const night = nightOf(startedAt);
       const garoa = night != null && garoaOf(state, night);
-      const out = { maxHours: 10, notes: [], garoa };
+      const rainSoon = [0, 30, 60, 90, 120].some((k) => rainAt(state, startedAt + k) > 0);   // chove agora ou logo depois de deitar
+      const chuva = night == null && rainSoon && !sheltered && !covered;
+      const out = { maxHours: 10, notes: [], garoa, chuva };
+      if (chuva) {
+        if (count(state.inventory, 'cama_papelao') && removeItem(state.inventory, 'cama_papelao', 1)) {
+          out.notes.push('A chuva encharcou a sua cama de papelão. Ela não serve mais.');
+        }
+        out.place = 'chao';
+        out.maxHours = count(state.inventory, 'agasalho') ? 6 : 4;
+        out.notes.push('Você acordou molhado, com frio, e a roupa demora a secar.');
+        return out;
+      }
       if (sheltered || night == null) return out;
       if (garoa) {
         if (count(state.inventory, 'cama_papelao') && removeItem(state.inventory, 'cama_papelao', 1)) {

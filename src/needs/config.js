@@ -20,6 +20,7 @@ export const RULES = {
   regenAbove: 50,
   lowEnergy: 20,           // abaixo: não corre e anda mais devagar
   lowEnergySpeed: 0.8,
+  rainEnergyMult: 1.5,     // 11.2b: andando na chuva ao relento cansa mais (4 → 6 por hora). Sem dano direto à saúde.
 };
 
 // Textos de aviso: dizem a causa e o que fazer.
