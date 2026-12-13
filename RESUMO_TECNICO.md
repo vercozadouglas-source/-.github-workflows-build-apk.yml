@@ -291,18 +291,16 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - Iluminação fixa de fim de tarde; sem ciclo dia/noite (adiado).
 - Colisão testa todos os colisores a cada subpasso (lista única); se a região crescer muito, filtrar por setor.
 - Props sem variação: mesmas formas repetidas.
-- Itens no mundo são caixinhas coloridas (provisório); 1 draw call por item visível (12 no total).
-- Bonecos dos NPCs são caixas sem malha mesclada: cada NPC visível custa ~12 draw calls (mirante: 66). Se pesar no celular, mesclar por NPC.
+- Itens no mundo são caixinhas coloridas (provisório), desenhadas juntas num só InstancedMesh (etapa 9).
+- Bonecos dos NPCs ainda são caixas sem rosto (provisório). Desde a etapa 9 cada NPC custa 6 draw calls (antes ~12).
 - NPCs andam pelo grafo sem desviar do jogador (o jogador é que é barrado); sem animação de verdade.
 - Garoa só existe nas mensagens e nas regras: sem chuva visível nem som (clima avançado e áudio estão adiados).
 - Uma só missão.
 - Áudio sintetizado é provisório: sem trilha, sem vozes, sem gravações reais do Rio. Não testado no alto-falante do celular.
-- No link de artifact (iframe) o localStorage pode ser separado ou limpo pelo app; no APK (etapa 8) o armazenamento é do próprio app.
+- No link de artifact (iframe) o localStorage pode ser separado ou limpo pelo app; no APK (etapa 9) o armazenamento é do próprio app.
 - Save só local (um espaço de save). Sem nuvem, por definição (jogo offline).
 - Mudança de balanço: o barraco e a marquise deixaram de ser livres. Sem licença, a opção é dormir ao relento ("Dormir aqui" na mochila).
 - Balanço das necessidades aprovado no primeiro teste no celular; números em `src/needs/config.js` se precisar ajustar.
-- Sem save ainda: recarregar a página recomeça (salvamento é a etapa 7; o estado já está pronto para serializar).
-- Dormir é seguro em qualquer lugar por enquanto; riscos (roubo, ser acordado) ficam para os eventos da etapa 6.
 - No link de artifact (iframe), tela cheia e trava de orientação podem não funcionar.
 - `file://` não funciona (módulos ES exigem HTTP); no APK (Capacitor) não será problema.
 
