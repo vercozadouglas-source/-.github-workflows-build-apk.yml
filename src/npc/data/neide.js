@@ -10,7 +10,10 @@ export default {
   nav: ST_NAV,
   portrait: 'assets/portraits/neide.png',
   bio: 'Vende frutas e verduras na feirinha há doze anos. Acorda às quatro, monta a banca sozinha e ainda acha tempo de rir de tudo.',
-  look: { skin: 0x7a4a30, top: 0x3a3a3a, legs: 0x3f5f9a, extra: 0x3a3a3a, hair: 0x1f1410, height: 1.62, hat: 'cabelo' },
+  look: { rig: 'procedural', skin: 0x7a4a30, top: 0x3a3a3a, legs: 0x3f5f9a, extra: 0x3a3a3a, hair: 0x1f1410, height: 1.62, hat: 'cabelo',
+    // 11.9b: corpo procedural (retrato: cabelo escuro preso, regata cinza-escura, alça no ombro); feirante, avental verde
+    hairStyle: 'preso', sleeve: 'regata', collar: false, apron: 0x5a8a4a, bag: 'tiracolo', bagColor: 0x6a4a34, strapColor: 0x4a3426,
+    body: { shoulder: 0.95, chest: 1.06, waist: 0.94, hip: 1.08 }, shoe: 0x3a3a3a },
   trust0: 5,
   mult: { negociou: 1.2 },
   agenda: [

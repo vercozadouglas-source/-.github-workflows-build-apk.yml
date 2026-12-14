@@ -1,5 +1,5 @@
 // 11.9b: capturas de um NPC com o corpo procedural no mapa real (luz, céu e chão de verdade), para o portão visual.
-// Uso (de tests/e2e/out): node ../capturas-npc.cjs ROOT 1100 520 NPC [RIG]  → n-NPC-*.png. NPC: cida | bia (Lapa). RIG: procedural | boxes
+// Uso (de tests/e2e/out): node ../capturas-npc.cjs ROOT 1100 520 NPC [RIG]  → n-NPC-*.png. NPC: cida | bia (Lapa) | damiao | tiao | neide (Santa Teresa). RIG: procedural | boxes
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = process.argv[2];
@@ -9,6 +9,9 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
 // Roteiro por NPC: spots = [nome, hora, nó, ângulo da câmera em volta do NPC (0 = de frente), distância]. Hora = um horário da agenda em que ele está naquele nó.
 const PLAN = {
   cida: { orbit: [13, 'ruaC'], face: 1.44, spots: [['manha-barraca', 8, 'barraca', 0, 3.0], ['tarde-rua', 13, 'ruaL'], ['fim-de-tarde', 17.6, 'ruaO']], walk: [12.2, 'ruaL'] },
+  damiao: { region: 'santaTeresa', orbit: [7, 'chafariz'], face: 1.56, spots: [['catando', 7, 'lixo'], ['banco-largo', 12, 'bancoL'], ['banco-noite', 19, 'bancoN'], ['dormindo', 23, 'escBaixo']], walk: [13.2, 'bancoL'] },
+  tiao: { region: 'santaTeresa', orbit: [7, 'varanda'], face: 1.5, spots: [['jornal-banco', 10, 'bancoNO'], ['mirante-banco', 14.5, 'mirBanco'], ['varanda-fresca', 19, 'varandaSent']], walk: [14.2, 'varanda'] },
+  neide: { region: 'santaTeresa', orbit: [13.2, 'feiraFundo'], face: 1.46, spots: [['banca', 8, 'barraca', 0, 3.0], ['desmontando', 13.7, 'barraca']], walk: [13.2, 'feiraLixo'] },
   bia: { orbit: [11, 'sinal'], face: 1.5, spots: [['malabares', 10, 'sinal'], ['mirante', 17, 'mirante', 0, 2.2], ['noite-praca', 20.2, 'pracaC'], ['deitada', 23, 'marq1']], walk: [16.2, 'sinal'] },
 };
 (async () => {
@@ -26,13 +29,15 @@ const PLAN = {
   await page.waitForFunction(() => document.getElementById('start-status').textContent === 'pronto', null, { timeout: 20000 });
   await page.tap('#btn-new'); await page.waitForTimeout(400);
   await page.evaluate(() => document.querySelector('#dialog .ok')?.click());
-  await page.evaluate(([id, rig]) => { SMU.setQuality('alto'); SMU.setRig(id, rig); const s = SMU.game.state; SMU.useRegion('santaTeresa'); s.region = 'santaTeresa'; }, [ID, RIG]);
+  // carrega a região do NPC com o corpo escolhido (passa pela outra para recarregar)
+  const REG = plan.region || 'lapa', OTHER = REG === 'lapa' ? 'santaTeresa' : 'lapa';
+  await page.evaluate(([id, rig, o]) => { SMU.setQuality('alto'); SMU.setRig(id, rig); const s = SMU.game.state; SMU.useRegion(o); s.region = o; }, [ID, RIG, OTHER]);
   await page.waitForTimeout(600);
-  await page.evaluate(() => { const s = SMU.game.state; SMU.useRegion('lapa'); s.region = 'lapa'; SMU.setCover(0); });
+  await page.evaluate((r) => { const s = SMU.game.state; SMU.useRegion(r); s.region = r; SMU.setCover(0); }, REG);
   await page.waitForTimeout(900);
   const fail = (m) => { errors.push(m); console.log('FALHA:', m); };
   const time = (h) => page.evaluate((h) => { const s = SMU.game.state; s.events.clima ||= {}; for (let d = 1; d <= 3; d++) s.events.clima[d] = { tipo: 'limpo' }; s.time = h * 60; }, h);
-  const node = (id) => page.evaluate(async (id) => (await import('/src/world/navgraph.js')).NODES[id], id);
+  const node = (n) => page.evaluate(async ([id, n]) => (SMU.game.sim.byId[id].profile.nav || (await import('/src/world/navgraph.js')).LAPA_NAV).NODES[n], [ID, n]);
   const place = (x, z, yaw) => page.evaluate(([id, x, z, yaw]) => { const e = SMU.game.sim.byId[id]; e.path = []; e.moving = false; e.s.x = x; e.s.z = z; e.s.yaw = yaw; }, [ID, x, z, yaw]);
   // câmera nos olhos do jogador; a altura acompanha o chão sob o NPC (mirante e escadaria são elevados)
   const look = (x, z, tx, ty, tz) => page.evaluate(([id, x, z, tx, ty, tz]) => {
@@ -40,7 +45,7 @@ const PLAN = {
     const p = SMU.player; Object.assign(p.pos, { x, y: gy + 0.15, z }); p.vel.x = p.vel.z = 0; p.onGround = true;
     p.yaw = Math.atan2(-(tx - x), -(tz - z)); p.pitch = Math.atan2(ty - 1.75, Math.hypot(tx - x, tz - z));
   }, [ID, x, z, tx, ty, tz]);
-  const info = () => page.evaluate((id) => { const e = SMU.game.sim.byId[id]; return { pose: e.pose, hidden: e.hidden, x: +e.s.x.toFixed(2), z: +e.s.z.toFixed(2) }; }, ID);
+  const info = () => page.evaluate((id) => { const e = SMU.game.sim.byId[id], r = SMU.game.npcView.rigOf(id); return { pose: e.pose, hidden: e.hidden, x: +e.s.x.toFixed(2), z: +e.s.z.toFixed(2), postura: r.posture, coxa: r.posture === 'sitSeat' ? +r.seat.angle.toFixed(2) : undefined }; }, ID);
   const shot = async (name) => { await page.waitForTimeout(700); await page.screenshot({ path: `n-${ID}-${name}.png` }); console.log(name, JSON.stringify(await info())); };
   const E = () => page.evaluate((id) => { const e = SMU.game.sim.byId[id]; return { x: e.s.x, z: e.s.z, yaw: e.s.yaw }; }, ID);
   const orbit = async (name, ang, dist, ty) => {
@@ -73,7 +78,7 @@ const PLAN = {
   await time(wh); await page.waitForTimeout(300);
   await place(na.x, na.z, 0);
   await page.evaluate(async (id) => {
-    const nav = await import('/src/world/navgraph.js'); const e = SMU.game.sim.byId[id];
+    const e = SMU.game.sim.byId[id], nav = e.profile.nav || (await import('/src/world/navgraph.js')).LAPA_NAV;
     e.s.spot = e.slot.spot; e.path = (nav.findPath(nav.nearestNode(e.s.x, e.s.z), e.slot.spot) || []).map((n) => nav.NODES[n]);
   }, ID);
   await look(na.x + 3, na.z + 3, na.x, 0.9, na.z);

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { animationState, phaseOf, POSTURES } from '../src/npc/view/animationState.js';
 import { lookOf } from '../src/npc/view/looks.js';
-import { GAIT, measureStep, smoothSpeed, effectivePosture, advancePhase, walkAmplitude, blendWeight, relativeYaw } from '../src/npc/view/gait.js';
+import { GAIT, measureStep, smoothSpeed, effectivePosture, advancePhase, walkAmplitude, blendWeight, relativeYaw, seatHeight } from '../src/npc/view/gait.js';
 import { ALL_NPCS } from '../src/npc/index.js';
 import { createNpcSim } from '../src/npc/npcs.js';
 import { createState } from '../src/core/state.js';
@@ -52,9 +52,18 @@ test('11.9a: a simulação não depende do desenho (nada do perfil/sim importa T
   assert.equal(JSON.stringify(st.npcs), antes);
 });
 
-test('11.9b: corpo procedural no Jorge (piloto) e nos que já entraram na fase B; os outros seguem de caixas', () => {
-  const PROC = ['jorge', 'cida', 'bia'];
-  for (const p of ALL_NPCS) assert.equal(lookOf(p).rig, PROC.includes(p.id) ? 'procedural' : 'boxes', p.id);
+test('11.9b: os 6 NPCs usam o corpo procedural (o de caixas fica no código como reserva)', () => {
+  for (const p of ALL_NPCS) assert.equal(lookOf(p).rig, 'procedural', p.id);
+  assert.equal(lookOf({ look: {} }).rig, 'boxes', 'sem rig no look = caixas');
+});
+
+test('11.9b: banco ou chão, pelo desnível entre o chão sob o corpo e o chão dos pés', () => {
+  assert.equal(seatHeight(2.48, 2.0), 0.48, 'banco de 48 cm');
+  assert.equal(seatHeight(0.15, 0.15), 0, 'chão plano (beco)');
+  assert.equal(seatHeight(4.25, 4.25), 0, 'varanda sem cadeira');
+  assert.equal(seatHeight(0.36, 0.18), 0, 'degrau baixo não é banco');
+  assert.equal(seatHeight(1.2, 0.15), 0, 'muro alto não é banco');
+  assert.equal(seatHeight(0.15, 0.48), 0, 'pés mais altos que o corpo');
 });
 
 test('11.9a P3: o passo vem da distância andada: andar sem se mover (pausa, conversa) vira parado', () => {

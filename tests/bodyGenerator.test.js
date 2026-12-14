@@ -60,3 +60,23 @@ test('11.9b B1: os parâmetros mudam o corpo (e só quando pedidos)', () => {
   for (const [name, extra] of Object.entries(VARIANTS)) assert.notEqual(hashOf(createProceduralRig({ ...BASE, ...extra }).skinned.geometry), base, name);
   assert.notEqual(hashOf(createProceduralRig({ ...BASE, sleeve: 'curta' }).skinned.geometry), base, 'manga curta muda a cor do braço');
 });
+
+test('11.9b B3: sentado num banco, a nádega fica no assento e a sola no chão (qualquer altura, corpo girado e deslocado na cena)', async () => {
+  const THREE = await import('three');
+  for (const h of [1.58, 1.64, 1.72, 1.74]) {
+    const rig = createProceduralRig({ ...BASE, height: h });
+    const root = new THREE.Group(); root.position.set(5, 2.48, -3); root.rotation.y = 1.2; root.add(rig.object3d);
+    root.updateMatrixWorld(true);   // como o renderizador faz a cada quadro (antes do banco ser medido); sem isso o teste não via o erro de coordenadas
+    rig.setAnimation('sit', { seat: 0.48 }); for (let i = 0; i < 40; i++) rig.update(1 / 30, i / 30);
+    root.updateMatrixWorld(true);
+    let foot = Infinity; const v = new THREE.Vector3();
+    for (let i = 0; i < rig.skinned.geometry.attributes.position.count; i++) { rig.skinned.getVertexPosition(i, v); v.applyMatrix4(rig.skinned.matrixWorld); foot = Math.min(foot, v.y); }
+    const hip = rig.bones.find((b) => b.name === 'upLegL').getWorldPosition(new THREE.Vector3()).y - 0.085 * h / 1.72;
+    assert.ok(Math.abs(foot - 2.0) < 0.01, `${h} m: sola a ${(foot - 2).toFixed(3)} m do chão`);
+    assert.ok(Math.abs(hip - 2.48) < 0.01, `${h} m: nádega a ${(hip - 2.48).toFixed(3)} m do assento`);
+    assert.ok(rig.seat.angle > 1.0 && rig.seat.angle < 2.05, 'coxa num ângulo possível');
+    // sem assento, senta no chão como antes
+    const r2 = createProceduralRig({ ...BASE, height: h }); r2.setAnimation('sit', { seat: 0 }); r2.update(0.1, 0);
+    assert.equal(r2.seat, null);
+  }
+});

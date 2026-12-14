@@ -15,9 +15,10 @@ import { GAIT, advancePhase, walkAmplitude, blendWeight } from '../gait.js';
 //   body:  { shoulder, chest, waist, hip, depth }  multiplicadores do tronco (1 = padrão; depth = achatamento frente-trás, 0,64)
 //   sleeve: 'longa' (padrão) | 'curta' | 'regata'      collar: false tira a gola da camiseta
 //   apron: cor do avental (frente do tronco, com alças)    suspenders: cor dos suspensórios
-//   hairStyle: 'curto' (padrão) | 'crespo' | 'preso' | 'nenhum'      beard, beardColor
+//   hairStyle: 'curto' (padrão; feito para ficar sob o chapéu) | 'rente' (curto cobrindo o topo) | 'crespo' | 'preso' | 'nenhum'      beard, beardColor
 //   hat: 'chapeu' | 'turbante' | 'capuz' | (qualquer outro = sem peça de cabeça)
 //   bag: true/'rafia' (saco atrás do quadril, alça cruzada) | 'tiracolo' (bolsa menor, alça cruzada) | 'mochila' (nas costas)   bagColor, strapColor
+//   movimento: juggle (malabares), stoop (rad: costas curvadas, cabeça compensa), stiffArm: 'R' (ombro direito machucado: mais baixo, braço balança menos)
 
 export const BODY_MAT = new THREE.MeshLambertMaterial({ vertexColors: true });
 const BALL_MAT = new THREE.MeshLambertMaterial();             // bolinhas dos malabares (cor por instância)
@@ -164,6 +165,7 @@ function buildBody(look) {
   }
   // Cabelo (aparece na nuca e nas têmporas por baixo do chapéu)
   if (hairStyle === 'curto') face(ellipsoid(hr * 0.98, hr * 0.78, hr * 0.98, 7, 4), 0, S(1.6), S(0.015), hair);
+  else if (hairStyle === 'rente') face(ellipsoid(hr * 1.0, hr * 0.84, hr * 1.0, 7, 4), 0, S(1.618), S(0.012), hair);   // curto cobrindo o topo (sem chapéu)
   else if (hairStyle === 'preso') {   // coque no alto da nuca
     face(ellipsoid(hr * 0.98, hr * 0.78, hr * 0.98, 7, 4), 0, S(1.6), S(0.015), hair);
     face(ellipsoid(S(0.055), S(0.05), S(0.055), 6, 4), 0, S(1.69), S(0.1), hair);
@@ -184,9 +186,13 @@ function buildBody(look) {
     const top2 = look.hatColor2 ?? hatColor;   // segunda cor: a volta de cima do pano (retrato da Cida: azul e lilás)
     parts.push({ geo: lathe(upward(tb), 8), matrix: M().makeScale(1, 1, 1.03), color: (p) => (p.y > S(1.72) ? top2 : hatColor), skin: [[B.head, 1]] });
     parts.push({ geo: ellipsoid(S(0.062), S(0.05), S(0.052), 5, 3), matrix: at(0, S(1.748), S(0.088)), color: top2, skin: [[B.head, 1]] });   // nó atrás
-  } else if (hat === 'capuz') {   // capuz levantado: casca aberta na frente, com a gola caída sobre os ombros
-    const hd = [[0, 1.768], [0.05, 1.755], [0.105, 1.72], [0.15, 1.65], [0.158, 1.58], [0.175, 1.49], [0.2, 1.41]].map(([r, y]) => [S(r), S(y)]);
-    parts.push({ geo: new THREE.LatheGeometry(upward(hd).map(([r, y]) => new THREE.Vector2(r, y)), 8, Math.PI + 0.8, Math.PI * 2 - 1.6), matrix: M().makeScale(1, 1, 1.05), color: look.hoodColor ?? jacket, skin: (l) => (l.y > S(1.5) ? [[B.head, 1]] : [[B.neck, 1]]) });
+  } else if (hat === 'capuz') {   // capuz levantado: calota fechada em cima, laterais e nuca com a abertura do rosto na frente, gola nos ombros
+    const hoodC = look.hoodColor ?? jacket, hc = at(0, hy + S(0.01), S(0.018)), hs = M().makeScale(hr * 1.17, hr * 1.24, hr * 1.2);
+    const FRONT = Math.PI * 1.5, OPEN = 0.78;   // frente = −z na esfera do Three.js (phi = 3π/2)
+    parts.push({ geo: new THREE.SphereGeometry(1, 10, 3, 0, Math.PI * 2, 0, 0.62), matrix: hc.clone().multiply(hs), color: hoodC, skin: [[B.head, 1]] });
+    parts.push({ geo: new THREE.SphereGeometry(1, 8, 4, FRONT + OPEN, Math.PI * 2 - 2 * OPEN, 0.62, 1.38), matrix: hc.clone().multiply(hs), color: hoodC, skin: [[B.head, 1]] });
+    const dr = [[0.13, 1.49], [0.175, 1.45], [0.2, 1.41]].map(([r, y]) => [S(r), S(y)]);
+    parts.push({ geo: new THREE.LatheGeometry(dr.map(([r, y]) => new THREE.Vector2(r, y)), 8, Math.PI + 0.6, Math.PI * 2 - 1.2), matrix: M().makeScale(1, 1, 0.8), color: hoodC, skin: [[B.neck, 1]] });
   }
 
   // Braços (manga da jaqueta até o punho) e mãos
@@ -265,6 +271,12 @@ const POSES = {
     upperArmL: [0.05, 0, 0.02], foreArmL: [0.25, 0, 0], upperArmR: [0.05, 0, -0.02], foreArmR: [0.15, 0, 0], head: [-0.15, 0, 0] },   // braços ao longo do corpo
 };
 // Malabares: antebraços para a frente na altura da cintura, mãos perto do centro, olhar para cima (as bolinhas)
+// Sentado num banco (11.9b): coxa à frente num ângulo calculado por corpo e altura do assento (o pé tem de tocar o chão),
+// canela na vertical, mãos sobre as coxas. O ângulo da coxa entra em sitSeatPose(a).
+const sitSeatPose = (a) => ({ upLegL: [a, 0, 0.06], legL: [-a, 0, 0], footL: [0, 0, 0], upLegR: [a, 0, -0.06], legR: [-a, 0, 0], footR: [0, 0, 0],
+  spine: [-0.06, 0, 0], chest: [-0.04, 0, 0], head: [0.1, 0, 0],
+  upperArmL: [0.42, 0, 0.1], foreArmL: [0.8, 0, 0], upperArmR: [0.42, 0, -0.1], foreArmR: [0.8, 0, 0] });
+POSES.sitSeat = sitSeatPose(Math.PI / 2);
 POSES.juggle = { upperArmL: [0.4, 0, 0.2], upperArmR: [0.4, 0, -0.2], foreArmL: [1.15, 0, 0], foreArmR: [1.15, 0, 0], head: [-0.22, 0, 0], neck: [-0.08, 0, 0] };
 const JUGGLE = { f: 0.75, h: 0.42 };   // ciclo de cada bolinha (por s) e altura do arremesso (m, para 1,72 m)
 
@@ -288,9 +300,9 @@ export function createProceduralRig(look, { phase = 0 } = {}) {
   group.add(mesh);
 
   // Onde assentar o corpo no chão em cada postura: pela forma real já dobrada (caixa da malha com os ossos aplicados).
-  function placement(p) {
+  function placement(p, pose = POSES[p]) {
     for (let i = 0; i < N; i++) { bones[i].rotation.set(0, 0, 0); bones[i].position.copy(rest[i]); }
-    for (const [name, r] of Object.entries(POSES[p])) bones[B[name]].rotation.set(r[0], r[1], r[2]);
+    for (const [name, r] of Object.entries(pose)) bones[B[name]].rotation.set(r[0], r[1], r[2]);
     group.rotation.set(0, 0, 0); group.position.set(0, 0, 0);
     mesh.updateMatrixWorld(true); mesh.computeBoundingBox();
     const bb = mesh.boundingBox;
@@ -298,7 +310,40 @@ export function createProceduralRig(look, { phase = 0 } = {}) {
     if (p === 'lie') return [Math.PI / 2, bb.max.z, -(bb.min.y + bb.max.y) / 2];              // de costas; a cabeça fica para +z da pose
     return [0, 0, 0];
   }
-  const PLACE = { idle: [0, 0, 0], walk: [0, 0, 0], juggle: [0, 0, 0], sit: placement('sit'), lie: placement('lie') };
+  const PLACE = { idle: [0, 0, 0], walk: [0, 0, 0], juggle: [0, 0, 0], sit: placement('sit'), lie: placement('lie'), sitSeat: [0, 0, 0] };
+  const poses = { ...POSES };   // sitSeat é deste corpo (ângulo da coxa pela altura do assento)
+
+  // Sentar em banco: apoio = nádega (junta do quadril menos a espessura da coxa); pé = vértices do pé (osso dominante).
+  const si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, footV = [];
+  for (let i = 0; i < si.count; i++) if (sw.getX(i) >= 0.5 && (si.getX(i) === B.footL || si.getX(i) === B.footR)) footV.push(i);
+  const vtx = new THREE.Vector3(), SEAT_BACK = 0.1 * k, THIGH_R = 0.085 * k;
+  /** Com a coxa no ângulo a (canela na vertical): altura da nádega acima da sola e acima da origem do corpo.
+   *  Tudo no espaço local da malha (= do corpo): o Three.js devolve o vértice com esqueleto nesse espaço depois que a malha
+   *  foi atualizada (como o renderizador faz a cada quadro); a junta do quadril é trazida para o mesmo espaço. */
+  function seatDrop(a) {
+    for (let i = 0; i < N; i++) { bones[i].rotation.set(0, 0, 0); bones[i].position.copy(rest[i]); }
+    for (const [name, r] of Object.entries(sitSeatPose(a))) bones[B[name]].rotation.set(r[0], r[1], r[2]);
+    group.rotation.set(0, 0, 0); group.position.set(0, 0, 0);
+    group.updateWorldMatrix(true, false); mesh.updateMatrixWorld(true);
+    const butt = mesh.worldToLocal(bones[B.upLegL].getWorldPosition(vtx)).y - THIGH_R;
+    let foot = Infinity; for (const i of footV) foot = Math.min(foot, mesh.getVertexPosition(i, vtx).y);
+    return { drop: butt - foot, contact: butt };
+  }
+  let seatFor = -1;
+  /** Ajusta a pose de banco para um assento de altura h: ângulo da coxa por bisseção (pé no chão), nádega no assento. */
+  function fitSeat(h) {
+    const key = Math.round(h * 100);
+    if (key === seatFor) return;
+    seatFor = key;
+    let lo = 1.0, hi = 2.05;                      // coxa descendo para o joelho … joelho um pouco acima do quadril
+    for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (seatDrop(m).drop > h) lo = m; else hi = m; }
+    const a = (lo + hi) / 2, r = seatDrop(a);
+    poses.sitSeat = sitSeatPose(a);
+    PLACE.sitSeat = [0, -r.contact, SEAT_BACK];   // recua um pouco no assento: a coxa sai pela borda sem entrar nela
+    seatInfo = { angle: a, drop: r.drop };
+    if (posture) applyPose();                     // volta a pose de agora (a medição mexeu nos ossos)
+  }
+  let seatInfo = null;
 
   // Estado da animação
   const tgt = new Float32Array(N * 3), cur = new Float32Array(N * 3), from = new Float32Array(N * 3);
@@ -306,23 +351,24 @@ export function createProceduralRig(look, { phase = 0 } = {}) {
   const tgtG = [0, 0, 0], curG = [0, 0, 0], fromG = [0, 0, 0];
   let posture = null, want = 'idle', talking = false, speed = 0, movedAcc = 0, lookYaw = 0, wp = 0, transLeft = 0, lod = 0, lodAcc = 0;
 
+  const stoop = look.stoop || 0, armR = look.stiffArm === 'R' ? 0.4 : 1;
   const set = (name, x, y = 0, z = 0) => { const i = B[name] * 3; tgt[i] += x; tgt[i + 1] += y; tgt[i + 2] += z; };
 
   function build(p, t) {
     tgt.fill(0); tgtHipsY = 0;
-    for (const [name, r] of Object.entries(POSES[p])) set(name, r[0], r[1], r[2]);
+    for (const [name, r] of Object.entries(poses[p])) set(name, r[0], r[1], r[2]);
     const ph = phase, br = Math.sin(t * 1.6 + ph);               // respiração ~0,25 Hz
     if (p === 'walk') {
       const A = walkAmplitude(speed), a = A / 0.45, s = Math.sin(wp), c = Math.cos(wp);
       set('upLegL', A * s); set('upLegR', -A * s);
       set('legL', -(0.08 + 0.95 * A * Math.max(0, c))); set('legR', -(0.08 + 0.95 * A * Math.max(0, -c)));   // joelho dobra quando a perna vai à frente
       set('footL', -0.45 * A * s); set('footR', 0.45 * A * s);
-      set('upperArmL', -0.8 * A * s); set('upperArmR', 0.8 * A * s);
-      set('foreArmL', 0.2 + 0.55 * A * Math.max(0, -s)); set('foreArmR', 0.2 + 0.55 * A * Math.max(0, s));
+      set('upperArmL', -0.8 * A * s); set('upperArmR', 0.8 * A * s * armR);
+      set('foreArmL', 0.2 + 0.55 * A * Math.max(0, -s)); set('foreArmR', 0.2 + 0.55 * A * Math.max(0, s) * armR);
       set('hips', 0, -0.07 * a * s); set('chest', 0, 0.1 * a * s); set('spine', 0, 0, 0.02 * Math.sin(wp * 2) * a);
       set('head', 0.01 * Math.sin(wp * 2), -0.04 * a * s);
       tgtHipsY = -0.84 * k * 0.8 * (1 - Math.cos(A * Math.abs(s)));     // com as pernas abertas o quadril desce (pé no chão)
-    } else if (p === 'sit') {
+    } else if (p === 'sit' || p === 'sitSeat') {
       set('chest', 0.012 * br); set('head', 0, Math.sin(t * 0.3 + ph) * 0.15);
     } else if (p === 'lie') {
       set('chest', 0.015 * br); set('head', 0, 0.04 * Math.sin(t * 0.2 + ph));
@@ -341,10 +387,12 @@ export function createProceduralRig(look, { phase = 0 } = {}) {
       if (p === 'idle' || p === 'juggle') {
         set('upperArmR', (0.5 + 0.25 * g) * arm); set('foreArmR', (0.9 + 0.35 * Math.sin(t * 3.4 + 1)) * arm); set('handR', 0, 0, 0.2 * Math.sin(t * 5));
         set('upperArmL', 0.08 * Math.sin(t * 1.7));
-      } else if (p === 'sit') {
+      } else if (p === 'sit' || p === 'sitSeat') {
         set('upperArmR', 0.15 + 0.2 * g); set('foreArmR', 0.4 + 0.3 * Math.sin(t * 3.4 + 1)); set('handR', 0, 0, 0.2 * Math.sin(t * 5));
       }
     }
+    if (stoop && p !== 'lie') { set('spine', -stoop * 0.6); set('chest', -stoop * 0.4); set('neck', stoop * 0.4); set('head', stoop * 0.5); }
+    if (armR < 1 && p !== 'lie') { set('chest', 0, 0, -0.035); set('upperArmR', 0, 0, 0.03); }   // ombro direito mais baixo, braço junto do corpo
     const pl = PLACE[p]; tgtG[0] = pl[0]; tgtG[1] = pl[1]; tgtG[2] = pl[2];
   }
 
@@ -392,6 +440,7 @@ export function createProceduralRig(look, { phase = 0 } = {}) {
       talking = !!o.talking;
       want = POSES[p] ? p : 'idle';
       if (want === 'juggle' && talking) want = 'idle';   // para os malabares para conversar
+      if (want === 'sit' && o.seat > 0) { fitSeat(o.seat); want = 'sitSeat'; }   // banco: coxa reta, pé no chão
       speed = o.speed ?? speed; lookYaw = o.lookYaw ?? 0;
       movedAcc += o.moved || 0;
     },
@@ -416,6 +465,8 @@ export function createProceduralRig(look, { phase = 0 } = {}) {
       if (balls) placeBalls(t);
     },
     balls,                    // só leitura, para testes
+    get seat() { return seatInfo; },   // só leitura, para testes: ângulo da coxa e altura apoio→pé no último banco
+    get posture() { return posture; },   // só leitura, para testes (inclui 'sitSeat')
     dispose() { geo.dispose(); mesh.skeleton.dispose(); if (balls) { balls.geometry.dispose(); balls.dispose(); } group.removeFromParent(); },
   };
 }

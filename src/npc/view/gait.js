@@ -9,7 +9,17 @@ export const GAIT = {
   teleport: 6,        // acima disto é pulo da simulação (modo abstrato → perto), não passo
   blend: 0.25,        // s de mistura entre posturas
   lodNear: 15,        // m: animação completa; além, a 15 Hz e sem olhar em volta
+  seatAhead: 0.5,     // m: onde ficam os pés de quem senta (11.9b)
+  seatMin: 0.3,       // m: desnível entre o assento e o chão dos pés para contar como banco
+  seatMax: 0.6,
 };
+
+/** 11.9b: altura do assento para quem está sentado: desnível entre o chão sob o corpo e o chão onde ficam os pés.
+ *  Dentro de [seatMin, seatMax] = banco (coxa reta, pé no chão); fora disso (chão plano, degrau baixo, muro alto) = 0, senta no chão. */
+export function seatHeight(under, ahead) {
+  const d = under - ahead;
+  return d >= GAIT.seatMin && d <= GAIT.seatMax ? d : 0;
+}
 
 const TAU = Math.PI * 2;
 export const smoothstep = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };

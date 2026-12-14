@@ -175,6 +175,24 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   console.log('depois da conversa: bolinhas visíveis', jb.visivel);
   if (!jb.visivel) fail('não voltou aos malabares depois da conversa');
 
+  // 8) 11.9b: sentado num banco de Santa Teresa (Damião, 12h, banco do largo): postura de banco, pé no chão, nádega no assento
+  await page.evaluate(() => { const s = SMU.game.state; SMU.useRegion('santaTeresa'); s.region = 'santaTeresa'; s.time = 12 * 60; });
+  await page.waitForTimeout(900);
+  await page.evaluate(() => { const e = SMU.game.sim.byId.damiao; e.path = []; e.moving = false; e.s.x = 15; e.s.z = -2.5; e.s.yaw = Math.PI / 2; Object.assign(SMU.player.pos, { x: 12.5, y: 2.15, z: -2.5 }); });
+  await page.waitForTimeout(1200);
+  const banco = await page.evaluate(() => {
+    const rig = SMU.game.npcView.rigOf('damiao'), b = (n) => rig.bones.find((x) => x.name === n);
+    rig.object3d.updateWorldMatrix(true, true);
+    const w = (n) => { const o = b(n); return o.getWorldPosition(new o.position.constructor()); };
+    return { pose: SMU.game.sim.byId.damiao.pose, postura: rig.posture, coxa: rig.seat?.angle, assento: rig.object3d.parent.position.y, pe: w('footL').y, quadril: w('upLegL').y };
+  });
+  const k = 1.74 / 1.72, chao = banco.assento - 0.48;
+  console.log('banco:', JSON.stringify(banco), '· tornozelo acima do chão', (banco.pe - chao).toFixed(3), '· nádega acima do assento', (banco.quadril - 0.085 * k - banco.assento).toFixed(3));
+  if (banco.pose !== 'sentado' || banco.postura !== 'sitSeat') fail('Damião não sentou no banco: ' + JSON.stringify(banco));
+  if (Math.abs(banco.pe - chao - 0.08 * k) > 0.04) fail('pé fora do chão no banco: ' + (banco.pe - chao).toFixed(3));
+  if (Math.abs(banco.quadril - 0.085 * k - banco.assento) > 0.02) fail('nádega fora do assento: ' + (banco.quadril - banco.assento).toFixed(3));
+  await page.screenshot({ path: `a-${W}-banco.png` });
+
   console.log('erros:', errors.length, JSON.stringify(errors), '| externos:', ext.length);
   await browser.close();
 })();

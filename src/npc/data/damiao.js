@@ -10,7 +10,10 @@ export default {
   nav: ST_NAV,
   portrait: 'assets/portraits/damiao.png',
   bio: 'Era pedreiro e levantou muita laje por aqui. Depois do ombro machucado, perdeu o serviço. Hoje cata latinha e papelão e junta cada moeda para tirar os documentos de novo.',
-  look: { skin: 0x6e4630, top: 0x4a5878, legs: 0x5a4632, extra: 0x4a5878, hair: 0x4a5878, height: 1.74, hat: 'cabelo' },
+  look: { rig: 'procedural', skin: 0x6e4630, top: 0x4a5878, legs: 0x5a4632, extra: 0x4a5878, hair: 0x4a5878, height: 1.74, hat: 'capuz',
+    // 11.9b: corpo procedural (retrato: moletom azul-acinzentado de capuz levantado, barba, alça no ombro); ex-pedreiro de ombro machucado
+    hoodColor: 0x4a5878, hairStyle: 'nenhum', beard: true, beardColor: 0x231812, collar: false, bag: true,
+    body: { shoulder: 0.97, chest: 0.97, waist: 0.95 }, shoe: 0x3a3a3a, stiffArm: 'R' },
   trust0: -5,
   mult: { ofendeu: 1.5, ajudou: 1.2, deu_item: 1.2 },
   agenda: [

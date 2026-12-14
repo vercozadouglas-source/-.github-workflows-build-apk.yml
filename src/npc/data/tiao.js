@@ -10,7 +10,9 @@ export default {
   nav: ST_NAV,
   portrait: 'assets/portraits/tiao.png',
   bio: 'Dirigiu o bonde de Santa Teresa por trinta anos. Hoje rega as plantas da varanda e lê o jornal no largo, todo dia, no mesmo banco.',
-  look: { skin: 0x7a4e34, top: 0xd9d2c0, legs: 0x5a5c66, extra: 0x5a5c66, hair: 0xc9c4bc, height: 1.68, hat: 'cabelo' },
+  look: { rig: 'procedural', skin: 0x7a4e34, top: 0xd9d2c0, legs: 0x5a5c66, extra: 0x5a5c66, hair: 0xc9c4bc, height: 1.68, hat: 'cabelo',
+    // 11.9b: corpo procedural (retrato: cabelo branco curto, regata clara, suspensório); aposentado, um pouco curvado
+    hairStyle: 'rente', sleeve: 'regata', suspenders: 0x3a2e26, collar: false, body: { shoulder: 0.96, chest: 0.98, waist: 1.05, hip: 1.0 }, shoe: 0x2a2420, stoop: 0.12 },
   trust0: 0,
   mult: { ofendeu: 1.2, cumprimentou: 1.3 },
   agenda: [

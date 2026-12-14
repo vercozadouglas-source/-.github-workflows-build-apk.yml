@@ -3,7 +3,7 @@ import { animationState, phaseOf } from './animationState.js';
 import { lookOf } from './looks.js';
 import { createBoxesRig } from './rigs/boxes.js';
 import { createProceduralRig } from './rigs/procedural.js';
-import { GAIT, measureStep, smoothSpeed, effectivePosture, relativeYaw } from './gait.js';
+import { GAIT, measureStep, smoothSpeed, effectivePosture, relativeYaw, seatHeight } from './gait.js';
 
 // Diretor do desenho dos NPCs (11.9a). Um por região. Só LÊ a simulação (posição, direção, pose, escondido, perfil);
 // a simulação nunca lê o desenho. Cada NPC tem um rig (corpo) escolhido por `look.rig`; trocar o corpo não mexe em
@@ -71,7 +71,12 @@ export function createCharacterView(scene, sim, staticColliders, camera, labelsR
         const dPlayer = Math.hypot(e.s.x - playerPos.x, e.s.z - playerPos.z);
         const lod = dPlayer < GAIT.lodNear ? 0 : 1;
         if (lod !== v.lod) { v.lod = lod; rig.setLOD(lod); }
-        rig.setAnimation(v.posture, { talking: st.talking, speed: v.speed, moved: step.moved,
+        // Sentado num banco ou no chão: decidido pelo desenho, pelo desnível entre o chão sob o corpo e o chão dos pés (11.9b)
+        if (v.posture === 'sit' && (v.seatKey !== `${e.s.x},${e.s.z},${e.s.yaw}`)) {
+          v.seatKey = `${e.s.x},${e.s.z},${e.s.yaw}`;
+          v.seat = seatHeight(gy, groundAt(e.s.x - Math.sin(e.s.yaw) * GAIT.seatAhead, e.s.z - Math.cos(e.s.yaw) * GAIT.seatAhead));
+        }
+        rig.setAnimation(v.posture, { talking: st.talking, speed: v.speed, moved: step.moved, seat: v.posture === 'sit' ? v.seat || 0 : 0,
           lookYaw: st.talking ? relativeYaw(e.s.yaw, Math.atan2(-(playerPos.x - e.s.x), -(playerPos.z - e.s.z))) : 0 });
         rig.update(dt, t);
         // Nome flutuante só de perto
