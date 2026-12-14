@@ -29,7 +29,7 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   await page.waitForTimeout(500);
   const m0 = await mem(); console.log('início:', JSON.stringify(m0));
   // um corpo com esqueleto por NPC procedural da região (11.9a: só o Jorge; 11.9b: os da fase B que já entraram)
-  const procs = (m) => m.rigs.split(',').filter((r) => r === 'procedural').length;
+  const procs = (m) => m.rigs.split(',').filter((r) => r === 'procedural' || r === 'animal').length;   // 11.6: o rig do animal também é SkinnedMesh com esqueleto próprio
   if (!/procedural/.test(m0.rigs) || m0.skinned !== procs(m0) || m0.esqueletos !== procs(m0)) fail('corpos procedurais não carregaram: ' + JSON.stringify(m0));
 
   // 1) Ida e volta Lapa ⇄ Santa Teresa quatro vezes: memória e objetos voltam ao mesmo número
