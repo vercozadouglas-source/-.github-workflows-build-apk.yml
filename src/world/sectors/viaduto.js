@@ -76,7 +76,6 @@ export default {
     b.box('cacamba', 41.8, S, -46.9, 43.4, S + 0.8, -46.2);
     trashBag(b, 40.9, -46.5); trashBag(b, 44.3, -43.6); trashBag(b, 44.2, -44.3, S, 0.8);
     b.box('bulb', 41.3, S + 2.1, -44.9, 41.6, S + 2.45, -44.6, false);   // lâmpada pendurada (acende à noite)
-    b.light?.(41.45, S + 2.1, -44.75, S);
     // Ponta sul: contêiner do comércio, carrinho de catador, sacos
     dumpster(b, 39.2, 32.6, false);
     catadorCart(b, 41.6, 33.6, true);

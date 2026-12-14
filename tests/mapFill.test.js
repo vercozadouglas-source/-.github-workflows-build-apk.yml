@@ -89,7 +89,7 @@ test('11.4: nenhum objeto novo com colisão em cima das ligações do grafo de c
 
 test('11.4: pertences de outras pessoas sob o viaduto: dá para olhar, não para pegar', () => {
   const pois = REGIONS.lapa.pois.filter((p) => p.type === 'alheio');
-  assert.equal(pois.length, 2);
+  assert.equal(pois.length, 3);   // 11.7a: o vão da Kelly é o terceiro
   const list = createInteractables(pois, []);
   const st = createState();
   const before = JSON.stringify(st.inventory);
