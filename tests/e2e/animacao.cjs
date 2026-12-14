@@ -111,7 +111,7 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   // Estalo = velocidade de osso alta numa janela de ≥ 50 ms. A mistura de 0,25 s chega a ~12 rad/s; um estalo de 1,9 rad num quadro passa de 39.
   await page.evaluate(() => {
     const rig = SMU.game.npcView.rigOf('jorge'), b = (n) => rig.bones.find((x) => x.name === n), S = (window.__sit = []);
-    const tick = () => { S.push({ t: performance.now(), th: b('upLegL').rotation.x, kn: b('legL').rotation.x, pose: SMU.game.sim.byId.jorge.pose }); if (S.length < 600) requestAnimationFrame(tick); };
+    const tick = () => { S.push({ t: performance.now(), th: b('upLegL').rotation.x, kn: b('legL').rotation.x, pose: SMU.game.sim.byId.jorge?.pose }); if (S.length < 600) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   });
   let sat = false;
