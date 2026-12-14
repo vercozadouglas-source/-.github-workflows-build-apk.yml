@@ -1,6 +1,6 @@
 # Plano 11.7a: O vão (esconderijo) e as substâncias
 
-Status: **aprovado pelo usuário (14/12/2026, "Vai"). V1, V2 e V3 feitas em emulação; aguardando o portão 1 (você joga uma noite no vão).** Capturas em `docs/fase_11.7a/`.
+Status: **aprovado pelo usuário (14/12/2026, "Vai"). V1 a V4 feitas em emulação; aguardando o portão 1 (você joga uma noite no vão).** Capturas em `docs/fase_11.7a/`.
 Escrito em 14/12/2026, com o Opus, a pedido do usuário ("Decide para mim… Eu quero que tenha os dois"). Origem: `docs/BACKLOG_IDEIAS.md`.
 Pacote: primeira fatia da **11.7 (escolhas, reputação e caminhos de vida)**. A especificação da Etapa 11 pede "design documentado e aprovação antes de codificar"; este documento é esse design.
 
