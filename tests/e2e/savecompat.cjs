@@ -24,8 +24,8 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   if (info.dis) fail('Continuar desabilitado com save da etapa 9');
   await page.tap('#btn-continue'); await page.waitForTimeout(1200);
   console.log('carregou:', await st());
-  const s0 = await page.evaluate(() => ({ r: SMU.game.state.region, t: SMU.game.state.time, n: Object.keys(SMU.game.state.npcs).length, step: SMU.game.state.missions.noite.step }));
-  if (s0.r !== 'lapa' || Math.abs(s0.t - 2310) > 5 || s0.n !== 6 || s0.step !== 'cida') fail('estado carregado diferente do esperado: ' + JSON.stringify(s0));
+  const s0 = await page.evaluate(() => ({ r: SMU.game.state.region, t: SMU.game.state.time, n: Object.keys(SMU.game.state.npcs).length, catador: !!SMU.game.state.npcs.catador, step: SMU.game.state.missions.noite.step }));
+  if (s0.r !== 'lapa' || Math.abs(s0.t - 2310) > 5 || s0.n !== 7 || !s0.catador || s0.step !== 'cida') fail('estado carregado diferente do esperado: ' + JSON.stringify(s0));
   // anda um pouco (controles respondem) e vê os NPCs da Lapa
   await page.evaluate(async () => { SMU.actions.keyMove.y = 1; await new Promise((r) => setTimeout(r, 1200)); SMU.actions.keyMove.y = 0; });
   console.log('andou:', await st(), '| NPCs:', await page.evaluate(() => SMU.game.sim.list.map((e) => e.id + '@' + e.s.spot).join(' ')));
