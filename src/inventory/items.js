@@ -15,6 +15,7 @@ export const ITEMS = {
   pochete:       { name: 'Pochete com documentos', plural: 'pochetes', stack: 1, color: 0x3b3f52, quest: true, desc: 'Achada na ladeira. Dentro: o RG de Neide Conceição, a foto de um menino e um bilhete de ônibus. Não é sua.' },
   latinha:       { name: 'Latinha de alumínio', plural: 'latinhas de alumínio', stack: 10, color: 0xb9c2c9, desc: 'Amassada. Quem junta latinha troca: o Jorge, na Lapa, e o Damião, em Santa Teresa.' },
   suco_manga:    { name: 'Suco de manga', plural: 'sucos de manga', stack: 2, color: 0xf0b13c, verb: 'Beber', use: { sede: 40, fome: 15 }, becomes: 'garrafa_vazia', desc: 'Manga amassada na garrafa d\'água. Mata a sede e engana a fome.' },
+  cigarro:       { name: 'Cigarro', plural: 'cigarros', stack: 10, color: 0xe6dccb, verb: 'Fumar', use: { energia: 4, sede: -3 }, desc: 'Avulso. Dá um ânimo curto e deixa a boca seca; cada um cobra um pouco da saúde. Também serve de gentileza com quem divide um lugar.' },
   agasalho:      { name: 'Agasalho improvisado', plural: 'agasalhos improvisados', stack: 1, color: 0x7f6a8a, desc: 'Descansa mais ao dormir fora do abrigo.' },
 };
 

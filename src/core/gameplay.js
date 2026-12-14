@@ -3,6 +3,7 @@ import { createSurvival, faint, travel } from './survival.js';
 import { movementLimits } from '../needs/needs.js';
 import { sleep, sleepPlace, PLACE_TEXT } from '../needs/rest.js';
 import { useItem, discardItem } from '../inventory/inventory.js';
+import { avisoFissura } from '../needs/substances.js';
 import { craft } from '../crafting/recipes.js';
 import { createInteractables, findTarget, actionLabel, perform } from '../interaction/interaction.js';
 import { createPickupMeshes } from '../world/pickups.js';
@@ -251,6 +252,7 @@ export function createGameplay({ $, player, actions, camera, sfx = () => {}, ext
         pickupTimer -= dt;
         if (pickupTimer <= 0) { pickupTimer = 1; if (world) respawnTick(state, world.pickups, player.pos, rainAt(state) >= RAIN.wetAt); pickups.sync(state); }
         sim.update(dt, player.pos);
+        const fissura = avisoFissura(state); if (fissura) { hud.message(fissura.text, 'aviso'); sfx('notice'); }   // 11.7a: vontade de fumar, avisada antes
         for (const m of events.update({ sector: sectorAt(player.pos), pos: player.pos, covered })) { hud.message(m.text, m.level); sfx('notice'); }
         // Ponto seguro para o save: última posição com os pés no chão.
         safeTimer -= dt;

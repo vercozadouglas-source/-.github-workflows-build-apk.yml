@@ -1,9 +1,10 @@
 import noite from './noite.js';
 import pochete from './pochete.js';
+import vao from './vao.js';
 
 // Missões em arquivos próprios, com o mesmo formato (ver noite.js). Esta camada só junta todas:
 // objetivo atual, opções extras nas conversas, licenças para dormir e o que acontece depois de dormir.
-export const MISSIONS = [noite, pochete];
+export const MISSIONS = [noite, pochete, vao];
 
 export function createMissions(state) {
   for (const ms of MISSIONS) ms.init(state);

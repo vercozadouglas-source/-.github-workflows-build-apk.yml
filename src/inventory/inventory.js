@@ -1,4 +1,5 @@
 import { ITEMS, lower } from './items.js';
+import { fumar } from '../needs/substances.js';
 
 // Inventário por espaços (slots); itens iguais empilham até `stack`.
 export function count(inv, id) {
@@ -57,7 +58,8 @@ export function useItem(state, id) {
     parts.push(`${LABEL[k]} ${v > 0 ? '+' : '−'}${Math.abs(v)}`);
   }
   if (def.becomes) addItem(state.inventory, def.becomes, 1);
-  return { ok: true, text: `${def.verb === 'Comer' ? 'Comeu' : def.verb === 'Beber' ? 'Bebeu' : 'Usou'}: ${lower(id)} (${parts.join(', ')}).` };
+  const extra = id === 'cigarro' ? ' ' + fumar(state) : '';   // 11.7a: saúde, dependência e fome mais lenta
+  return { ok: true, text: `${def.verb === 'Comer' ? 'Comeu' : def.verb === 'Beber' ? 'Bebeu' : def.verb === 'Fumar' ? 'Fumou' : 'Usou'}: ${lower(id)} (${parts.join(', ')}).${extra}` };
 }
 
 export function discardItem(state, id) {

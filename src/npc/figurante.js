@@ -1,5 +1,8 @@
 import { hourOf } from '../core/clock.js';
 import { remember, trustOf, band, recentMemory, oncePerDay, doneToday } from './relationship.js';
+import { ITEMS } from '../inventory/items.js';
+import { SHOPS } from '../economy/config.js';
+import { shopOffers, buy, fmtMoney, moneyOf } from '../economy/money.js';
 
 // Conversa curta de figurante (11.6, decisão D4). Mesmo `rel`, mesma memória e mesmo painel dos personagens; só o menu é menor.
 // Sem retrato, sem troca, sem missão, sem ajuda em item. Falas por template local, escolhidas por papel, hora, chuva,
@@ -33,6 +36,7 @@ function options(ctx) {
   const { npc, now } = ctx, o = [];
   if (!doneToday(npc.rel, 'cump', now)) o.push({ id: 'cumprimentar', label: 'Cumprimentar' });
   o.push({ id: 'perguntar', label: 'Perguntar sobre o lugar' });
+  if (SHOPS[ctx.profile.id] && moodOf(ctx) !== 'desconfiado') o.push({ id: 'comprar', label: 'Comprar' });   // 11.7a: ambulante vende (Lúcia)
   o.push({ id: 'grosso', label: 'Ser grosso' });
   o.push({ id: 'tchau', label: 'Tchau' });
   return o;
@@ -67,6 +71,16 @@ export function chooseFigurante(ctx, id) {
     if (oncePerDay(rel, 'perg', now)) remember(rel, profile, 'perguntou', now);
     return next(pick(npc, L.dicas));
   }
+  if (id === 'comprar') {   // mesma loja dos personagens (src/economy/money.js), com limite por dia
+    const offers = shopOffers(profile.id, ctx.state, rel.flags);
+    return { line: L.vende || 'O que vai ser?', note: `Você tem ${fmtMoney(moneyOf(ctx.state))}.`, mood: moodOf(ctx),
+      options: [...offers.map((q) => ({ id: 'compra:' + q.i, label: `${ITEMS[q.item].name}: ${fmtMoney(q.price)}${q.why ? ` (${q.why.toLowerCase()})` : ''}`, disabled: !!q.why })), { id: 'voltar', label: 'Voltar' }] };
+  }
+  if (id.startsWith('compra:')) {
+    const r = buy(profile.id, ctx.state, rel.flags, +id.slice(7));
+    return { ...next(r.ok ? (L.vendeu || 'Taí. Bom proveito.') : r.text), hud: r.ok ? r.text : '' };
+  }
+  if (id === 'voltar') return next('Mais alguma coisa?');
   if (id === 'grosso') {
     const before = moodOf(ctx);
     remember(rel, profile, 'ofendeu', now);

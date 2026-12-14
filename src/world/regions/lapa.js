@@ -46,8 +46,10 @@ export const LAPA = {
     { id: 'moradia-viaduto-1', type: 'alheio', sector: 'viaduto', x: 47.4, y: 0.15, z: 1.5,
       text: 'Colchão arrumado, sacola amarrada, um radinho em cima do caixote. Alguém mora aqui e não está agora. Você deixa tudo como está.' },
     // 11.7a V1: o vão da Kelly, atrás da caçamba (PROVISÓRIO: só olhar; dormir ali entra na V3, com o convite dela).
-    { id: 'vao-kelly', type: 'alheio', sector: 'viaduto', x: 41.6, y: 0.15, z: -44.1,
+    { id: 'vao-colchao', type: 'alheio', sector: 'viaduto', x: 41.9, y: 0.15, z: -43.7,
       text: 'Um colchão limpo, um lençol dobrado, uma garrafa térmica no caixote e roupa no varal. É um cantinho arrumado com capricho: alguém mora aqui, e não está agora. Você deixa tudo como está.' },
+    // 11.7a V3: o canto do hóspede (papelão no chão, ao lado do colchão). Dormir exige o convite da Kelly (src/missions/vao.js).
+    { id: 'vao-kelly', type: 'abrigo', sector: 'viaduto', x: 43.5, y: 0.15, z: -44.5 },
     { id: 'moradia-viaduto-2', type: 'alheio', sector: 'viaduto', x: 41, y: 0.15, z: -29.5,
       text: 'Roupa secando no varal entre os pilares, papelão dobrado com cuidado. É a casa de alguém.' },
   ],

@@ -34,4 +34,15 @@ export const MESSAGES = {
   saude:   { aviso: 'Sua saúde está caindo', critico: 'Sua saúde está muito baixa' },
 };
 
-export const CAUSE_TEXT = { sede: 'falta de água', fome: 'falta de comida', exaustao: 'exaustão' };
+export const CAUSE_TEXT = { sede: 'falta de água', fome: 'falta de comida', exaustao: 'exaustão', cigarro: 'cigarro' };
+
+// 11.7a V3: substâncias. Plano em docs/PLANO_11.7a.md (D5 e D7). Todo efeito custa mais do que dá; nada é necessário para progredir.
+export const SUBST = {
+  cigarro: {
+    saude: 0.3,              // cada cigarro tira um pouco de saúde (causa "cigarro")
+    dep: 6,                  // dependência (0..100) que cada cigarro soma
+    depDecayPerDay: 10,      // e que cai por dia sem fumar (de 30 a 0 em 3 dias)
+    fomeHours: 1, fomeMult: 0.6,   // por 1 h a fome cai mais devagar
+    fissuraDep: 30, fissuraHours: 8, fissuraEnergyMult: 1.15,   // com dependência > 30, 8 h sem fumar dá fissura: cansa mais
+  },
+};

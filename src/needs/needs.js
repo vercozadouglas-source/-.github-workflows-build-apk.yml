@@ -1,4 +1,5 @@
 import { NEEDS, RULES, MESSAGES, CAUSE_TEXT } from './config.js';
+import { efeitos } from './substances.js';
 
 const clamp = (v) => (v < 0 ? 0 : v > 100 ? 100 : v);
 
@@ -13,7 +14,8 @@ export function tickNeeds(state, hours, ctx = {}) {
   const slow = sleeping ? RULES.sleepDecayMult : 1;
 
   n.sede = clamp(n.sede - NEEDS.sede.decay * hours * slow);
-  n.fome = clamp(n.fome - NEEDS.fome.decay * hours * slow);
+  const eff = efeitos(state);   // 11.7a: cigarro (fome mais lenta por 1 h; fissura cansa mais)
+  n.fome = clamp(n.fome - NEEDS.fome.decay * hours * slow * eff.fomeMult);
 
   if (sleeping) {
     let gain = RULES.sleepEnergy[ctx.place] ?? RULES.sleepEnergy.chao;
@@ -25,7 +27,7 @@ export function tickNeeds(state, hours, ctx = {}) {
     let loss = NEEDS.energia.decay * (ctx.running ? RULES.runEnergyMult : 1);
     if (n.fome < RULES.hungryBelow) loss *= RULES.hungryEnergyMult;
     if (ctx.chuva) loss *= RULES.rainEnergyMult;
-    n.energia = clamp(n.energia - loss * hours);
+    n.energia = clamp(n.energia - loss * eff.energiaMult * hours);
   }
 
   // Saúde: só cai por causas identificáveis

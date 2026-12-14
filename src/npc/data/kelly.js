@@ -18,7 +18,7 @@ export default {
     { from: 19, to: 21, spot: 'sinal', act: 'conversando com a Bia perto do sinal', pose: 'em_pe' },
     { from: 21, to: 3.75, spot: 'esquina', act: 'na esquina, de olho na rua', pose: 'em_pe', busy: true },
   ],
-  wants: { cafe: 6, pao: 6, marmita: 9, manga: 4, curativo: 8, garrafa_agua: 6 },
+  wants: { cigarro: 6, cafe: 6, pao: 6, marmita: 9, manga: 4, curativo: 8, garrafa_agua: 6 },
   help: {
     amigo: { item: 'cafe', text: 'Sobrou café da térmica. Toma, tá quentinho ainda. Amigo meu não passa vontade.' },
     neutro: { item: null, text: 'Hoje tô contando cada real, flor. A conta da minha mãe vence dia 10. Mas o bebedouro da praça é de graça.' },

@@ -15,7 +15,7 @@ export default {
     { from: 17, to: 20.5, spot: 'viaN', act: 'arrumando as coisas', pose: 'em_pe' },
     { from: 20.5, to: 6, spot: 'jorgeCama', act: 'dormindo', pose: 'deitado' },
   ],
-  wants: { lata_feijao: 12, pao: 10, curativo: 8, cafe: 8, manga: 5 },
+  wants: { cigarro: 5, lata_feijao: 12, pao: 10, curativo: 8, cafe: 8, manga: 5 },
   tradeMin: 'neutro',
   trades: [
     { give: { manga: 2 }, get: { curativo: 1 } },
