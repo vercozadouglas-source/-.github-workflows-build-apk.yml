@@ -607,7 +607,12 @@ Escopo ampliado a pedido do usuário (mapa "muito vazio"). Detalhes e desvios em
 - **Restrição de agenda:** cada trecho de um laço (`spots` + `every`) precisa caber em `every × velocidade` (1,15 m/min; animal 1,44). Há teste de dados que verifica todos os trechos.
 - **Testes:** `npm test` 158/158 (novos: `animais.test.js`, `figurantes.test.js` ampliado com densidade por hora e trechos); e2e `populacao.cjs` (elenco, rua em várias horas, conversa de balão, animal não conversável), `figurante.cjs` adaptado. Densidade medida: 4 a 10 pessoas visíveis na Lapa de dia; Santa Teresa ≥ 3.
 - **Ferramenta nova:** `tests/e2e/planta.cjs` (planta ortográfica do mapa real, com grade em Python) para marcar lugares com coordenadas.
-- **Não medido:** FPS e tempo de render com a multidão (só no portão P5, regra do usuário) e celular real. Com o elenco completo a folha de elenco soma ~11,3 mil triângulos de NPCs. Tudo que é multidão, rota e fala é provisório.
+- **P5, custo da multidão (emulação SwiftShader, 860×400, NÃO é celular):** `tests/e2e/fps-populacao.cjs`, 3 rodadas por qualidade, às 12h, três condições: sem figurantes desenhados, com (cena normal) e pico (todos num leque de 3 a 12 m à frente, tetos de desenho atingidos). Resultados brutos em `docs/fase_11.6/fps-populacao-*.txt`.
+  - Tempo de render sem vsync (mediana, ms), Lapa sem → com → pico: baixo 9,4 → 9,5 → 9,1; médio 13,6 → 14,2 → 14,4; alto 12,8 → 13,9 → 14,2. Santa Teresa: baixo 8,3 → 9,6 → 9,2; médio 13,5 → 13,7 → 14,2; alto 13,4 → 13,3 → 14,0. O custo no pico fica em +0 a +1,4 ms; parte é ruído (a medição varia ~1 ms entre rodadas).
+  - FPS ficou em 57 a 60 em todas as condições (o pior: Lapa médio no pico, 57,9 parado e 56,7 girando; a emulação trava em 60). Chamadas de desenho: Lapa 93 → 98–105; Santa Teresa 63 → 65–73.
+  - Simulação: `sim.update` custa ~0,005 a 0,008 ms por chamada com 16 NPCs (Lapa), desprezível.
+  - Limite honesto: software não mede GPU de celular, e o pior quadro isolado (33 a 72 ms) aparece também sem figurantes (carregamento/GC). **Nada disso prova desempenho no celular intermediário.** Falta medir no aparelho.
+- **Ainda não feito:** celular real (FPS/memória no aparelho) e o portão 1 explícito do usuário sobre o padrão dos figurantes. Com o elenco completo a folha de elenco soma ~11,3 mil triângulos de NPCs. Tudo que é multidão, rota e fala é provisório.
 - **Backlog (não implementar sem plano aprovado):** `docs/BACKLOG_IDEIAS.md`.
 
 ## Etapa 11.10: reaparecimento por zona (decisão 3 do doc de economia)
