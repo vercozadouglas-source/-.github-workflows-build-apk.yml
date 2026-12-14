@@ -45,6 +45,9 @@ export const LAPA = {
     // 11.4: cantos de outras pessoas sob o viaduto. Olhar, não mexer.
     { id: 'moradia-viaduto-1', type: 'alheio', sector: 'viaduto', x: 47.4, y: 0.15, z: 1.5,
       text: 'Colchão arrumado, sacola amarrada, um radinho em cima do caixote. Alguém mora aqui e não está agora. Você deixa tudo como está.' },
+    // 11.7a V1: o vão da Kelly, atrás da caçamba (PROVISÓRIO: só olhar; dormir ali entra na V3, com o convite dela).
+    { id: 'vao-kelly', type: 'alheio', sector: 'viaduto', x: 41.6, y: 0.15, z: -44.1,
+      text: 'Um colchão limpo, um lençol dobrado, uma garrafa térmica no caixote e roupa no varal. É um cantinho arrumado com capricho: alguém mora aqui, e não está agora. Você deixa tudo como está.' },
     { id: 'moradia-viaduto-2', type: 'alheio', sector: 'viaduto', x: 41, y: 0.15, z: -29.5,
       text: 'Roupa secando no varal entre os pilares, papelão dobrado com cuidado. É a casa de alguém.' },
   ],

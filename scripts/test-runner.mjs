@@ -46,7 +46,7 @@ const CATEGORIES = [
       { s: 'st103', a: 'A', areas: NPC }, { s: 'st103', a: 'B', areas: NPC }, { s: 'npccount', areas: NPC }, { s: 'animacao', areas: NPC }, { s: 'personagem', areas: NPC }, { s: 'figurante', areas: NPC }, { s: 'populacao', areas: NPC }] },
   { id: 'mundo', name: 'Sistemas do mundo (regiões, viagens, memória, atividades, ritmo, preenchimento 11.4)',
     unit: ['regions', 'activities', 'mapFill'],
-    e2e: [{ s: 'regiontest', areas: MUNDO }, { s: 'sttest', areas: MUNDO }, { s: 'stloop', areas: MUNDO }, { s: 'st104', areas: MUNDO },
+    e2e: [{ s: 'regiontest', areas: MUNDO }, { s: 'vao', areas: MUNDO }, { s: 'sttest', areas: MUNDO }, { s: 'stloop', areas: MUNDO }, { s: 'st104', areas: MUNDO },
       { s: 'ratetest', areas: MUNDO }] },
   { id: 'economia', name: 'Economia 11.5 + reaparecimento 11.10 (dinheiro, ferro-velho, compras, estoque das trocas, farming, zonas)',
     unit: ['economy', 'farming', 'respawn'],
