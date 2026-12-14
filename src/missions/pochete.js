@@ -2,6 +2,7 @@ import { count, addItem, removeItem, room } from '../inventory/inventory.js';
 import { remember, trustOf, band } from '../npc/relationship.js';
 import neide from '../npc/data/neide.js';
 import tiao from '../npc/data/tiao.js';
+import { registraFato } from '../npc/fama.js';
 
 // Missão de Santa Teresa (etapa 10.3): "A pochete da feira".
 // Começa ao achar, na ladeira, uma pochete com o RG da Neide (feirante). Duas formas de resolver, as duas valem:
@@ -68,6 +69,7 @@ export default {
       remember(npc.rel, profile, 'ajudou', now);
       remember(npc.rel, profile, 'deu_item', now, 20);
       state.world.permissoes.feira = true;               // a Neide passa a contar com você (atividades da feira, 10.4)
+      registraFato(state, { fato: 'devolveu-pochete', vitima: 'neide', nome: 'Neide', viu: ['neide'] });   // 11.7 R1: a feira fica sabendo
       st.step = 'feita'; st.path = 'neide';
       const comida = room(state.inventory, 'marmita') > 0 && addItem(state.inventory, 'marmita', 1) > 0;
       log(st, 'Você devolveu a pochete à Neide, na feira.' + (comida ? ' Ela fez questão de te dar a marmita dela.' : ''));
@@ -83,6 +85,7 @@ export default {
       remember(npc.rel, profile, 'ajudou', now);
       remember(npc.rel, profile, 'deu_item', now, 15);
       state.world.permissoes[VARANDA] = true;
+      registraFato(state, { fato: 'devolveu-pochete', vitima: 'neide', nome: 'Neide', viu: ['tiao'] });   // 11.7 R1: o Tião conta aos conhecidos
       st.step = 'feita'; st.path = 'tiao'; st.neideSabe = false;
       log(st, 'Você deixou a pochete com o Seu Tião. Ele vai entregar à Neide e liberou a varanda dele para você dormir.');
       return {

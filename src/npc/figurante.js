@@ -4,6 +4,7 @@ import { ITEMS } from '../inventory/items.js';
 import { SHOPS } from '../economy/config.js';
 import { shopOffers, buy, fmtMoney, moneyOf } from '../economy/money.js';
 import { addItem, room } from '../inventory/inventory.js';
+import { ajusteFama, comentario } from './fama.js';
 
 // Conversa curta de figurante (11.6, decisão D4). Mesmo `rel`, mesma memória e mesmo painel dos personagens; só o menu é menor.
 // Sem retrato, sem troca, sem missão, sem ajuda em item. Falas por template local, escolhidas por papel, hora, chuva,
@@ -15,7 +16,7 @@ function pick(npc, arr) {
   npc.rel.flags.n = ((npc.rel.flags.n || 0) + 1) % 997;
   return arr[npc.rel.flags.n % arr.length];
 }
-const moodOf = (ctx) => band(trustOf(ctx.npc.rel, ctx.profile, ctx.now));
+const moodOf = (ctx) => band(trustOf(ctx.npc.rel, ctx.profile, ctx.now) + ajusteFama(ctx.state, ctx.profile.id, ctx.now));   // 11.7 R1: fama ajusta só a faixa
 
 function remark(ctx) {
   const n = ctx.state.needs, L = ctx.profile.lines.notaEstado || {};
@@ -70,6 +71,7 @@ export function openFigurante(ctx) {
   else if (mem === 'ajuda') line = pick(npc, L.lembraAjuda);
   else line = contextual(ctx) || pick(npc, L.greet[moodOf(ctx)]);
   if (partilha(ctx) && L.domingo) line += ' ' + pick(npc, L.domingo);
+  const fama = comentario(ctx.state, profile.id, npc.rel, now); if (fama) line = fama + ' ' + line;   // 11.7 R1
   const r = remark(ctx);
   if (r) line += ' ' + r;
   return { line, note: npc.slot?.act ? `${profile.name} está ${npc.slot.act}.` : '', mood: moodOf(ctx), options: options(ctx) };

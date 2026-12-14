@@ -1,6 +1,6 @@
 # Só Mais Um: Plano 11.7 + 11.8 (escolhas, reputação e furto)
 
-Status: **aprovado com mudanças pelo usuário (14/12/2026): furto de quem vive na rua entra (balanceado), Guarda Municipal entra, quem é pego pode apanhar, bolso entra. Revisão 2 abaixo. Execução começa pela R1.** A especificação da Etapa 11 pede design aprovado antes de codar (11.7: exemplos, consequências e impacto no save; 11.8: fluxo, regras, estados, exceções e testes).
+Status: **aprovado com mudanças pelo usuário (14/12/2026): furto de quem vive na rua entra (balanceado), Guarda Municipal entra, quem é pego pode apanhar, bolso entra. Revisão 2 abaixo. R1 (fama local) feita em emulação; próxima: R2.** A especificação da Etapa 11 pede design aprovado antes de codar (11.7: exemplos, consequências e impacto no save; 11.8: fluxo, regras, estados, exceções e testes).
 Modelo: Opus escreveu o plano; a execução, depois de aprovada, é Sonnet.
 
 ## 1. O que já existe (e serve de base)

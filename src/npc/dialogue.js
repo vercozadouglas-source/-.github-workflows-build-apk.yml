@@ -6,6 +6,7 @@ import { offersFor, canTrade, doTrade, describe } from '../economy/trade.js';
 import { SHOPS } from '../economy/config.js';
 import { shopOffers, buy, fmtMoney, moneyOf } from '../economy/money.js';
 import { cheiraMaconha, dependencia } from '../needs/substances.js';
+import { ajusteFama, comentario } from './fama.js';
 
 // Conversa por templates condicionais (sem geração online).
 // ctx = { npc (estado do NPC: rel, slot), profile, state (jogador), now, hooks? }
@@ -23,7 +24,8 @@ function pick(npc, arr) {
 const isSleeping = (npc, now) => npc.slot?.pose === 'deitado' && !(npc.rel.flags.awakeUntil > now);
 const wantsWater = (profile, npc, now) => profile.needsWaterAfter != null && hourOf(now) >= profile.needsWaterAfter && !doneToday(npc.rel, 'agua', now);
 
-function mood(ctx) { return band(trustOf(ctx.npc.rel, ctx.profile, ctx.now)); }
+// 11.7 R1: o que a rua conta ajusta só a faixa de humor (sem gravar confiança).
+function mood(ctx) { return band(trustOf(ctx.npc.rel, ctx.profile, ctx.now) + ajusteFama(ctx.state, ctx.profile.id, ctx.now)); }
 
 function playerRemark(ctx) {
   const n = ctx.state.needs, L = ctx.profile.lines.notaEstado || {};
@@ -81,6 +83,8 @@ export function openConversation(ctx) {
     // 11.7a V4: reações sem sermão. Cheiro de maconha na barraca; amiga que oferece o CAPS AD a quem está dependente de cocaína.
     if (L.cheiro?.length && cheiraMaconha(ctx.state) && oncePerDay(npc.rel, 'cheiro', now)) line = pick(npc, L.cheiro) + ' ' + line;
     if (L.caps?.length && mood(ctx) === 'amigo' && dependencia(ctx.state, 'cocaina') > 40 && oncePerDay(npc.rel, 'caps', now)) line = pick(npc, L.caps);
+    const fama = comentario(ctx.state, profile.id, npc.rel, now);   // 11.7 R1: o que a rua contou sobre você
+    if (fama) line = fama + ' ' + line;
   }
   return { line, note: npc.slot?.act ? `${profile.name} está ${npc.slot.act}.` : '', mood: mood(ctx), options: baseOptions(ctx) };
 }
