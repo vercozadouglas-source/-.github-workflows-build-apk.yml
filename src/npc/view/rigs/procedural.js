@@ -92,6 +92,10 @@ function buildBody(look) {
     shoulderX: S(0.19), shoulderY: S(1.385), upperArm: S(0.28), foreArm: S(0.25),
     hipX: S(0.095), hipJointY: S(0.9), thigh: S(0.42), shin: S(0.4), ankleY: S(0.08),
   };
+  const LV = look.detail === 'leve';   // 11.6: corpo leve para figurantes (≤ ~650 triângulos); o padrão não muda
+  const lat = LV ? (pr, sg) => lathe(pr, Math.min(sg, 6)) : lathe;
+  const ell = LV ? (rx, ry, rz, ws, hs) => ellipsoid(rx, ry, rz, Math.min(ws, 6), Math.min(hs, 3)) : ellipsoid;
+  const ellH = LV ? (rx, ry, rz, ws, hs) => ellipsoid(rx, ry, rz, Math.min(ws, 6), Math.min(hs, 4)) : ellipsoid;   // cabelo: volume um pouco mais fiel
   const parts = [];
   const bd = look.body || {}, shoe = look.shoe ?? C.shoe;
   const hat = look.hat, hairStyle = look.hairStyle || 'curto';
@@ -103,6 +107,7 @@ function buildBody(look) {
     : y <= 1.16 ? (bd.waist ?? 1) + ((bd.chest ?? 1) - (bd.waist ?? 1)) * (y - 1.06) / 0.1 : y <= 1.28 ? (bd.chest ?? 1)
     : y <= 1.36 ? (bd.chest ?? 1) + ((bd.shoulder ?? 1) - (bd.chest ?? 1)) * (y - 1.28) / 0.08 : (bd.shoulder ?? 1));
   const torsoProfile = [[0, 0.855], [0.12, 0.858], [0.152, 0.885], [0.155, 0.903], [0.155, 0.907], [0.152, 0.98], [0.145, 1.06], [0.155, 1.16], [0.172, 1.28], [0.17, 1.36], [0.13, 1.425], [0.07, 1.455], [0, 1.465]]
+    .filter((_, i) => !LV || [0, 3, 5, 7, 8, 9, 12].includes(i))
     .map(([r, y]) => [S(r * (r === 0 ? 1 : zone(y))), S(y)]);
   const depth = bd.depth ?? 0.64;
   const rAt = (y) => {   // raio do tronco na altura y (interpolado no perfil)
@@ -121,10 +126,10 @@ function buildBody(look) {
       const r = rAt(y), zz = Math.sqrt(Math.max(0, r * r - x * x)) * depth + S(0.008);
       pts.push(new THREE.Vector3(x, y, -zz));
     }
-    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 7, w, 3, false);
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), LV ? 4 : 7, w, 3, false);
   };
   parts.push({
-    geo: lathe(torsoProfile, 8), matrix: M().makeScale(1, 1, depth),
+    geo: lat(torsoProfile, 8), matrix: M().makeScale(1, 1, depth),
     color: (p) => (p.y < S(0.905) ? pants : jacket),
     skin: torsoSkin,
   });
@@ -132,7 +137,7 @@ function buildBody(look) {
   if (look.apron != null) {
     const ap = [[0.96, 0.862], [0.995, 0.9], [0.99, 1.0], [0.99, 1.1], [1.0, 1.2], [0.99, 1.26]]
       .map(([m, y]) => [rAt(S(y)) * m + S(0.01), S(y)]);
-    parts.push({ geo: new THREE.LatheGeometry(ap.map(([r, y]) => new THREE.Vector2(r, y)), 7, Math.PI - 1.15, 2.3), matrix: M().makeScale(1, 1, depth), color: look.apron, skin: torsoSkin });
+    parts.push({ geo: new THREE.LatheGeometry(ap.filter((_, i) => !LV || [0, 3, 5].includes(i)).map(([r, y]) => new THREE.Vector2(r, y)), LV ? 4 : 7, Math.PI - 1.15, 2.3), matrix: M().makeScale(1, 1, depth), color: look.apron, skin: torsoSkin });
     for (const sx of [-1, 1]) parts.push({ geo: strapGeo(sx * S(0.075), S(1.26), sx * S(0.1), S(1.41), S(0.012), 5), color: look.apron, skin: (l) => (l.y > S(1.12) ? [[B.chest, 1]] : [[B.spine, 1]]) });
   }
   // Suspensórios
@@ -140,59 +145,61 @@ function buildBody(look) {
     for (const sx of [-1, 1]) parts.push({ geo: strapGeo(sx * S(0.085), S(1.42), sx * S(0.085), S(0.95), S(0.013), 8), color: look.suspenders, skin: (l) => (l.y > S(1.12) ? [[B.chest, 1]] : l.y > S(0.98) ? [[B.spine, 1]] : [[B.hips, 1]]) });
   }
   // Gola da camiseta aparecendo na jaqueta aberta
-  if (look.collar !== false) parts.push({ geo: lathe([[0, 1.385], [0.062, 1.386], [0.066, 1.405], [0.056, 1.44], [0, 1.442]].map(([r, y]) => [S(r), S(y)]), 6), color: shirt, skin: [[B.neck, 1]] });
-  // Pescoço
-  parts.push({ geo: lathe([[0, 0], [S(0.05), S(0.005)], [S(0.048), S(0.1)], [0, S(0.105)]].map(([r, y]) => [r, y]), 6), matrix: at(0, S(1.4), 0), color: skin, skin: [[B.neck, 1]] });
+  if (look.collar !== false && !LV) parts.push({ geo: lat([[0, 1.385], [0.062, 1.386], [0.066, 1.405], [0.056, 1.44], [0, 1.442]].map(([r, y]) => [S(r), S(y)]), 6), color: shirt, skin: [[B.neck, 1]] });
+  // Pescoço (no corpo leve a cabeça apoia direto no tronco)
+  if (!LV) parts.push({ geo: lat([[0, 0], [S(0.05), S(0.005)], [S(0.048), S(0.1)], [0, S(0.105)]].map(([r, y]) => [r, y]), 6), matrix: at(0, S(1.4), 0), color: skin, skin: [[B.neck, 1]] });
 
   // Cabeça e rosto (frente = −z)
   const hy = S(1.585), hr = S(0.128);
-  parts.push({ geo: ellipsoid(hr * 0.93, hr * 1.02, hr, 8, 7), matrix: at(0, hy, 0), color: skin, skin: [[B.head, 1]] });
+  parts.push({ geo: (LV ? ellipsoid(hr * 0.93, hr * 1.02, hr, 7, 5) : ellipsoid(hr * 0.93, hr * 1.02, hr, 8, 7)), matrix: at(0, hy, 0), color: skin, skin: [[B.head, 1]] });
   const face = (geo, x, y, z, color) => parts.push({ geo, matrix: at(x, y, z), color, skin: [[B.head, 1]] });
-  for (const s of [-1, 1]) {
-    face(ellipsoid(S(0.019), S(0.016), S(0.01), 6, 4), s * S(0.043), S(1.602), -S(0.114), C.eye);
+  if (LV) {   // leve: olhos escuros e nariz (sem pupila, sobrancelha, orelha, boca)
+    for (const s of [-1, 1]) face(ell(S(0.016), S(0.016), S(0.01), 4, 3), s * S(0.043), S(1.602), -S(0.118), C.pupil);
+    face(ell(S(0.019), S(0.028), S(0.022), 4, 3), 0, S(1.578), -S(0.128), skin);
+  } else for (const s of [-1, 1]) {
+    face(ell(S(0.019), S(0.016), S(0.01), 6, 4), s * S(0.043), S(1.602), -S(0.114), C.eye);
     face(new THREE.CircleGeometry(S(0.0105), 6).rotateY(Math.PI), s * S(0.043), S(1.601), -S(0.1237), C.pupil);   // pupila: disco virado para a frente
-    face(ellipsoid(S(0.03), S(0.008), S(0.01), 5, 3), s * S(0.045), S(1.637), -S(0.117), look.beard ? hair : C.pupil);   // sobrancelha
-    face(ellipsoid(S(0.014), S(0.03), S(0.022), 5, 3), s * S(0.117), S(1.585), 0, skin);                              // orelha
+    face(ell(S(0.03), S(0.008), S(0.01), 5, 3), s * S(0.045), S(1.637), -S(0.117), look.beard ? hair : C.pupil);   // sobrancelha
+    face(ell(S(0.014), S(0.03), S(0.022), 5, 3), s * S(0.117), S(1.585), 0, skin);                              // orelha
   }
-  face(ellipsoid(S(0.019), S(0.028), S(0.022), 6, 4), 0, S(1.578), -S(0.128), skin);                                   // nariz
+  if (!LV) face(ell(S(0.019), S(0.028), S(0.022), 6, 4), 0, S(1.578), -S(0.128), skin);                            // nariz
   const beard = look.beardColor ?? hair;
   if (look.beard) {
-    face(ellipsoid(S(0.108), S(0.062), S(0.1), 6, 4), 0, S(1.51), -S(0.018), beard);                                  // barba curta
-    face(ellipsoid(S(0.036), S(0.01), S(0.012), 5, 3), 0, S(1.549), -S(0.12), beard);                                 // bigode
-    face(ellipsoid(S(0.024), S(0.006), S(0.008), 5, 3), 0, S(1.528), -S(0.118), C.mouth);                              // boca
-  } else {
-    face(ellipsoid(S(0.028), S(0.006), S(0.008), 5, 3), 0, S(1.53), -S(0.121), C.mouth);
+    face(ell(S(0.108), S(0.062), S(0.1), 6, 4), 0, S(1.51), -S(0.018), beard);                                  // barba curta
+    if (!LV) { face(ell(S(0.036), S(0.01), S(0.012), 5, 3), 0, S(1.549), -S(0.12), beard); face(ell(S(0.024), S(0.006), S(0.008), 5, 3), 0, S(1.528), -S(0.118), C.mouth); }   // bigode e boca
+  } else if (!LV) {
+    face(ell(S(0.028), S(0.006), S(0.008), 5, 3), 0, S(1.53), -S(0.121), C.mouth);
   }
   // Cabelo (aparece na nuca e nas têmporas por baixo do chapéu)
-  if (hairStyle === 'curto') face(ellipsoid(hr * 0.98, hr * 0.78, hr * 0.98, 7, 4), 0, S(1.6), S(0.015), hair);
-  else if (hairStyle === 'rente') face(ellipsoid(hr * 1.0, hr * 0.84, hr * 1.0, 7, 4), 0, S(1.618), S(0.012), hair);   // curto cobrindo o topo (sem chapéu)
+  if (hairStyle === 'curto') face(ellH(hr * 0.98, hr * 0.78, hr * 0.98, 7, 4), 0, S(1.6), S(0.015), hair);
+  else if (hairStyle === 'rente') face(ellH(hr * 1.0, hr * 0.84, hr * 1.0, 7, 4), 0, S(1.618), S(0.012), hair);   // curto cobrindo o topo (sem chapéu)
   else if (hairStyle === 'preso') {   // coque no alto da nuca
-    face(ellipsoid(hr * 0.98, hr * 0.78, hr * 0.98, 7, 4), 0, S(1.6), S(0.015), hair);
-    face(ellipsoid(S(0.055), S(0.05), S(0.055), 6, 4), 0, S(1.69), S(0.1), hair);
+    face(ellH(hr * 0.98, hr * 0.78, hr * 0.98, 7, 4), 0, S(1.6), S(0.015), hair);
+    face(ellH(S(0.055), S(0.05), S(0.055), 6, 4), 0, S(1.69), S(0.1), hair);
   } else if (hairStyle === 'crespo') {   // volume ao redor da cabeça, solto até a altura do ombro atrás
-    face(ellipsoid(hr * 1.22, hr * 1.02, hr * 1.2, 8, 5), 0, S(1.6), S(0.03), hair);
-    face(ellipsoid(hr * 1.05, hr * 0.8, hr * 0.7, 7, 4), 0, S(1.5), S(0.1), hair);
+    face(ellH(hr * 1.22, hr * 1.02, hr * 1.2, 8, 5), 0, S(1.6), S(0.03), hair);
+    face(ellH(hr * 1.05, hr * 0.8, hr * 0.7, 7, 4), 0, S(1.5), S(0.1), hair);
   }
 
   // Chapéu de aba mole (balde): copa + aba caída, um torno só
   if (look.hat === 'chapeu') {
     const hat = [[0, 1.775], [0.085, 1.77], [0.118, 1.745], [0.132, 1.675], [0.205, 1.64], [0.21, 1.632], [0.13, 1.655], [0.12, 1.66]]
-      .map(([r, y]) => [S(r), S(y)]);
-    parts.push({ geo: lathe(upward(hat), 8), matrix: M().makeScale(1, 1, 1.04), color: hatColor, skin: [[B.head, 1]] });
+      .filter((_, i) => !LV || [0, 2, 3, 4, 7].includes(i)).map(([r, y]) => [S(r), S(y)]);
+    parts.push({ geo: lat(upward(hat), 8), matrix: M().makeScale(1, 1, 1.04), color: hatColor, skin: [[B.head, 1]] });
   }
 
   if (hat === 'turbante') {   // faixa de pano enrolada: calota larga com a borda mais grossa
-    const tb = [[0, 1.79], [0.07, 1.785], [0.125, 1.752], [0.145, 1.69], [0.146, 1.63], [0.137, 1.597], [0.12, 1.585]].map(([r, y]) => [S(r), S(y)]);
+    const tb = [[0, 1.79], [0.07, 1.785], [0.125, 1.752], [0.145, 1.69], [0.146, 1.63], [0.137, 1.597], [0.12, 1.585]].filter((_, i) => !LV || [0, 2, 4, 6].includes(i)).map(([r, y]) => [S(r), S(y)]);
     const top2 = look.hatColor2 ?? hatColor;   // segunda cor: a volta de cima do pano (retrato da Cida: azul e lilás)
-    parts.push({ geo: lathe(upward(tb), 8), matrix: M().makeScale(1, 1, 1.03), color: (p) => (p.y > S(1.72) ? top2 : hatColor), skin: [[B.head, 1]] });
-    parts.push({ geo: ellipsoid(S(0.062), S(0.05), S(0.052), 5, 3), matrix: at(0, S(1.748), S(0.088)), color: top2, skin: [[B.head, 1]] });   // nó atrás
+    parts.push({ geo: lat(upward(tb), 8), matrix: M().makeScale(1, 1, 1.03), color: (p) => (p.y > S(1.72) ? top2 : hatColor), skin: [[B.head, 1]] });
+    parts.push({ geo: ell(S(0.062), S(0.05), S(0.052), 5, 3), matrix: at(0, S(1.748), S(0.088)), color: top2, skin: [[B.head, 1]] });   // nó atrás
   } else if (hat === 'capuz') {   // capuz levantado: calota fechada em cima, laterais e nuca com a abertura do rosto na frente, gola nos ombros
     const hoodC = look.hoodColor ?? jacket, hc = at(0, hy + S(0.01), S(0.018)), hs = M().makeScale(hr * 1.17, hr * 1.24, hr * 1.2);
     const FRONT = Math.PI * 1.5, OPEN = 0.78;   // frente = −z na esfera do Three.js (phi = 3π/2)
-    parts.push({ geo: new THREE.SphereGeometry(1, 10, 3, 0, Math.PI * 2, 0, 0.62), matrix: hc.clone().multiply(hs), color: hoodC, skin: [[B.head, 1]] });
-    parts.push({ geo: new THREE.SphereGeometry(1, 8, 4, FRONT + OPEN, Math.PI * 2 - 2 * OPEN, 0.62, 1.38), matrix: hc.clone().multiply(hs), color: hoodC, skin: [[B.head, 1]] });
+    parts.push({ geo: new THREE.SphereGeometry(1, LV ? 6 : 10, LV ? 2 : 3, 0, Math.PI * 2, 0, 0.62), matrix: hc.clone().multiply(hs), color: hoodC, skin: [[B.head, 1]] });
+    parts.push({ geo: new THREE.SphereGeometry(1, LV ? 6 : 8, LV ? 3 : 4, FRONT + OPEN, Math.PI * 2 - 2 * OPEN, 0.62, 1.38), matrix: hc.clone().multiply(hs), color: hoodC, skin: [[B.head, 1]] });
     const dr = [[0.13, 1.49], [0.175, 1.45], [0.2, 1.41]].map(([r, y]) => [S(r), S(y)]);
-    parts.push({ geo: new THREE.LatheGeometry(dr.map(([r, y]) => new THREE.Vector2(r, y)), 8, Math.PI + 0.6, Math.PI * 2 - 1.2), matrix: M().makeScale(1, 1, 0.8), color: hoodC, skin: [[B.neck, 1]] });
+    parts.push({ geo: new THREE.LatheGeometry(dr.map(([r, y]) => new THREE.Vector2(r, y)), LV ? 5 : 8, Math.PI + 0.6, Math.PI * 2 - 1.2), matrix: M().makeScale(1, 1, 0.8), color: hoodC, skin: [[B.neck, 1]] });
   }
 
   // Braços (manga da jaqueta até o punho) e mãos
@@ -200,35 +207,35 @@ function buildBody(look) {
     const up = s < 0 ? B.upperArmL : B.upperArmR, fore = s < 0 ? B.foreArmL : B.foreArmR, hand = s < 0 ? B.handL : B.handR;
     const L = J.upperArm + J.foreArm;
     const prof = [[0, 0.02], [0.046, 0.012], [0.055, -0.025], [0.05, -0.15], [0.046, -0.28], [0.043, -0.45], [0.039, -0.525], [0, -0.535]]
-      .map(([r, y]) => [S(r), S(y)]);
+      .filter((_, i) => !LV || (sleeve === 'curta' ? [0, 2, 3, 4, 7] : [0, 2, 4, 5, 7]).includes(i)).map(([r, y]) => [S(r), S(y)]);
     const tilt = M().makeRotationZ(s * ARM_TILT), place = at(s * J.shoulderX, J.shoulderY, 0).multiply(tilt);
     parts.push({
-      geo: lathe(upward(prof), 8), matrix: place,
+      geo: lat(upward(prof), 8), matrix: place,
       color: sleeve === 'longa' ? sleeveColor : sleeve === 'regata' ? skin : (p, l) => (l.y > -S(0.17) ? sleeveColor : skin),
       skin: (l) => blend2(up, fore, -l.y, J.upperArm, S(0.035)),
     });
     // mão: palma + polegar (pele), na ponta do antebraço
     const wrist = at(s * J.shoulderX, J.shoulderY, 0).multiply(tilt).multiply(at(0, -L, 0));
-    parts.push({ geo: ellipsoid(S(0.034), S(0.07), S(0.044), 6, 4), matrix: wrist.clone().multiply(at(0, -S(0.06), 0)), color: skin, skin: [[hand, 1]] });
-    parts.push({ geo: ellipsoid(S(0.014), S(0.032), S(0.016), 4, 3), matrix: wrist.clone().multiply(at(-s * S(0.018), -S(0.04), -S(0.03))), color: skin, skin: [[hand, 1]] });
+    parts.push({ geo: ell(S(0.034), S(0.07), S(0.044), 6, 4), matrix: wrist.clone().multiply(at(0, -S(0.06), 0)), color: skin, skin: [[hand, 1]] });
+    if (!LV) parts.push({ geo: ell(S(0.014), S(0.032), S(0.016), 4, 3), matrix: wrist.clone().multiply(at(-s * S(0.018), -S(0.04), -S(0.03))), color: skin, skin: [[hand, 1]] });
   }
 
   // Pernas (calça) e sapatos
   for (const s of [-1, 1]) {
     const up = s < 0 ? B.upLegL : B.upLegR, low = s < 0 ? B.legL : B.legR, foot = s < 0 ? B.footL : B.footR;
     const prof = [[0, 0.05], [0.08, 0.03], [0.094, -0.04], [0.074, -0.25], [0.059, -0.43], [0.047, -0.7], [0.049, -0.8], [0, -0.83]]
-      .map(([r, y]) => [S(r), S(y)]);
-    parts.push({ geo: lathe(upward(prof), 8), matrix: at(s * J.hipX, J.hipJointY, 0), color: pants, skin: (l) => blend2(up, low, -l.y, J.thigh, S(0.04)) });
-    parts.push({ geo: ellipsoid(S(0.052), S(0.042), S(0.118), 6, 4), matrix: at(s * J.hipX, S(0.042), -S(0.045)), color: shoe, skin: [[foot, 1]] });
+      .filter((_, i) => !LV || [0, 2, 4, 6, 7].includes(i)).map(([r, y]) => [S(r), S(y)]);
+    parts.push({ geo: lat(upward(prof), 8), matrix: at(s * J.hipX, J.hipJointY, 0), color: pants, skin: (l) => blend2(up, low, -l.y, J.thigh, S(0.04)) });
+    parts.push({ geo: ell(S(0.052), S(0.042), S(0.118), 6, 4), matrix: at(s * J.hipX, S(0.042), -S(0.045)), color: shoe, skin: [[foot, 1]] });
   }
 
   // Bolsas. 'rafia' = saco atrás do quadril com alça cruzada (Jorge); 'tiracolo' = bolsa menor, alça cruzada; 'mochila' = nas costas.
   if (bag === 'rafia' || bag === 'tiracolo') {
     const big = bag === 'rafia';
     parts.push({ geo: strapGeo(S(0.1), S(1.41), -S(0.14), S(0.98), S(0.012)), color: look.strapColor ?? C.strap, skin: (l) => (l.y > S(1.12) ? [[B.chest, 1]] : [[B.spine, 1]]) });
-    parts.push({ geo: big ? ellipsoid(S(0.06), S(0.13), S(0.1), 5, 4) : ellipsoid(S(0.05), S(0.07), S(0.09), 5, 4), matrix: big ? at(-S(0.16), S(0.9), S(0.13)) : at(-S(0.18), S(0.93), -S(0.02)), color: look.bagColor ?? C.bag, skin: [[B.hips, 1]] });
+    parts.push({ geo: big ? ell(S(0.06), S(0.13), S(0.1), 5, 4) : ell(S(0.05), S(0.07), S(0.09), 5, 4), matrix: big ? at(-S(0.16), S(0.9), S(0.13)) : at(-S(0.18), S(0.93), -S(0.02)), color: look.bagColor ?? C.bag, skin: [[B.hips, 1]] });
   } else if (bag === 'mochila') {
-    parts.push({ geo: ellipsoid(S(0.12), S(0.17), S(0.075), 6, 4), matrix: at(0, S(1.2), S(0.17)), color: look.bagColor ?? C.bag, skin: [[B.chest, 1]] });
+    parts.push({ geo: ell(S(0.12), S(0.17), S(0.075), 6, 4), matrix: at(0, S(1.2), S(0.17)), color: look.bagColor ?? C.bag, skin: [[B.chest, 1]] });
     for (const sx of [-1, 1]) parts.push({ geo: strapGeo(sx * S(0.09), S(1.41), sx * S(0.1), S(1.16), S(0.012), 5), color: look.strapColor ?? C.strap, skin: (l) => (l.y > S(1.12) ? [[B.chest, 1]] : [[B.spine, 1]]) });
   }
 

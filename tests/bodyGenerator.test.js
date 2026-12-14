@@ -80,3 +80,35 @@ test('11.9b B3: sentado num banco, a nádega fica no assento e a sola no chão (
     assert.equal(r2.seat, null);
   }
 });
+
+// 11.6 P1: corpo leve para figurantes (look.detail = 'leve'): ≤ 650 triângulos, mesmos ossos e pesos válidos, 1 malha.
+test('11.6 P1: sem `detail`, nada muda (o Jorge continua idêntico); `detail: "leve"` muda a geometria', () => {
+  const a = createProceduralRig(lookOf(jorge)), b = createProceduralRig({ ...lookOf(jorge), detail: 'pleno' }), c = createProceduralRig({ ...lookOf(jorge), detail: 'leve' });
+  assert.equal(hashOf(a.skinned.geometry), '9f6eaf27a366652657692469fc9f778cd595fd1c');
+  assert.equal(hashOf(b.skinned.geometry), hashOf(a.skinned.geometry));
+  assert.notEqual(hashOf(c.skinned.geometry), hashOf(a.skinned.geometry));
+  for (const r of [a, b, c]) r.dispose();
+});
+
+for (const [name, extra] of [['Jorge (chapéu, saco de ráfia)', {}], ...Object.entries(VARIANTS)]) {
+  test(`11.6 P1: leve "${name}" cabe em 650 triângulos, pesos válidos, altura e pés certos, e senta`, () => {
+    const look = { ...BASE, ...extra, detail: 'leve', ...(name.startsWith('Jorge') ? { hat: 'chapeu', hatColor: 0x6a5a40, bag: true } : {}) };
+    const rig = createProceduralRig(look, { phase: 0 });
+    const g = rig.skinned.geometry, n = g.attributes.position.count;
+    assert.ok(g.index.count / 3 <= 650, `triângulos: ${g.index.count / 3}`);
+    for (const attr of ['position', 'normal', 'color']) for (const v of g.attributes[attr].array) assert.ok(Number.isFinite(v), attr);
+    for (let i = 0; i < n; i++) {
+      let sum = 0;
+      for (let k = 0; k < 4; k++) { sum += g.attributes.skinWeight.getComponent(i, k); assert.ok(g.attributes.skinIndex.getComponent(i, k) < BONES.length); }
+      assert.ok(Math.abs(sum - 1) < 1e-5, `pesos do vértice ${i} somam ${sum}`);
+    }
+    g.computeBoundingBox();
+    const top = g.boundingBox.max.y;
+    assert.ok(g.boundingBox.min.y > -0.01 && g.boundingBox.min.y < 0.05, `pé no chão: ${g.boundingBox.min.y}`);
+    assert.ok(top > look.height * 0.97 && top < look.height * 1.12, `altura ${top} para ${look.height}`);
+    assert.equal(rig.skinned.skeleton.bones.length, BONES.length);
+    rig.setAnimation('sit', { seat: 0.48 }); for (let i = 0; i < 40; i++) rig.update(1 / 30, i / 30);
+    assert.ok(rig.seat && rig.seat.angle > 1.0 && rig.seat.angle < 2.05, 'senta em banco');
+    rig.dispose();
+  });
+}
