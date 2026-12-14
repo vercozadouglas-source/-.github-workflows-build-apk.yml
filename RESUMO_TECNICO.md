@@ -566,7 +566,7 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 - Capturas no mapa real: `docs/fase_b_11.9b/b3-damiao.jpg`, `b3-tiao.jpg`, `b3-neide.jpg` (`tests/e2e/capturas-npc.cjs` agora carrega a região e o grafo de cada NPC).
 - Testes: `characters` (os 6 procedurais; regra do assento: banco, chão plano, varanda, degrau baixo, muro alto, pés acima); `bodyGenerator` (banco em 4 alturas, corpo girado e deslocado como no jogo); e2e `animacao` (Damião no banco do largo).
 - Regressão completa **32/32** (0 falhas, 0 pulados; `npm test` 132/132), commit 50b6f70.
-- **Limite conhecido:** a varanda do Tião não tem cadeira; às 18h ele senta no chão da varanda. Uma cadeira (peça nova no mundo) resolveria; não feito sem decisão.
+- **Limite conhecido (resolvido em 14/12/2026):** a varanda do Tião não tinha cadeira. Agora há uma cadeira simples (`chair()` em `src/world/props.js`, colocada em `varandaSent`); às 18h ele senta nela em `sitSeat` (captura `docs/fase_b_11.9b/b6-tiao-cadeira.jpg`). Sem POI de assento: é a cadeira dele.
 
 ## Etapa 11.9b B4/B5: carga com os 6 corpos, viagens, save e FPS final (feito, em emulação)
 - **Save e continuar em Santa Teresa** (e2e `personagem`): o Seu Tião sentado no banco volta sentado no banco, com o mesmo ângulo de coxa (1,34 rad). O Damião salvo no **meio da rota** (a 13 m do banco, destino já gravado) retoma o caminho e chega ao banco depois de continuar. O teste falha sem a correção do `rebind()` (Damião parado a 13 m do destino), então ele prova a correção, não só o corpo.
@@ -823,7 +823,7 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 - 11.10: item adiado só pela distância (12 m), sem linha de visão; dá para ver um item aparecer a 13 m.
 - Itens no mundo são caixinhas coloridas (provisório), desenhadas juntas num só InstancedMesh (etapa 9).
 - Os 6 NPCs têm corpo procedural (11.9a/b), feito em código: estilizado, longe da prancha (esperado; GLB de artista é o caminho para chegar perto). O boneco de caixas fica no código como reserva.
-- Varanda do Tião sem cadeira: às 18h ele senta no chão da varanda (11.9b B3). Desde a etapa 9 cada NPC custa 6 draw calls (antes ~12).
+- Desde a etapa 9 cada NPC custa 6 draw calls (antes ~12).
 - NPCs andam pelo grafo sem desviar do jogador (o jogador é que é barrado). Animação de verdade só no Seu Jorge (piloto).
 - Bug antigo do `rebind()` (etapa 5, achado no P4): **corrigido em 13/12/2026**. Salvo no meio da rota, o NPC agora retoma o caminho até o destino ao continuar (antes ficava parado onde estava e, na hora de dormir, dormia na rua). Testes novos em `tests/npc.test.js` (o primeiro falha sem a correção).
 - Chão molhado sem brilho nem reflexo (materiais Lambert, escolha de custo); materiais compartilhados: o chão sob o viaduto também escurece na chuva (11.2c).

@@ -1,5 +1,5 @@
 import { ST_NPCS } from '../../npc/index.js';
-import { S, building, bench, lamp, tree, bin, crate, rail, busStop, planter, payphone, trashBag, dumpster, vendorCart } from '../props.js';
+import { S, building, bench, lamp, tree, bin, crate, rail, busStop, planter, payphone, trashBag, dumpster, vendorCart, chair } from '../props.js';
 
 // Região 3: Santa Teresa, inspirada no Largo do Guimarães (bonde, casarões, ladeiras de paralelepípedo, mirante).
 // Fica acima da Lapa: chega-se a pé, subindo pela ladeira aberta no alto da escadaria.
@@ -138,6 +138,7 @@ const mirante = {
     b.box('concreteS', 53, Y + 3.0, -12, 67, Y + 3.2, -9, false);                    // varanda
     b.cover?.(53, -12, 67, -9, Y + 3.0);                                               // 11.2b: seco na varanda
     for (const x of [53.3, 60, 66.7]) b.box('wood', x - 0.15, Y, -9.3, x + 0.15, Y + 3.0, -9);
+    chair(b, 55, -10.4, '+z', Y);                                                     // cadeira do Seu Tião (varandaSent)
     building(b, 'plasterY', 52, 12, 62, 20, 7, '-z', { y0: Y });
     building(b, 'brick', 68, -20, 76, -12, 6, '-x', { y0: Y, door: false });
     bench(b, 66, 3, false, Y);

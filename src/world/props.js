@@ -85,6 +85,17 @@ export function bench(b, x, z, alongX = true, y = S) {
   b.poi?.('assento', x, y, z);
 }
 
+// Cadeira simples (11.9b): assento com colisor (o NPC sentado o detecta como banco), encosto do lado oposto a `face`.
+// face '+z' = quem senta olha para +z. Sem POI de assento: é a cadeira de alguém.
+export function chair(b, x, z, face = '+z', y = S) {
+  const s = face === '+z' ? 1 : -1;
+  b.box('wood', x - 0.24, y + 0.44, z - 0.22, x + 0.24, y + 0.48, z + 0.22);
+  for (const [dx, dz] of [[-0.2, -0.18], [0.2, -0.18], [-0.2, 0.18], [0.2, 0.18]])
+    b.box('wood', x + dx - 0.025, y, z + dz - 0.025, x + dx + 0.025, y + 0.44, z + dz + 0.025, false);
+  const zb = z - s * 0.22;
+  b.box('wood', x - 0.24, y + 0.48, Math.min(zb, zb - s * 0.05), x + 0.24, y + 0.95, Math.max(zb, zb - s * 0.05));
+}
+
 export function lamp(b, x, z, y = S) {
   b.box('iron', x - 0.07, y, z - 0.07, x + 0.07, y + 4.6, z + 0.07);
   b.box('iron', x - 0.25, y + 4.5, z - 0.2, x + 0.25, y + 4.65, z + 0.2, false);
