@@ -83,7 +83,7 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   for (const [n, c] of Object.entries(contrato)) { if (n.includes(':')) continue; if (c.falta.length || !c.aposDispose) errors.push(`rig ${n} não cumpre o contrato: ${JSON.stringify(c)}`); }
   const viewStats = await page.evaluate(() => SMU.game.npcView?.stats?.());
   console.log('DIRETOR', JSON.stringify(viewStats));
-  if (!viewStats || viewStats.npcs !== 16) errors.push('diretor não expôs contagens');
+  if (!viewStats || viewStats.npcs !== 17) errors.push('diretor não expôs contagens');
   for (const o of out) console.log('CONTAGENS', JSON.stringify(o));
   const same = JSON.stringify({ ...out[0], label: 0 }) === JSON.stringify({ ...out[1], label: 0 });
   if (!same) { errors.push('contagens instáveis entre duas leituras iguais'); }

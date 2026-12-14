@@ -22,6 +22,13 @@ export const NODES = {
   becoN:    { x: -39.5, z: -11 },
   descanso: { x: -47, z: -18 },
   marq1:    { x: -52.5, z: -24.2, yaw: Math.PI / 2 },
+  // 11.7a: caminho até o vão atrás da caçamba (Kelly) e a esquina onde ela trabalha à noite
+  viaFim:   { x: 41.5, z: -36.5 },
+  vaoPorta: { x: 39.6, z: -39.8 },
+  vaoFresta:{ x: 38.6, z: -41.6 },
+  vaoDentro:{ x: 39.8, z: -43.4 },
+  vaoCama:  { x: 41.2, z: -44.8, yaw: Math.PI },   // deita no colchão, a cabeça a oeste
+  esquina:  { x: 22, z: 14, yaw: Math.PI / 2 },    // na rua comercial, perto do ponto de ônibus
 };
 
 const EDGES = [
@@ -29,6 +36,8 @@ const EDGES = [
   ['topo', 'topoL'], ['topoL', 'mirante'], ['pracaC', 'ruaC'], ['sinal', 'ruaC'], ['ruaC', 'ruaO'], ['ruaC', 'ruaL'],
   ['ruaO', 'saidaO'], ['ruaL', 'viaRua'], ['viaRua', 'viaN'], ['viaRua', 'viaS'], ['viaS', 'jorgeCama'],
   ['ruaO', 'becoS'], ['becoS', 'becoMeio'], ['becoMeio', 'becoN'], ['becoN', 'descanso'], ['descanso', 'marq1'],
+  ['viaN', 'viaFim'], ['viaFim', 'vaoPorta'], ['vaoPorta', 'vaoFresta'], ['vaoFresta', 'vaoDentro'], ['vaoDentro', 'vaoCama'],
+  ['ruaC', 'esquina'], ['esquina', 'ruaL'],
 ];
 
 /** Grafo de caminhos de uma região: pontos + ligações retas livres de obstáculos. Cada região tem o seu. */

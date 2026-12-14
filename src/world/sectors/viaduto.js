@@ -68,7 +68,7 @@ export default {
     b.box('posterA', 40.4, S + 0.14, -45.1, 41.2, S + 0.2, -44.5, false);  // lençol dobrado
     crate(b, 43.9, -46.2, S, 0.55);                                     // caixote com a garrafa térmica
     b.box('steel', 43.75, S + 0.55, -46.35, 44.05, S + 0.9, -46.05, false);
-    cardboard(b, 39.6, -43.2);
+    cardboard(b, 43.6, -42.9);
     belongings(b, 38.9, -46.0, false);                                  // as coisas dela
     clothesline(b, 44.6, -46.4, 44.6, -43.4, S + 1.9);                  // varal com roupa, junto da parede leste
     poster(b, 'posterB', '+x', 38.05, -44, S + 1.3);

@@ -62,6 +62,14 @@ export function openConversation(ctx) {
     return { line: '', note: pick(npc, L.dormindo) || `${profile.name} está dormindo.`, mood: mood(ctx),
       options: [{ id: 'deixar', label: 'Deixar dormir' }, { id: 'acordar', label: 'Acordar' }] };
   }
+  // 11.7a: quem está trabalhando (agenda com busy) atende curto e pede para voltar de dia. Insistir na mesma noite é rondar o ponto.
+  if (npc.slot?.busy && L.ocupada) {
+    const noite = Math.floor((now - 720) / 1440);
+    const jaFalou = npc.rel.flags.ocupNoite === noite;
+    npc.rel.flags.ocupNoite = noite;
+    if (jaFalou) npc.rel.flags.rondou = noite;
+    return { line: jaFalou && L.ocupadaDeNovo ? pick(npc, L.ocupadaDeNovo) : pick(npc, L.ocupada[mood(ctx)]), note: '', mood: mood(ctx), options: [{ id: 'tchau', label: 'Tchau' }] };
+  }
   let line;
   if (wantsWater(profile, npc, now)) line = pick(npc, L.pedeAgua);
   else {

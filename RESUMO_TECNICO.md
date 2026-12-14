@@ -615,6 +615,15 @@ Escopo ampliado a pedido do usuário (mapa "muito vazio"). Detalhes e desvios em
 - **Ainda não feito:** celular real (FPS/memória no aparelho) e o portão 1 explícito do usuário sobre o padrão dos figurantes. Com o elenco completo a folha de elenco soma ~11,3 mil triângulos de NPCs. Tudo que é multidão, rota e fala é provisório.
 - **Backlog (não implementar sem plano aprovado):** `docs/BACKLOG_IDEIAS.md`.
 
+## Etapa 11.7a V1/V2: o vão e a Kelly (feito em emulação; nada no celular)
+Plano aprovado em `docs/PLANO_11.7a.md` (14/12/2026). Tudo provisório (formas simples; nome, aparência e falas da Kelly).
+- **V1, o vão** (`src/world/sectors/viaduto.js`): recuo de 7 × 5 m atrás da caçamba, ao norte do viaduto da Lapa (x 37–46, z −48 a −41), entrada por uma fresta de 1,2 m no canto noroeste (x 38–39,2). Piso, paredes, telhado de zinco baixo (cobertura contra chuva), colchão limpo, caixote com garrafa térmica, varal, caixa laranja e sacos pretos ao fundo, ponto `vao-kelly` ('Olhar'). A área do setor passou a [37, −48, 50, 36].
+- **Correção de mapa:** havia um buraco em que dava para sair do mapa pelo canto noroeste (fresta de 1 m entre o viaduto e o prédio azul, em z −41 a −40, levando ao vazio ao norte). A parede oeste do vão fecha a fresta. `tests/e2e/vao.cjs` busca por área (grade de 0,1 m, raio 0,3 m) o que o jogador alcança e confirma que o vão é acessível e que nada ao norte é alcançável fora dele; foi conferido que o teste FALHA no mapa antigo.
+- **V2, Kelly** (`src/npc/data/kelly.js`, personagem completa, corpo procedural pleno, sem retrato): 27 anos, de Queimados, manda dinheiro à mãe. Agenda: 3h45–5h volta ao vão (~1 h de caminhada, medido no teste), 5–12h dorme no colchão, 12–15h almoça na barraca da Dona Cida, 15–19h praça, 19–21h perto do sinal (conversa com a Bia), 21h–3h45 esquina da rua comercial (`busy`). Nós novos no grafo (`viaFim`, `vaoPorta`, `vaoFresta`, `vaoDentro`, `vaoCama`, `esquina`).
+- **Conversa de quem trabalha** (`src/npc/dialogue.js`, `slot.busy`): atende curto, só "Tchau", e pede para voltar de dia. Falar de novo na mesma noite é **ronda**: grava `rel.flags.rondou` (a V3 usa isso para ela recusar o vão naquela noite). Noite seguinte recomeça sem rancor. O trabalho dela não aparece em fala nem em tela (teste de texto).
+- **Testes:** `npm test` 165/165 (`tests/kelly.test.js`: 7); e2e `vao.cjs` e `kelly.cjs` (dorme no vão, conversa pela interface em 4 situações, save/continuar, volta ao vão). Regressão completa de V1: 35/35. Contagens de NPC da Lapa agora 17.
+- **Ainda não feito (V3 em diante):** cigarro, convite e noite no vão, substâncias, padre. FPS/render e celular real não medidos nesta fase.
+
 ## Etapa 11.10: reaparecimento por zona (decisão 3 do doc de economia)
 - `src/world/respawn.js` (puro, sem Three.js). Recicláveis e mangas têm 1-2 lugares alternativos no mesmo setor (26 dos 31 itens que voltam);
   ao serem pegos, voltam num deles (hash do id + hora, sem gastar o gerador do save: os outros sorteios não mudam).
