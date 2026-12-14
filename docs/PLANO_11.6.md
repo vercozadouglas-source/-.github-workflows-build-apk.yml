@@ -1,6 +1,7 @@
 # Plano 11.6: População (NPCs e figurantes)
 
-Status: **planejado, aguardando aprovação.** Nenhum código da 11.6 antes do "aprovo".
+Status: **aprovado (14/12/2026). P1 e P2 feitos em emulação; aguardando o portão 1 (o usuário vê o catador no jogo).** P3 a P5 planejadas.
+Desvios na P2: o estado do figurante nasce com o dos outros NPCs (não só na primeira conversa), porque a posição precisa estar no save; a conversa tem 4 opções (cumprimentar, perguntar, ser grosso, tchau), como os demais NPCs. Corpo leve medido: 548 a 644 triângulos.
 Escrito em 14/12/2026, depois do 11.9b (os 6 personagens já usam o corpo procedural).
 
 ## 1. O que a especificação pede (Etapa 11, pacote 11.6)

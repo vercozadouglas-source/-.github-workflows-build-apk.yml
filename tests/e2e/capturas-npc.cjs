@@ -1,5 +1,5 @@
 // 11.9b: capturas de um NPC com o corpo procedural no mapa real (luz, céu e chão de verdade), para o portão visual.
-// Uso (de tests/e2e/out): node ../capturas-npc.cjs ROOT 1100 520 NPC [RIG]  → n-NPC-*.png. NPC: cida | bia (Lapa) | damiao | tiao | neide (Santa Teresa). RIG: procedural | boxes
+// Uso (de tests/e2e/out): node ../capturas-npc.cjs ROOT 1100 520 NPC [RIG]  → n-NPC-*.png. NPC: cida | bia | catador (Lapa) | damiao | tiao | neide (Santa Teresa). RIG: procedural | boxes
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = process.argv[2];
@@ -12,6 +12,7 @@ const PLAN = {
   damiao: { region: 'santaTeresa', orbit: [7, 'chafariz'], face: 1.56, spots: [['catando', 7, 'lixo'], ['banco-largo', 12, 'bancoL'], ['banco-noite', 19, 'bancoN'], ['dormindo', 23, 'escBaixo']], walk: [13.2, 'bancoL'] },
   tiao: { region: 'santaTeresa', orbit: [7, 'varanda'], face: 1.5, spots: [['jornal-banco', 10, 'bancoNO'], ['mirante-banco', 14.5, 'mirBanco'], ['varanda-fresca', 19, 'varandaSent']], walk: [14.2, 'varanda'] },
   neide: { region: 'santaTeresa', orbit: [13.2, 'feiraFundo'], face: 1.46, spots: [['banca', 8, 'barraca', 0, 3.0], ['desmontando', 13.7, 'barraca']], walk: [13.2, 'feiraLixo'] },
+  catador: { orbit: [14, 'ruaC'], face: 1.52, spots: [['rua-tarde', 15, 'ruaL'], ['ferro-velho', 17.4, 'viaS'], ['fim-do-dia', 19, 'sinal']], walk: [14.2, 'ruaO'] },
   bia: { orbit: [11, 'sinal'], face: 1.5, spots: [['malabares', 10, 'sinal'], ['mirante', 17, 'mirante', 0, 2.2], ['noite-praca', 20.2, 'pracaC'], ['deitada', 23, 'marq1']], walk: [16.2, 'sinal'] },
 };
 (async () => {

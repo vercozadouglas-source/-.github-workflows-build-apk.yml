@@ -1,0 +1,70 @@
+import { hourOf } from '../core/clock.js';
+import { remember, trustOf, band, recentMemory, oncePerDay, doneToday } from './relationship.js';
+
+// Conversa curta de figurante (11.6, decisão D4). Mesmo `rel`, mesma memória e mesmo painel dos personagens; só o menu é menor.
+// Sem retrato, sem troca, sem missão, sem ajuda em item. Falas por template local, escolhidas por papel, hora, chuva,
+// estado do jogador e memória (ofensa / ajuda recente).
+// ctx = { npc: { rel, slot }, profile, state, now, raining? }   →   view = { line, note, options, mood, end? }
+
+function pick(npc, arr) {
+  if (!arr?.length) return '';
+  npc.rel.flags.n = ((npc.rel.flags.n || 0) + 1) % 997;
+  return arr[npc.rel.flags.n % arr.length];
+}
+const moodOf = (ctx) => band(trustOf(ctx.npc.rel, ctx.profile, ctx.now));
+
+function remark(ctx) {
+  const n = ctx.state.needs, L = ctx.profile.lines.notaEstado || {};
+  if (n.sede < 25) return L.sede || '';
+  if (n.fome < 25) return L.fome || '';
+  if (n.energia < 20) return L.energia || '';
+  return '';
+}
+
+/** Fala do momento: chuva, depois a hora do dia (se o figurante tem uma frase para a hora). */
+function contextual(ctx) {
+  const L = ctx.profile.lines, h = hourOf(ctx.now);
+  if (ctx.raining && L.chuva?.length) return pick(ctx.npc, L.chuva);
+  const slot = (L.horario || []).find((s) => (s.from <= s.to ? h >= s.from && h < s.to : h >= s.from || h < s.to));
+  return slot?.text || '';
+}
+
+function options(ctx) {
+  const { npc, now } = ctx, o = [];
+  if (!doneToday(npc.rel, 'cump', now)) o.push({ id: 'cumprimentar', label: 'Cumprimentar' });
+  o.push({ id: 'perguntar', label: 'Perguntar sobre o lugar' });
+  o.push({ id: 'grosso', label: 'Ser grosso' });
+  o.push({ id: 'tchau', label: 'Tchau' });
+  return o;
+}
+
+export function openFigurante(ctx) {
+  const { npc, profile, now } = ctx, L = profile.lines;
+  const mem = recentMemory(npc.rel, now);
+  let line;
+  if (mem === 'ofensa') line = pick(npc, L.lembraOfensa);
+  else if (mem === 'ajuda') line = pick(npc, L.lembraAjuda);
+  else line = contextual(ctx) || pick(npc, L.greet[moodOf(ctx)]);
+  const r = remark(ctx);
+  if (r) line += ' ' + r;
+  return { line, note: npc.slot?.act ? `${profile.name} está ${npc.slot.act}.` : '', mood: moodOf(ctx), options: options(ctx) };
+}
+
+export function chooseFigurante(ctx, id) {
+  const { npc, profile, now } = ctx, L = profile.lines, rel = npc.rel;
+  const next = (line) => ({ line, note: '', mood: moodOf(ctx), options: options(ctx) });
+  if (id === 'cumprimentar') {
+    if (oncePerDay(rel, 'cump', now)) remember(rel, profile, 'cumprimentou', now);
+    return next(pick(npc, L.respCumprimento[moodOf(ctx)]));
+  }
+  if (id === 'perguntar') {
+    if (oncePerDay(rel, 'perg', now)) remember(rel, profile, 'perguntou', now);
+    return next(pick(npc, L.dicas));
+  }
+  if (id === 'grosso') {
+    const before = moodOf(ctx);
+    remember(rel, profile, 'ofendeu', now);
+    return { end: true, line: pick(npc, L.ofendido[before]) };
+  }
+  return { end: true, line: pick(npc, L.tchau) };
+}

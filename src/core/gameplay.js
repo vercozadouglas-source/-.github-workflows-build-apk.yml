@@ -15,6 +15,7 @@ import { ALL_NPCS } from '../npc/index.js';
 import { createNpcSim, initNpcState } from '../npc/npcs.js';
 import { createCharacterView } from '../npc/view/characterView.js';
 import { openConversation, choose } from '../npc/dialogue.js';
+import { openFigurante, chooseFigurante } from '../npc/figurante.js';
 import { createDialoguePanel } from '../ui/dialoguePanel.js';
 import { createMissions } from '../missions/missions.js';
 import { createEvents, nightOf } from '../events/events.js';
@@ -75,10 +76,10 @@ export function createGameplay({ $, player, actions, camera, sfx = () => {}, ext
   });
   let talking = null;
   // NPC ainda a caminho da cama conta como acordado.
-  const talkCtx = () => ({ npc: { rel: talking.s.rel, slot: talking.path.length ? { ...talking.slot, pose: 'em_pe' } : talking.slot }, profile: talking.profile, state, now: state.time, hooks: missions.hooks });
+  const talkCtx = () => ({ npc: { rel: talking.s.rel, slot: talking.path.length ? { ...talking.slot, pose: 'em_pe' } : talking.slot }, profile: talking.profile, state, now: state.time, hooks: missions.hooks, raining: !isCovered(world?.covers, player.pos) && rainAt(state) >= RAIN.wetAt });
   const talk = createDialoguePanel($('talk'), (id) => {
     if (id === '__close') { endTalk(); return; }
-    const r = choose(talkCtx(), id);
+    const r = (talking.profile.kind === 'figurante' ? chooseFigurante : choose)(talkCtx(), id);
     if (r.hud) { hud.message(r.hud); sfx('ok'); }
     if (r.end) {
       if (r.line) talk.show(talking.profile, { line: r.line, mood: null, options: [{ id: '__close', label: 'Sair' }] });
@@ -88,7 +89,7 @@ export function createGameplay({ $, player, actions, camera, sfx = () => {}, ext
   function startTalk(e) {
     talking = e; standUp();
     player.vel.x = player.vel.z = 0;
-    talk.show(e.profile, openConversation(talkCtx()));
+    talk.show(e.profile, (e.profile.kind === 'figurante' ? openFigurante : openConversation)(talkCtx()));
   }
   function endTalk() { talk.close(); talking = null; survival.resync(); }
 

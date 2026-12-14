@@ -3,6 +3,7 @@ import { animationState, phaseOf } from './animationState.js';
 import { lookOf } from './looks.js';
 import { createBoxesRig } from './rigs/boxes.js';
 import { createProceduralRig } from './rigs/procedural.js';
+import { FIG } from './figLimits.js';
 import { GAIT, measureStep, smoothSpeed, effectivePosture, relativeYaw, seatHeight } from './gait.js';
 
 // Diretor do desenho dos NPCs (11.9a). Um por região. Só LÊ a simulação (posição, direção, pose, escondido, perfil);
@@ -20,7 +21,7 @@ export function createCharacterView(scene, sim, staticColliders, camera, labelsR
     const label = document.createElement('div');
     label.className = 'npc-name'; label.textContent = e.profile.name; label.hidden = true;
     labelsRoot.appendChild(label);
-    return { e, root, rig, label, look, posture: 'idle', y: groundAt(e.s.x, e.s.z), px: null, pz: null, speed: 0, lod: 0 };
+    return { e, root, rig, label, look, fig: e.profile.kind === 'figurante', drawn: true, posture: 'idle', y: groundAt(e.s.x, e.s.z), px: null, pz: null, speed: 0, lod: 0 };
   });
 
   // Altura do chão sob o NPC (escadas, calçada, colchonete), pelos colisores estáticos.
@@ -50,13 +51,23 @@ export function createCharacterView(scene, sim, staticColliders, camera, labelsR
         meshes++; geos.add(o.geometry.uuid);
         tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
       });
-      return { npcs: views.length, meshes, triangles: tris, geometries: geos.size, rigs: views.map((v) => v.look.rig) };
+      const figs = views.filter((v) => v.fig);
+      return { npcs: views.length, meshes, triangles: tris, geometries: geos.size, rigs: views.map((v) => v.look.rig),
+        figurantes: { total: figs.length, drawn: figs.filter((v) => v.drawn && !v.e.hidden).length } };
     },
     update(dt, t, playerPos, talkingId = null) {
+      // Figurantes (11.6 D7): só os `FIG.max` mais próximos dentro de `FIG.dist` são desenhados e animados; os outros seguem na simulação.
+      let allowed = null;
+      for (const v of views) if (v.fig && !v.e.hidden) {
+        v.d = Math.hypot(v.e.s.x - playerPos.x, v.e.s.z - playerPos.z);
+        if (v.d < FIG.dist) (allowed ||= []).push(v);
+      }
+      if (allowed) { allowed.sort((a, b) => a.d - b.d); allowed = new Set(allowed.slice(0, FIG.max)); }
       for (const v of views) {
         const { e, root, label, rig } = v;
-        root.visible = !e.hidden;
-        if (e.hidden) { label.hidden = true; v.px = null; continue; }
+        v.drawn = !v.fig || (allowed?.has(v) ?? false);
+        root.visible = !e.hidden && v.drawn;
+        if (e.hidden || !v.drawn) { label.hidden = true; v.px = null; continue; }
         const gy = groundAt(e.s.x, e.s.z);
         v.y += (gy - v.y) * Math.min(1, dt * 12);
         if (Math.abs(gy - v.y) > 1) v.y = gy;

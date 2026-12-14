@@ -586,6 +586,18 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 - **Estado da fase B:** implementada e testada em emulação; **portões visuais 1 (Cida, Bia) e 2 (Damião, Tião, Neide) vistos pelo usuário só por capturas**; não jogada por ele ainda; **nenhuma medição em celular**. Pendente: o usuário jogar; decidir a cadeira na varanda do Tião; APK de marco só se pedir (protocolo v1.1 exige validação Android antes de aprovar a integração completa).
 - **Atenção para a 11.6 (mais gente na rua):** cada NPC procedural custa ~1.400 triângulos e 1 desenho; 20 pedestres a mais seriam ~28 mil triângulos, quase o dobro da cena inteira hoje. Não decidido; medir no aparelho antes (reduzir para ~500 triângulos ou compartilhar geometria por tipo de corpo).
 
+## Etapa 11.6 P1/P2: figurantes e o piloto do catador (feito em emulação; aguardando portão 1 do usuário)
+Plano aprovado em `docs/PLANO_11.6.md`. **Implementado e testado só em emulação; nada testado no celular.**
+- **P1, corpo leve** (`look.detail = 'leve'`, `src/npc/view/rigs/procedural.js`): mesmo esqueleto de 18 ossos e mesma animação, com 6 lados nos tornos, menos anéis em tronco/braço/perna, sem pescoço, gola, pupila, sobrancelha, orelha, boca e polegar. Medido: 548 a 644 triângulos (pleno: 1.294 a 1.498), 1 desenho. O caminho padrão não mudou (Jorge pleno: SHA-1 `9f6eaf27…`, 1.498 triângulos). Prancha pleno × leve: `tests/e2e/variantes-leve.cjs`.
+- **P2, figurante na arquitetura existente:**
+  - Perfil com `kind: 'figurante'` (`src/npc/data/catador.js`): mesma agenda, mesma simulação (`createNpcSim`), mesmo `rel` e mesmo save dos personagens. `lookOf` dá `detail: 'leve'` por padrão a figurante.
+  - Conversa curta (`src/npc/figurante.js`): sem retrato (`dialoguePanel` esconde a imagem), 4 opções (cumprimentar uma vez por dia, perguntar, ser grosso, tchau), sem pedir/oferecer/negociar/comprar/missão. A fala varia por memória (ofensa ou ajuda recente), chuva, hora do dia e estado do jogador.
+  - Limite de desenho (`src/npc/view/figLimits.js`, preset de qualidade): só os mais próximos são desenhados e animados. Baixo 25 m / 3, médio 35 m / 5, alto 45 m / 6. Os demais continuam na simulação.
+  - Piloto: **Welington, catador da Lapa** (nome, aparência e falas provisórios). Agenda 13h-17h pelas ruas (`ruaO/ruaC/ruaL`), 17h-18h30 `viaS` (ferro-velho), 18h30-20h `sinal`, de 20h às 13h em casa (`saidaO`, escondido). Não recolhe itens do mundo.
+- **Desvio do plano (D6):** o estado do figurante em `state.npcs` nasce junto com o dos outros (`initNpcState`, ~100 bytes), em vez de só na primeira conversa. A posição precisa estar no save para ele continuar a rota. Saves antigos continuam válidos (testado).
+- **Testes:** `tests/figurantes.test.js` (10), mais 8 de corpo leve em `tests/bodyGenerator.test.js`; e2e `tests/e2e/figurante.cjs` (conversa pela interface, memória após salvar/continuar, limite de desenho por distância e qualidade, agenda dia/noite) e capturas no mapa real (`capturas-npc.cjs ... catador`).
+- **Ainda não feito:** FPS/render com figurantes (só no portão final P5, regra do usuário); celular real; os outros figurantes (P3 Lapa, P4 Santa Teresa).
+
 ## Etapa 11.10: reaparecimento por zona (decisão 3 do doc de economia)
 - `src/world/respawn.js` (puro, sem Three.js). Recicláveis e mangas têm 1-2 lugares alternativos no mesmo setor (26 dos 31 itens que voltam);
   ao serem pegos, voltam num deles (hash do id + hora, sem gastar o gerador do save: os outros sorteios não mudam).
@@ -844,7 +856,7 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 ## Próximos passos
 1. Usuário ver no jogo a 11.4, 11.5 e 11.10 (link do artifact) e jogar o piloto do Seu Jorge (11.9a).
 2. Depois, na ordem da auditoria: 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos). **Plano da 11.9a aprovado (6 decisões, 13/12/2026): `docs/PLANO_11.9a.md`**; P1-P5 feitos (abaixo); **aguardando o usuário jogar o piloto (Seu Jorge) e aprovar** antes da fase B (outros 5 NPCs). Plano da fase B em `docs/PLANO_11.9b.md`: **aprovado (7 decisões) em 13/12/2026**; **B1-B5 feitos** (portão 1 aprovado; B3 enviado); cadeira do Tião feita (14/12/2026). `rebind()` e balanço da fome resolvidos (ver Problemas conhecidos). Usuário seguiu para a 11.6 sem marco de APK.
-   **11.6 População: plano em `docs/PLANO_11.6.md` (8 decisões, ~11,5 h), aguardando aprovação.** Nenhum código da 11.6 antes disso.
+   **11.6 População: plano aprovado (`docs/PLANO_11.6.md`); P1 (corpo leve) e P2 (figurante + piloto Welington) feitos em emulação, aguardando o portão 1 do usuário** antes de P3 (Lapa) e P4 (Santa Teresa).
 3. **Validação no celular (pendente, depende do usuário pedir o APK)**: gerar APK novo (workflow manual) com o código atual e jogar o roteiro:
    Etapa 10 (Santa Teresa, pochete A e B, atividades, Méier, viagens, salvar/continuar) e Etapa 11 (luz do dia à noite, Lua, postes,
    relógio fora, nuvens, chuva com aviso e abrigo, gotas e opção de desligar, pássaros/avião). Registrar FPS por qualidade, calor e bateria

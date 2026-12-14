@@ -16,7 +16,8 @@ export function createDialoguePanel(root, onChoose) {
   return {
     get open() { return !root.hidden; },
     show(profile, view) {
-      if (img.getAttribute('src') !== profile.portrait) { img.src = profile.portrait; img.alt = 'Retrato de ' + profile.name; }
+      img.hidden = !profile.portrait;   // figurante (11.6): conversa curta, sem retrato
+      if (profile.portrait && img.getAttribute('src') !== profile.portrait) { img.src = profile.portrait; img.alt = 'Retrato de ' + profile.name; }
       name.textContent = profile.name;
       mood.textContent = view.mood ? MOOD[profile.gender || 'f'][view.mood] : '';
       mood.dataset.mood = view.mood || '';

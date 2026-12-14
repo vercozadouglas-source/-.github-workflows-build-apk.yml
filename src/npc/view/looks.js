@@ -9,4 +9,4 @@ const DEFAULTS = { rig: 'boxes', height: 1.7, hat: 'cabelo' };
 const OVERRIDE = {};
 export function setRigOverride(id, rig) { if (rig) OVERRIDE[id] = rig; else delete OVERRIDE[id]; }
 
-export const lookOf = (profile) => ({ ...DEFAULTS, ...profile.look, ...(OVERRIDE[profile.id] ? { rig: OVERRIDE[profile.id] } : {}) });
+export const lookOf = (profile) => ({ ...DEFAULTS, ...(profile.kind === 'figurante' ? { detail: 'leve' } : {}), ...profile.look, ...(OVERRIDE[profile.id] ? { rig: OVERRIDE[profile.id] } : {}) });
