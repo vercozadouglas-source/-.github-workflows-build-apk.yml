@@ -45,7 +45,7 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   const info = await page.evaluate(() => { Object.assign(SMU.player.pos, { x: 41.2, y: 0.15, z: -43 }); SMU.player.yaw = 0; return { pois: SMU.world.pois?.filter((p) => /vao/.test(p.id || '')).length }; });
   await page.waitForTimeout(800);
   console.log('poi do vão:', JSON.stringify(info));
-  if (info.pois !== 1) fail('ponto "vao-kelly" não registrado');
+  if (info.pois !== 2) fail('pontos do vão (colchão e hóspede) não registrados: ' + info.pois);
   const sector = await page.evaluate(() => SMU.world.currentSector?.id ?? SMU.world.sectorAt?.(41.2, -43)?.id ?? null);
   console.log('setor atual:', sector);
   // capturas (yaw 0 olha para o norte, -z): da fresta, de dentro e à noite
