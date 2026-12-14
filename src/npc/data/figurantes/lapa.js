@@ -158,4 +158,32 @@ export const rafa = falante({
     ofendido: { amigo: ['Pensei que a gente se entendia.'], neutro: ['Tá bom. Sem treta.'], desconfiado: ['Era esperado.'] },
   },
 });
-export const LAPA_FIGURANTES = [raimundo, lucia, tonico, rosangela, rafa, estudante, terno, sacola, entregador, turistaLapa, noite, pipoca, mingau];
+// 11.7a V5 (PROVISÓRIO): Padre Anselmo, velho, prega na escadaria de manhã ("o fim está próximo"). Quem para e conversa ouve outra coisa: a dúvida, o cansaço,
+// e, no domingo (dia 7, 14…), pão dividido da paróquia (docs/PLANO_11.7a.md D9). Sem caricatura: ele é sincero nas duas coisas.
+export const anselmo = falante({
+  id: 'anselmo', name: 'Padre Anselmo', gender: 'm', domingo: { item: 'pao', label: 'Aceitar um pão que ele divide' },
+  bio: 'Padre da paróquia há quase quarenta anos. Prega na escadaria porque acredita que o fim do mundo está perto, e conversa com quem para porque já não tem tanta certeza de nada, só de que gente cansada precisa de ouvido.',
+  look: { rig: 'procedural', skin: 0xd8b090, top: 0x1c1c22, extra: 0x1c1c22, legs: 0x1c1c22, hair: 0xd8d4cc, height: 1.68, hairStyle: 'curto', sleeve: 'longa', collar: true, shoe: 0x1a1a1a, stoop: 0.14,
+    body: { shoulder: 0.94, chest: 1.0, waist: 1.02, hip: 1.0 } },
+  agenda: dia('saidaO', [
+    { from: 6.5, to: 10.5, spot: 'patamar', act: 'pregando na escadaria' },
+    { from: 16, to: 18, spot: 'topoL', act: 'olhando a cidade, cansado' },
+  ]),
+  lines: {
+    greet: { amigo: ['Ah, é você. Senta, se quiser. Hoje eu não pregaria nem pra mim.', 'Que bom que parou. De manhã falo pro vento; o senhor me escuta.'],
+      neutro: ['“O fim está próximo, meus filhos…” Ah. Bom dia. Pode falar comigo, não precisa ficar com medo do sermão.', 'Bom dia. Eu só estou gritando um pouco; é costume.'],
+      desconfiado: ['Deus te abençoe.', 'Paz.'] },
+    horario: [{ from: 6.5, to: 10.5, text: '“O fim está próximo!” Hm, desculpa, é força do hábito. Bom dia.' }, { from: 16, to: 18, text: 'À tarde eu desço a escadaria devagar. Minhas pernas pregam menos que eu.' }],
+    chuva: ['Com chuva o povo some da escadaria. Eu prego mais baixo e rezo mais por eles.'],
+    respCumprimento: { amigo: ['Que Deus te guarde, meu filho. E se Ele estiver ocupado, eu guardo.'], neutro: ['Bom dia. Deus abençoe.'], desconfiado: ['Hum. Paz.'] },
+    dicas: ['Eu anuncio o fim do mundo há trinta anos. Às vezes duvido do tamanho do meu aviso. Mas ver gente sozinha eu garanto que não é mentira.',
+      'Toda semana sobra pão na paróquia. Domingo eu divido na escadaria, sem pergunta e sem sermão. Ninguém precisa merecer pão.',
+      'Rezar não paga conta, eu sei. Mas conversar com quem está cansado de tudo já resolveu mais coisa do que muito sermão meu.',
+      'Se você precisar de um lugar quieto, a igreja fica aberta de dia. Ninguém pede nada.'],
+    domingo: ['Hoje é domingo: dia de dividir o pão.', 'Domingo. Sobrou pão da paróquia, e eu ia jogar fora.'],
+    pegou: ['Come com calma. Se sobrar, guarda.', 'Fica com Deus. E volta, se quiser. Não é pelo pão.'],
+    ofendido: { amigo: ['Eu perdoo. Mas dói quando vem de quem a gente respeita.'], neutro: ['Que Deus te perdoe. Eu já perdoei.'], desconfiado: ['Paz.'] },
+  },
+});
+
+export const LAPA_FIGURANTES = [raimundo, lucia, tonico, rosangela, rafa, anselmo, estudante, terno, sacola, entregador, turistaLapa, noite, pipoca, mingau];

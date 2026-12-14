@@ -1,4 +1,4 @@
-import { hourOf } from '../core/clock.js';
+import { hourOf, dayOf } from '../core/clock.js';
 import { remember, trustOf, band, recentMemory, oncePerDay, doneToday } from './relationship.js';
 import { ITEMS } from '../inventory/items.js';
 import { SHOPS } from '../economy/config.js';
@@ -43,11 +43,20 @@ function ofertas(ctx) {
   return o;
 }
 
+/** Domingo = dia 7, 14… (o jogo não mostra calendário). O padre (V5) divide um pão por domingo com quem não o evita. */
+const domingo = (now) => dayOf(now) % 7 === 0;
+function partilha(ctx) {
+  const d = ctx.profile.domingo;
+  if (!d || !domingo(ctx.now) || moodOf(ctx) === 'desconfiado') return null;
+  return { id: 'partilha', label: d.label, disabled: ctx.npc.rel.flags.partilhaDia === dayOf(ctx.now) || room(ctx.state.inventory, d.item) < 1 };
+}
+
 function options(ctx) {
   const { npc, now } = ctx, o = [];
   if (!doneToday(npc.rel, 'cump', now)) o.push({ id: 'cumprimentar', label: 'Cumprimentar' });
   o.push({ id: 'perguntar', label: 'Perguntar sobre o lugar' });
   if (SHOPS[ctx.profile.id] && moodOf(ctx) !== 'desconfiado') o.push({ id: 'comprar', label: ctx.profile.shopLabel || 'Comprar' });   // 11.7a: ambulante vende (Lúcia)
+  const pt = partilha(ctx); if (pt) o.push(pt);
   o.push({ id: 'grosso', label: 'Ser grosso' });
   o.push({ id: 'tchau', label: 'Tchau' });
   return o;
@@ -60,6 +69,7 @@ export function openFigurante(ctx) {
   if (mem === 'ofensa') line = pick(npc, L.lembraOfensa);
   else if (mem === 'ajuda') line = pick(npc, L.lembraAjuda);
   else line = contextual(ctx) || pick(npc, L.greet[moodOf(ctx)]);
+  if (partilha(ctx) && L.domingo) line += ' ' + pick(npc, L.domingo);
   const r = remark(ctx);
   if (r) line += ' ' + r;
   return { line, note: npc.slot?.act ? `${profile.name} está ${npc.slot.act}.` : '', mood: moodOf(ctx), options: options(ctx) };
@@ -93,6 +103,13 @@ export function chooseFigurante(ctx, id) {
     if (id === 'baseado') rel.flags.baseadoNoite = noiteDe(now); else rel.flags.primeira = 1;
     addItem(ctx.state.inventory, item, 1);
     return { ...next(pick(npc, id === 'baseado' ? L.baseado : L.primeira)), hud: `Recebeu: ${item === 'baseado' ? 'baseado' : 'papelote'}.` };
+  }
+  if (id === 'partilha') {   // 11.7a V5: um pão por domingo, sem pergunta e sem troca
+    const d = profile.domingo;
+    if (!d || !domingo(now) || rel.flags.partilhaDia === dayOf(now)) return next('Por hoje foi o que deu.');
+    if (room(ctx.state.inventory, d.item) < 1) return next('Tua mochila tá cheia.');
+    rel.flags.partilhaDia = dayOf(now); addItem(ctx.state.inventory, d.item, 1);
+    return { ...next(pick(npc, L.pegou)), hud: `Recebeu: ${ITEMS[d.item].name.toLowerCase()}.` };
   }
   if (id.startsWith('compra:')) {
     const r = buy(profile.id, ctx.state, rel.flags, +id.slice(7));
