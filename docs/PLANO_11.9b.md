@@ -1,6 +1,6 @@
 # Plano 11.9b: fase B dos personagens (os outros 5 NPCs com corpo procedural)
 
-Situação: **aprovado pelo usuário (as 7 decisões, 13/12/2026; inclui a aprovação do piloto).** B1 feito (0eaeb39); B2 feito (d619d91, portão 1 aprovado); B3 feito (50b6f70), aguardando o portão visual 2.
+Situação: **aprovado pelo usuário (as 7 decisões, 13/12/2026; inclui a aprovação do piloto).** B1 feito (0eaeb39); B2 feito (d619d91, portão 1 aprovado); B3 feito (50b6f70); B4/B5 feitos (12c2a13). Aguardando o usuário jogar a fase B e decidir a cadeira do Tião.
 Pré-requisito: **o usuário aprovar o piloto do Seu Jorge (11.9a)**. Sem esse "sim", nada daqui começa.
 Base: `docs/PLANO_11.9a.md` (piloto), protocolo v1.1 (`docs/etapa11_personagens/`, fases B e C), `docs/ARQUITETURA_PERSONAGENS.md`,
 retratos de diálogo (`assets/portraits/`, recortados da prancha; folha em `docs/plano_11.9b/retratos.jpg`), código atual.

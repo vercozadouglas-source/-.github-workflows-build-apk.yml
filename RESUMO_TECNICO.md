@@ -37,6 +37,7 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 | 11.5 Dinheiro e ferro-velho | 24cc6f0 | sim | unidade + farming + e2e `economia` (emulação) | não | doc de economia aprovado 13/12/2026 (4 decisões) | **implementada** |
 | 11.10 Reaparecimento por zona | f38fb92 | sim | unidade (8) + e2e `respawn` (emulação) | não | decisão 3 do doc de economia | **implementada** |
 | 11.9a Piloto de personagem (Seu Jorge) P1-P5 | 7a9711c, 88a7a2e, e21da71, 61028e2 | sim | unidade (120) + e2e `npccount`, `animacao`, `personagem` + regressão 32/32 + FPS (emulação) | não | plano `docs/PLANO_11.9a.md` aprovado (6 decisões); portão visual do P2 aprovado em 13/12/2026 | **piloto implementado (P1-P5)**; aguarda o usuário jogar e aprovar antes da fase B (outros 5 NPCs) |
+| 11.9b Fase B: os 6 NPCs com corpo procedural | 0eaeb39 … 12c2a13 | sim | unidade (132) + e2e `animacao`, `personagem`, `npccount` + regressão 32/32 + FPS (emulação) | não | plano `docs/PLANO_11.9b.md` aprovado (7 decisões); portão 1 aprovado; portão 2 visto por capturas | **implementada**; aguarda o usuário jogar |
 | 11.6-11.9 (resto) | — | não | — | — | planejados (`docs/AUDITORIA_11.0.md`) |
 
 ### Etapa 10 (10.1-10.4): situação real
@@ -567,6 +568,24 @@ headless com GPU por software (não substitui celular) · **validado no celular*
 - Regressão completa **32/32** (0 falhas, 0 pulados; `npm test` 132/132), commit 50b6f70.
 - **Limite conhecido:** a varanda do Tião não tem cadeira; às 18h ele senta no chão da varanda. Uma cadeira (peça nova no mundo) resolveria; não feito sem decisão.
 
+## Etapa 11.9b B4/B5: carga com os 6 corpos, viagens, save e FPS final (feito, em emulação)
+- **Save e continuar em Santa Teresa** (e2e `personagem`): o Seu Tião sentado no banco volta sentado no banco, com o mesmo ângulo de coxa (1,34 rad). O Damião salvo no **meio da rota** (a 13 m do banco, destino já gravado) retoma o caminho e chega ao banco depois de continuar. O teste falha sem a correção do `rebind()` (Damião parado a 13 m do destino), então ele prova a correção, não só o corpo.
+- Ida e volta Lapa ⇄ Santa Teresa ×4 com 3 corpos por região: sem vazamento (cena, geometrias e texturas iguais a cada volta). Custo do `update` dos corpos: 0,0005 a 0,0011 ms por chamada (só CPU).
+- **Contagens, 6 NPCs, mesma cena (3 NPCs em fila a 4 m da câmera), caixas × procedural:**
+
+| | Lapa caixas | Lapa corpo novo | Santa Teresa caixas | Santa Teresa corpo novo |
+|---|---|---|---|---|
+| malhas de NPC | 27 | 4 | 27 | 3 |
+| triângulos de NPC | 528 | 4.366 | 504 | 4.208 |
+| draw calls (cena) | 110 | 93 | 79 | 64 |
+| triângulos da cena | 10.934 | 14.916 | 7.946 | 11.758 |
+
+- **FPS (portão final da fase B; emulação SwiftShader, 860x400, qualidade média, 3 rodadas alternadas):** 60,1 a 60,2 fps nos quatro casos, fixo e girando. O FPS trava em 60 (vsync) e não mostra diferença. Para ter um sinal mais sensível medi também o **tempo de um quadro sem vsync** (40 renders seguidos, cada um terminado por leitura de 1 pixel): **Lapa 11,8 → 12,7 ms (+0,9 ms, +8%)**; **Santa Teresa 14,8 → 15,9 ms (+1,1 ms, +7%)**. Esse tempo é de um renderizador de **software** (CPU), então inclui a pele dos vértices na CPU; **não é o custo numa GPU de celular, que continua NÃO medido** (precisa do APK, só se o usuário pedir). Pior quadro isolado 16,8 a 27,8 ms: ruído de vsync (um quadro de 33 ms por rodada).
+- Uma 1ª versão da medida sem vsync dava 0,1 ms por quadro: `gl.finish()` não esperava o rasterizador no ANGLE/SwiftShader. Trocado por leitura de 1 pixel (`fps-fase-b.cjs`); o 0,1 ms foi descartado.
+- Regressão completa **32/32** (0 falhas, 0 pulados; `npm test` 132/132), commit 12c2a13.
+- **Estado da fase B:** implementada e testada em emulação; **portões visuais 1 (Cida, Bia) e 2 (Damião, Tião, Neide) vistos pelo usuário só por capturas**; não jogada por ele ainda; **nenhuma medição em celular**. Pendente: o usuário jogar; decidir a cadeira na varanda do Tião; APK de marco só se pedir (protocolo v1.1 exige validação Android antes de aprovar a integração completa).
+- **Atenção para a 11.6 (mais gente na rua):** cada NPC procedural custa ~1.400 triângulos e 1 desenho; 20 pedestres a mais seriam ~28 mil triângulos, quase o dobro da cena inteira hoje. Não decidido; medir no aparelho antes (reduzir para ~500 triângulos ou compartilhar geometria por tipo de corpo).
+
 ## Etapa 11.10: reaparecimento por zona (decisão 3 do doc de economia)
 - `src/world/respawn.js` (puro, sem Three.js). Recicláveis e mangas têm 1-2 lugares alternativos no mesmo setor (26 dos 31 itens que voltam);
   ao serem pegos, voltam num deles (hash do id + hora, sem gastar o gerador do save: os outros sorteios não mudam).
@@ -824,7 +843,7 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 
 ## Próximos passos
 1. Usuário ver no jogo a 11.4, 11.5 e 11.10 (link do artifact) e jogar o piloto do Seu Jorge (11.9a).
-2. Depois, na ordem da auditoria: 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos). **Plano da 11.9a aprovado (6 decisões, 13/12/2026): `docs/PLANO_11.9a.md`**; P1-P5 feitos (abaixo); **aguardando o usuário jogar o piloto (Seu Jorge) e aprovar** antes da fase B (outros 5 NPCs). Plano da fase B em `docs/PLANO_11.9b.md`: **aprovado (7 decisões) em 13/12/2026**; B1, B2 (portão 1 aprovado) e B3 feitos; **aguardando o portão visual 2 (Santa Teresa)** antes do B4 (carga, viagens, FPS final). `rebind()` e balanço da fome resolvidos (ver Problemas conhecidos).
+2. Depois, na ordem da auditoria: 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos). **Plano da 11.9a aprovado (6 decisões, 13/12/2026): `docs/PLANO_11.9a.md`**; P1-P5 feitos (abaixo); **aguardando o usuário jogar o piloto (Seu Jorge) e aprovar** antes da fase B (outros 5 NPCs). Plano da fase B em `docs/PLANO_11.9b.md`: **aprovado (7 decisões) em 13/12/2026**; **B1-B5 feitos** (portão 1 aprovado; B3 enviado); **aguardando o usuário jogar a fase B** (portão 2 por capturas) e decidir a cadeira do Tião. `rebind()` e balanço da fome resolvidos (ver Problemas conhecidos).
 3. **Validação no celular (pendente, depende do usuário pedir o APK)**: gerar APK novo (workflow manual) com o código atual e jogar o roteiro:
    Etapa 10 (Santa Teresa, pochete A e B, atividades, Méier, viagens, salvar/continuar) e Etapa 11 (luz do dia à noite, Lua, postes,
    relógio fora, nuvens, chuva com aviso e abrigo, gotas e opção de desligar, pássaros/avião). Registrar FPS por qualidade, calor e bateria
