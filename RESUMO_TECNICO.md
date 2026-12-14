@@ -843,7 +843,8 @@ O critério da etapa 2 (desempenho do Three.js no celular) está atendido; a sta
 
 ## Próximos passos
 1. Usuário ver no jogo a 11.4, 11.5 e 11.10 (link do artifact) e jogar o piloto do Seu Jorge (11.9a).
-2. Depois, na ordem da auditoria: 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos). **Plano da 11.9a aprovado (6 decisões, 13/12/2026): `docs/PLANO_11.9a.md`**; P1-P5 feitos (abaixo); **aguardando o usuário jogar o piloto (Seu Jorge) e aprovar** antes da fase B (outros 5 NPCs). Plano da fase B em `docs/PLANO_11.9b.md`: **aprovado (7 decisões) em 13/12/2026**; **B1-B5 feitos** (portão 1 aprovado; B3 enviado); **aguardando o usuário jogar a fase B** (portão 2 por capturas) e decidir a cadeira do Tião. `rebind()` e balanço da fome resolvidos (ver Problemas conhecidos).
+2. Depois, na ordem da auditoria: 11.9a (piloto de personagem, alternativa A) → 11.6 → 11.7/11.8 (só documentos). **Plano da 11.9a aprovado (6 decisões, 13/12/2026): `docs/PLANO_11.9a.md`**; P1-P5 feitos (abaixo); **aguardando o usuário jogar o piloto (Seu Jorge) e aprovar** antes da fase B (outros 5 NPCs). Plano da fase B em `docs/PLANO_11.9b.md`: **aprovado (7 decisões) em 13/12/2026**; **B1-B5 feitos** (portão 1 aprovado; B3 enviado); cadeira do Tião feita (14/12/2026). `rebind()` e balanço da fome resolvidos (ver Problemas conhecidos). Usuário seguiu para a 11.6 sem marco de APK.
+   **11.6 População: plano em `docs/PLANO_11.6.md` (8 decisões, ~11,5 h), aguardando aprovação.** Nenhum código da 11.6 antes disso.
 3. **Validação no celular (pendente, depende do usuário pedir o APK)**: gerar APK novo (workflow manual) com o código atual e jogar o roteiro:
    Etapa 10 (Santa Teresa, pochete A e B, atividades, Méier, viagens, salvar/continuar) e Etapa 11 (luz do dia à noite, Lua, postes,
    relógio fora, nuvens, chuva com aviso e abrigo, gotas e opção de desligar, pássaros/avião). Registrar FPS por qualidade, calor e bateria
