@@ -336,7 +336,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Ganchos de depuração (inspeção no console / testes automatizados)
-window.SMU = { setRig: setRigOverride, player, actions, renderer, settings, perf, setQuality, game, audio, save, useRegion,
+window.SMU = { setRig: setRigOverride, player, camera, actions, renderer, settings, perf, setQuality, game, audio, save, useRegion,
   setCover: (v) => { coverOverride = v; }, setRain: (v) => { rainOverride = v; },
   setPrecip: (p) => { precipOverride = p; if (world) world.lastLightMin = null; }, get cover() { return coverAt(playing ? game.state.time : MENU_TIME); },
   get world() { return world; }, get colliders() { return world.colliders; }, get sectorMgr() { return sectorMgr; }, get playing() { return playing; } };

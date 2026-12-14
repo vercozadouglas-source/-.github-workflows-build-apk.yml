@@ -5,6 +5,7 @@ import { remember, trustOf, band, recentMemory, oncePerDay, doneToday } from './
 import { offersFor, canTrade, doTrade, describe } from '../economy/trade.js';
 import { SHOPS } from '../economy/config.js';
 import { shopOffers, buy, fmtMoney, moneyOf } from '../economy/money.js';
+import { cheiraMaconha, dependencia } from '../needs/substances.js';
 
 // Conversa por templates condicionais (sem geração online).
 // ctx = { npc (estado do NPC: rel, slot), profile, state (jogador), now, hooks? }
@@ -77,6 +78,9 @@ export function openConversation(ctx) {
     line = mem === 'ofensa' ? pick(npc, L.lembraOfensa) : mem === 'ajuda' ? pick(npc, L.lembraAjuda) : pick(npc, L.greet[mood(ctx)]);
     const r = playerRemark(ctx);
     if (r) line += ' ' + r;
+    // 11.7a V4: reações sem sermão. Cheiro de maconha na barraca; amiga que oferece o CAPS AD a quem está dependente de cocaína.
+    if (L.cheiro?.length && cheiraMaconha(ctx.state) && oncePerDay(npc.rel, 'cheiro', now)) line = pick(npc, L.cheiro) + ' ' + line;
+    if (L.caps?.length && mood(ctx) === 'amigo' && dependencia(ctx.state, 'cocaina') > 40 && oncePerDay(npc.rel, 'caps', now)) line = pick(npc, L.caps);
   }
   return { line, note: npc.slot?.act ? `${profile.name} está ${npc.slot.act}.` : '', mood: mood(ctx), options: baseOptions(ctx) };
 }

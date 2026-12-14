@@ -25,6 +25,8 @@ export default {
     desconfiado: { item: null, text: 'Desculpa. Não dá.' },
   },
   lines: {
+    // 11.7a V4: amiga que vê a dependência da cocaína pesar fala do CAPS AD (serviço público, de graça). Sem sermão.
+    caps: ['Posso falar uma coisa sem você ficar bravo? Eu vi o que o pó fez com um primo meu. Tem o CAPS AD, aqui perto do centro: é de graça, ninguém te julga, e eu vou contigo, se quiser.'],
     greet: {
       amigo: ['Ei! Achei que você não vinha hoje.', 'Olha você aí! Senta, me conta do teu dia.'],
       neutro: ['Oi. Quer ver um truque? Brincadeira… ou não.', 'Oi! Tudo bem?'],

@@ -15,7 +15,8 @@ export const BUYER = {
 export const SHOPS = {
   cida:  [{ item: 'pao', price: 100, perDay: 4 }, { item: 'cafe', price: 150, perDay: 2 }],
   neide: [{ item: 'manga', price: 150, perDay: 4 }],
-  lucia: [{ item: 'cigarro', price: 100, perDay: 3 }],   // 11.7a: cigarro avulso, a R$ 1,00, até 3 por dia
+  lucia: [{ item: 'cigarro', price: 100, perDay: 3 }],
+  rafa:  [{ item: 'papelote', price: 2000, perDay: 2 }],   // 11.7a V4: caro de propósito (um dia de catação paga ~R$ 3 de pão)   // 11.7a: cigarro avulso, a R$ 1,00, até 3 por dia
 };
 
 /** Quantas vezes por dia cada troca item-por-item acontece (estoque da pessoa). Sem valor: 1. */

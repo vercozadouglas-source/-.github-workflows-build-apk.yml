@@ -34,7 +34,7 @@ export const MESSAGES = {
   saude:   { aviso: 'Sua saúde está caindo', critico: 'Sua saúde está muito baixa' },
 };
 
-export const CAUSE_TEXT = { sede: 'falta de água', fome: 'falta de comida', exaustao: 'exaustão', cigarro: 'cigarro' };
+export const CAUSE_TEXT = { sede: 'falta de água', fome: 'falta de comida', exaustao: 'exaustão', cigarro: 'cigarro', maconha: 'maconha', cocaina: 'cocaína' };
 
 // 11.7a V3: substâncias. Plano em docs/PLANO_11.7a.md (D5 e D7). Todo efeito custa mais do que dá; nada é necessário para progredir.
 export const SUBST = {
@@ -44,5 +44,23 @@ export const SUBST = {
     depDecayPerDay: 10,      // e que cai por dia sem fumar (de 30 a 0 em 3 dias)
     fomeHours: 1, fomeMult: 0.6,   // por 1 h a fome cai mais devagar
     fissuraDep: 30, fissuraHours: 8, fissuraEnergyMult: 1.15,   // com dependência > 30, 8 h sem fumar dá fissura: cansa mais
+  },
+  // V4. Maconha: onda curta e larica depois; sem dependência modelada (sem impacto real no mundo). Cocaína: onda muito curta, queda longa e cara.
+  maconha: {
+    ondaH: 2, speedMult: 0.9,          // 2 h andando 10% mais devagar, com a tela quente
+    sleepBonus: 2,                     // dormir durante a onda rende +2 de energia por hora
+    laricaH: 3, laricaFomeMult: 1.8,   // depois, 3 h de fome caindo 80% mais rápido
+    cheiraH: 3,                        // por 3 h quem chega perto percebe o cheiro (Dona Cida comenta)
+  },
+  cocaina: {
+    ondaH: 40 / 60, energia: 35,       // +35 de energia na hora; 40 min sem fome, corre mesmo exausto, visão aberta
+    fomeMult: 0, fov: 5,
+    quedaH: 4, quedaFomeMult: 1.5, quedaEnergia: 40, quedaSaude: 4,   // depois, 4 h de queda: −40 de energia e −4 de saúde ao todo
+    dep: 25, depDecayPerDay: 8,        // dependência: +25 por uso, cai devagar
+    fissuraDep: 40, fissuraFromH: 6, fissuraUntilH: 24, fissuraEnergyMult: 1.3,   // com dependência > 40: de 6 h a 24 h sem usar, cansa mais
+    riscoH: 2, riscoSaude: 15,         // segunda dose em menos de 2 h: −15 de saúde ("coração disparado"), com aviso antes
+    desmaioH: 4, desmaioDoses: 2,      // terceira dose em 4 h: desmaio (causa "cocaína")
+    alteradoH: 6,                      // por 6 h a pessoa está "alterada": a Kelly não deixa entrar no vão
+    confirmaMin: 20,                   // o aviso vale por 20 min de jogo: usar de novo nesse prazo confirma
   },
 };

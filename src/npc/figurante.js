@@ -3,6 +3,7 @@ import { remember, trustOf, band, recentMemory, oncePerDay, doneToday } from './
 import { ITEMS } from '../inventory/items.js';
 import { SHOPS } from '../economy/config.js';
 import { shopOffers, buy, fmtMoney, moneyOf } from '../economy/money.js';
+import { addItem, room } from '../inventory/inventory.js';
 
 // Conversa curta de figurante (11.6, decisão D4). Mesmo `rel`, mesma memória e mesmo painel dos personagens; só o menu é menor.
 // Sem retrato, sem troca, sem missão, sem ajuda em item. Falas por template local, escolhidas por papel, hora, chuva,
@@ -32,11 +33,21 @@ function contextual(ctx) {
   return slot?.text || '';
 }
 
+const noiteDe = (t) => Math.floor((t - 720) / 1440);   // a "noite k" vai das 12h do dia k às 12h do dia seguinte
+/** Ofertas de graça de quem tem `oferece` (Rafa, V4): um baseado por noite e a primeira dose uma única vez. */
+function ofertas(ctx) {
+  if (!ctx.profile.oferece) return [];
+  const { npc, now, state } = ctx, o = [], cheia = room(state.inventory, 'baseado') < 1;
+  o.push({ id: 'baseado', label: 'Aceitar um baseado (de graça, um por noite)', disabled: npc.rel.flags.baseadoNoite === noiteDe(now) || cheia });
+  if (!npc.rel.flags.primeira) o.push({ id: 'primeira', label: 'Aceitar a primeira dose, que ele diz que é por conta dele', disabled: room(state.inventory, 'papelote') < 1 });
+  return o;
+}
+
 function options(ctx) {
   const { npc, now } = ctx, o = [];
   if (!doneToday(npc.rel, 'cump', now)) o.push({ id: 'cumprimentar', label: 'Cumprimentar' });
   o.push({ id: 'perguntar', label: 'Perguntar sobre o lugar' });
-  if (SHOPS[ctx.profile.id] && moodOf(ctx) !== 'desconfiado') o.push({ id: 'comprar', label: 'Comprar' });   // 11.7a: ambulante vende (Lúcia)
+  if (SHOPS[ctx.profile.id] && moodOf(ctx) !== 'desconfiado') o.push({ id: 'comprar', label: ctx.profile.shopLabel || 'Comprar' });   // 11.7a: ambulante vende (Lúcia)
   o.push({ id: 'grosso', label: 'Ser grosso' });
   o.push({ id: 'tchau', label: 'Tchau' });
   return o;
@@ -74,7 +85,14 @@ export function chooseFigurante(ctx, id) {
   if (id === 'comprar') {   // mesma loja dos personagens (src/economy/money.js), com limite por dia
     const offers = shopOffers(profile.id, ctx.state, rel.flags);
     return { line: L.vende || 'O que vai ser?', note: `Você tem ${fmtMoney(moneyOf(ctx.state))}.`, mood: moodOf(ctx),
-      options: [...offers.map((q) => ({ id: 'compra:' + q.i, label: `${ITEMS[q.item].name}: ${fmtMoney(q.price)}${q.why ? ` (${q.why.toLowerCase()})` : ''}`, disabled: !!q.why })), { id: 'voltar', label: 'Voltar' }] };
+      options: [...offers.map((q) => ({ id: 'compra:' + q.i, label: `${ITEMS[q.item].name}: ${fmtMoney(q.price)}${q.why ? ` (${q.why.toLowerCase()})` : ''}`, disabled: !!q.why })), ...ofertas(ctx), { id: 'voltar', label: 'Voltar' }] };
+  }
+  if (id === 'baseado' || id === 'primeira') {   // 11.7a V4: o que ele oferece de graça. Nunca insiste: só aparece aqui, depois de perguntar.
+    const item = id === 'baseado' ? 'baseado' : 'papelote';
+    if (room(ctx.state.inventory, item) < 1) return next('Tua mochila tá cheia.');
+    if (id === 'baseado') rel.flags.baseadoNoite = noiteDe(now); else rel.flags.primeira = 1;
+    addItem(ctx.state.inventory, item, 1);
+    return { ...next(pick(npc, id === 'baseado' ? L.baseado : L.primeira)), hud: `Recebeu: ${item === 'baseado' ? 'baseado' : 'papelote'}.` };
   }
   if (id.startsWith('compra:')) {
     const r = buy(profile.id, ctx.state, rel.flags, +id.slice(7));

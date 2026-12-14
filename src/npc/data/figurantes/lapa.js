@@ -134,4 +134,28 @@ export const mingau = animal({
   ],
 });
 
-export const LAPA_FIGURANTES = [raimundo, lucia, tonico, rosangela, estudante, terno, sacola, entregador, turistaLapa, noite, pipoca, mingau];
+// 11.7a V4 (PROVISÓRIO): Rafa, da vida noturna da Lapa. Não é morador de rua: é de onde vêm as substâncias (docs/PLANO_11.7a.md D6).
+// Nunca oferece sozinho: só depois que o jogador pergunta se ele tem alguma coisa. Baseado de graça (um por noite); a primeira dose é por conta dele; depois R$ 20.
+export const rafa = falante({
+  id: 'rafa', name: 'Rafa', gender: 'm', shopLabel: 'Perguntar se ele tem alguma coisa', oferece: true,
+  bio: 'Trabalha em bar da Lapa e vive da noite desde os dezoito. Conhece todo mundo, gosta de conversar e não julga ninguém. Sabe bem o preço do que vende e avisa.',
+  look: { rig: 'procedural', skin: 0xc89a70, top: 0x2a2438, extra: 0x2a2438, legs: 0x1a1a22, hair: 0x1e1612, height: 1.76, hairStyle: 'curto', sleeve: 'curta', collar: false, bag: 'tiracolo', bagColor: 0x4a2a2a, strapColor: 0x2a2a2a,
+    body: { shoulder: 1.0, chest: 0.98, waist: 0.94, hip: 0.98 }, shoe: 0xe8e0d0 },
+  agenda: [
+    { from: 3, to: 22, spot: 'saidaO', hidden: true, act: 'em casa' },
+    { from: 22, to: 3, spots: ['ruaC', 'sinal'], every: 45, pose: 'em_pe', act: 'na noite da Lapa' },
+  ],
+  lines: {
+    greet: { amigo: ['Fala, meu camarada! A noite tá boa hoje.', 'Opa! Chega, chega.'], neutro: ['E aí. Noite calma, né?', 'Fala.'], desconfiado: ['Tô na minha.', 'Hum.'] },
+    horario: [{ from: 22, to: 24, text: 'Começou agora. A Lapa só acorda depois das dez.' }, { from: 0, to: 3, text: 'De madrugada a Lapa é outra: quem sobra é quem não tem pressa.' }],
+    chuva: ['Chuva espanta a freguesia. Fico mais quieto.'],
+    respCumprimento: { amigo: ['Boa, meu irmão. Fica de olho: a noite é comprida.'], neutro: ['Boa noite.'], desconfiado: ['Hum. Boa.'] },
+    dicas: ['De madrugada, anda onde tem luz e gente. Beco escuro, nem pensar.', 'Quem usa pó sem saber o que tá fazendo se arrebenta. Se for usar, nunca duas vezes seguidas.', 'Eu não empurro nada pra ninguém. Quem quer, pergunta. Quem não quer, tá tudo certo também.', 'Tem muita gente sozinha na noite. Um café quente vale mais que qualquer outra coisa.'],
+    vende: 'Tenho uns baseados pra dividir, de graça. E tem pó, mas olha: eu não aconselho, e ninguém precisa. A primeira é por minha conta; depois, vinte. Pensa bem.',
+    vendeu: 'Tá aí. Guarda direito e vai com calma. Uma de cada vez, sempre.',
+    baseado: ['Toma. Divide com calma, e depois bate a fome.', 'Pega esse. Um por noite, que eu não sou pai de ninguém, mas tem limite.'],
+    primeira: ['A primeira é por minha conta. Depois custa vinte, e vicia rápido, ouvi? Se bater a vontade, fala comigo, mas antes vai no CAPS.'],
+    ofendido: { amigo: ['Pensei que a gente se entendia.'], neutro: ['Tá bom. Sem treta.'], desconfiado: ['Era esperado.'] },
+  },
+});
+export const LAPA_FIGURANTES = [raimundo, lucia, tonico, rosangela, rafa, estudante, terno, sacola, entregador, turistaLapa, noite, pipoca, mingau];

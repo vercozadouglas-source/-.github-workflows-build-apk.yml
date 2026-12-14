@@ -26,6 +26,13 @@ html, body {
 }
 body.moving #stick-hint { display: none; }
 
+/* 11.7a V4: tom de tela das substâncias (vinheta; camada barata, sem pós-processamento 3D). Desligada fora das ondas. */
+#efeito { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
+#efeito.on { opacity: 1; }
+#efeito.t-maconha { background: radial-gradient(ellipse at center, rgba(255,190,90,.10) 35%, rgba(140,70,10,.42) 100%); }
+#efeito.t-coca { background: radial-gradient(ellipse at center, rgba(225,240,255,.10) 45%, rgba(190,225,255,.34) 100%); }
+#efeito.t-queda { background: radial-gradient(ellipse at center, rgba(10,20,40,.18) 30%, rgba(4,8,26,.62) 100%); }
+
 /* Nome do lugar */
 #place {
   position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%);

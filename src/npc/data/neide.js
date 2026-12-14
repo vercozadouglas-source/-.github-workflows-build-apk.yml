@@ -32,6 +32,7 @@ export default {
     desconfiado: { item: null, text: 'Hoje não, querido.' },
   },
   lines: {
+    caps: ['Meu filho, eu te vejo chegando mais magro, mais agitado. Se for o pó, tem o CAPS AD, de graça, atendem sem perguntar demais. Eu já levei uma sobrinha. Pensa nisso, por mim.'],
     greet: {
       amigo: ['Olha meu freguês preferido! Que não compra nada, mas é o preferido.', 'Chegou! Me ajuda a espantar essa mosca aqui.'],
       neutro: ['Bom dia! Manga, banana, aipim… vai querer alguma coisa?', 'Fala, querido. Tô na correria.'],

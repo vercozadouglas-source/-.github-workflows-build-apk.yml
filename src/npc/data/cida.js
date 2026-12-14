@@ -27,6 +27,8 @@ export default {
     desconfiado: { item: null, text: 'Depois do jeito que você me tratou? Hoje não.' },
   },
   lines: {
+    // 11.7a V4: quem aparece com cheiro de maconha ouve isso (só fala; não muda a confiança)
+    cheiro: ['Que cheiro é esse em você, meu filho? Não me leva a mal: aqui na barraca, não. Lava o rosto e volta.', 'Hum. Eu conheço esse cheiro. Respeito, mas aqui não, tá? Tem criança que passa.'],
     greet: {
       amigo: ['Olha quem apareceu! Senta um pouco, que o café tá quente.', 'Bom te ver, meu bem. Tá se cuidando?'],
       neutro: ['Bom dia. Café, pão… ou só passando?', 'Pois não?'],

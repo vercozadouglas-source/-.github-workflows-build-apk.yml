@@ -1,5 +1,5 @@
 import { ITEMS, lower } from './items.js';
-import { fumar } from '../needs/substances.js';
+import { preUso, aplicarUso } from '../needs/substances.js';
 
 // Inventário por espaços (slots); itens iguais empilham até `stack`.
 export function count(inv, id) {
@@ -51,6 +51,8 @@ export function useItem(state, id) {
   const def = ITEMS[id];
   if (!def?.use) return { ok: false, text: `${def?.name || id} não se usa assim.` };
   if (count(state.inventory, id) < 1) return { ok: false, text: 'Você não tem isso.' };
+  const aviso = preUso(state, id);   // 11.7a: dose perigosa pede para usar de novo, de propósito
+  if (aviso) return { ok: false, text: aviso };
   removeItem(state.inventory, id, 1);
   const parts = [];
   for (const [k, v] of Object.entries(def.use)) {
@@ -58,8 +60,8 @@ export function useItem(state, id) {
     parts.push(`${LABEL[k]} ${v > 0 ? '+' : '−'}${Math.abs(v)}`);
   }
   if (def.becomes) addItem(state.inventory, def.becomes, 1);
-  const extra = id === 'cigarro' ? ' ' + fumar(state) : '';   // 11.7a: saúde, dependência e fome mais lenta
-  return { ok: true, text: `${def.verb === 'Comer' ? 'Comeu' : def.verb === 'Beber' ? 'Bebeu' : def.verb === 'Fumar' ? 'Fumou' : 'Usou'}: ${lower(id)} (${parts.join(', ')}).${extra}` };
+  const extra = ['cigarro', 'baseado', 'papelote'].includes(id) ? ' ' + aplicarUso(state, id) : '';   // 11.7a: saúde, dependência, ondas
+  return { ok: true, text: `${def.verb === 'Comer' ? 'Comeu' : def.verb === 'Beber' ? 'Bebeu' : def.verb === 'Fumar' ? 'Fumou' : def.verb === 'Cheirar' ? 'Cheirou' : 'Usou'}: ${lower(id)}${parts.length ? ` (${parts.join(', ')})` : ''}.${extra}` };
 }
 
 export function discardItem(state, id) {

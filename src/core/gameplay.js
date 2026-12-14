@@ -3,7 +3,7 @@ import { createSurvival, faint, travel } from './survival.js';
 import { movementLimits } from '../needs/needs.js';
 import { sleep, sleepPlace, PLACE_TEXT } from '../needs/rest.js';
 import { useItem, discardItem } from '../inventory/inventory.js';
-import { avisoFissura } from '../needs/substances.js';
+import { avisoFissura, visual } from '../needs/substances.js';
 import { craft } from '../crafting/recipes.js';
 import { createInteractables, findTarget, actionLabel, perform } from '../interaction/interaction.js';
 import { createPickupMeshes } from '../world/pickups.js';
@@ -41,6 +41,7 @@ export function createGameplay({ $, player, actions, camera, sfx = () => {}, ext
   const state = createState();
   const survival = createSurvival(state);
   let world = null, interactables = [], pickups = { sync() {}, dispose() {} }, sim = NO_SIM, npcView = null;
+  const efeito = $('efeito'); let tint = '';
   const hud = createHud({ needs: $('needs'), msg: $('msg'), action: $('action'), objective: $('objective') });
   const dialog = createDialog($('dialog'));
   let busy = false, target = null, pickupTimer = 0;
@@ -242,6 +243,10 @@ export function createGameplay({ $, player, actions, camera, sfx = () => {}, ext
       }
     },
     update(dt, now) {
+      // 11.7a V4: tom de tela e campo de visão das substâncias
+      const vis = visual(state);
+      if (vis.tint !== tint) { tint = vis.tint; efeito.className = tint ? 'on t-' + tint : ''; }
+      const fov = 70 + vis.fov; if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
       if (!paused()) {
         const running = actions.run && player.speed > 2.4;
         const covered = isCovered(world?.covers, player.pos);

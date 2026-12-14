@@ -1,5 +1,6 @@
 import { count, removeItem } from '../inventory/inventory.js';
 import { hourOf } from '../core/clock.js';
+import { alterado } from '../needs/substances.js';
 import { remember, trustOf, band } from '../npc/relationship.js';
 import kelly from '../npc/data/kelly.js';
 
@@ -8,7 +9,7 @@ import kelly from '../npc/data/kelly.js';
 //  - Confiança neutra: um cigarro pelo teto. Amiga: de graça. Desconfiada: não.
 //  - Pode dormir ali das 21h às 4h, quando ela está fora. Ronda no ponto dela na mesma noite (`rel.flags.rondou`) = hoje não.
 //  - Quem acorda: ninguém (abrigo coberto). O que acontece entre os dois fica fora da tela; o texto mostra só o frio, o café e a conversa.
-//  - Substância na V4: chegar alterado de cocaína também derruba a licença da noite (gancho `chegouAlterado` ainda não existe).
+//  - V4: chegar alterado (cocaína nas últimas 6 h) derruba a licença e nega o pedido: "assim não, hoje não".
 
 export const VAO = 'vao-kelly';
 const CIGARRO = 1;
@@ -52,6 +53,7 @@ export default {
     if (!id.startsWith('m:vao:')) return null;
     const { state, npc, now } = ctx, st = m(state), b = bandOf(state), what = id.slice(6);
     if (what === 'pedir') {
+      if (alterado(state)) return { line: 'Você tá alterado, dá pra ver. Assim eu não deixo, nem de dia: o vão é o meu sossego. Volta quando passar.', hud: 'A Kelly não deixa ninguém alterado no vão.' };
       if (npc.rel.flags.rondou === noiteDe(now) - 1) return { line: 'Ontem à noite você ficou rondando o meu ponto. Eu avisei. Hoje não, meu bem. Amanhã a gente vê.' };
       if (b === 'desconfiado') { log(st, 'A Kelly ainda não confia em você para dividir o vão.'); return { line: 'O vão é o único lugar onde eu durmo sossegada. Não vou botar quem eu não conheço lá dentro. Sem ofensa.', hud: 'A Kelly ainda não confia em você.' }; }
       if (b === 'amigo') return conceder(state, st, 'Você pode passar a noite no vão da Kelly.', 'Pra você? Pode. É atrás da caçamba, no fim do viaduto: entra de lado, pela fresta. Eu saio às nove, só volto de madrugada. Deixa tudo como tá, e se esfriar, tem o cobertor dobrado.');
@@ -74,6 +76,7 @@ export default {
       return { ok: false, text: 'Esse cantinho arrumado é da Kelly. Melhor pedir a ela, de dia, antes de dormir aí.' };
     }
     if (h >= 4 && h < 21) return { ok: false, text: h < 12 ? 'A Kelly já deve estar voltando. O vão é dela de manhã.' : 'A Kelly só deixa dormir a partir das nove da noite, depois que ela sai.' };
+    if (alterado(state)) { delete state.world.permissoes[VAO]; return { ok: false, text: 'Você sabe que a Kelly não deixa ninguém alterado no vão dela. Hoje não.' }; }
     if (rel.flags.rondou === noiteDe(state.time)) { delete state.world.permissoes[VAO]; return { ok: false, text: 'A Kelly te viu rondando o ponto dela hoje. Ela tinha avisado: hoje não.' }; }
     if (bandOf(state) === 'desconfiado') { delete state.world.permissoes[VAO]; return { ok: false, text: 'Depois do que aconteceu, a Kelly não quer mais você no vão dela.' }; }
     return { ok: true };

@@ -14,12 +14,13 @@ export function tickNeeds(state, hours, ctx = {}) {
   const slow = sleeping ? RULES.sleepDecayMult : 1;
 
   n.sede = clamp(n.sede - NEEDS.sede.decay * hours * slow);
-  const eff = efeitos(state);   // 11.7a: cigarro (fome mais lenta por 1 h; fissura cansa mais)
+  const eff = efeitos(state);   // 11.7a: cigarro, maconha e cocaína (docs/PLANO_11.7a.md)
   n.fome = clamp(n.fome - NEEDS.fome.decay * hours * slow * eff.fomeMult);
 
   if (sleeping) {
     let gain = RULES.sleepEnergy[ctx.place] ?? RULES.sleepEnergy.chao;
     if (ctx.agasalho && ctx.place !== 'abrigo') gain += RULES.agasalhoBonus;
+    gain += eff.sleepBonus;   // maconha: dormir durante a onda rende um pouco mais
     n.energia = clamp(n.energia + gain * hours);
   } else if (ctx.resting === 'sentado') {
     n.energia = clamp(n.energia + RULES.sitEnergy * hours);
@@ -30,8 +31,13 @@ export function tickNeeds(state, hours, ctx = {}) {
     n.energia = clamp(n.energia - loss * eff.energiaMult * hours);
   }
 
+  if (eff.driftEnergia) n.energia = clamp(n.energia + eff.driftEnergia * hours);   // queda da cocaína
   // Saúde: só cai por causas identificáveis
   const causes = [];
+  if (eff.driftSaude) {   // queda da cocaína: dano próprio (não está em RULES.damage)
+    const d = -eff.driftSaude * hours;
+    n.saude = clamp(n.saude - d); state.health.causes.cocaina = (state.health.causes.cocaina || 0) + d;
+  }
   if (n.sede <= 0) causes.push('sede');
   if (n.fome <= 0) causes.push('fome');
   if (n.energia <= 0) causes.push('exaustao');
@@ -41,10 +47,11 @@ export function tickNeeds(state, hours, ctx = {}) {
       n.saude = clamp(n.saude - d);
       state.health.causes[c] = (state.health.causes[c] || 0) + d;
     }
-  } else if (n.sede > RULES.regenAbove && n.fome > RULES.regenAbove && n.energia > RULES.regenAbove) {
+  } else if (!eff.driftSaude && n.sede > RULES.regenAbove && n.fome > RULES.regenAbove && n.energia > RULES.regenAbove) {
     const r = sleeping && ctx.place === 'abrigo' ? RULES.regenSleepAbrigo : RULES.regen;
     n.saude = clamp(n.saude + r * hours);
   }
+  if (eff.driftSaude) causes.push('cocaina');   // só para explicar (alertsFor); o dano já foi aplicado acima
   return causes;
 }
 
@@ -79,7 +86,8 @@ export function alertsFor(prev, now, causes = []) {
 /** Efeito do cansaço no movimento. */
 export function movementLimits(state) {
   const tired = state.needs.energia < RULES.lowEnergy;
-  return { canRun: !tired, speedMult: tired ? RULES.lowEnergySpeed : 1 };
+  const e = efeitos(state);   // 11.7a: cocaína deixa correr mesmo exausto; maconha anda mais devagar
+  return { canRun: !tired || e.canRun, speedMult: (tired && !e.canRun ? RULES.lowEnergySpeed : 1) * e.speedMult };
 }
 
 /** Explica, em texto, por que a saúde caiu (para o desmaio). */
