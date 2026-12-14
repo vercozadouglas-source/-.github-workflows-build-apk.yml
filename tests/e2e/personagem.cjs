@@ -70,9 +70,40 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   const depois = await estado(); console.log('depois de continuar:', JSON.stringify(depois));
   if (depois.pose !== 'deitado' || Math.abs(depois.x - 45.5) > 0.1 || depois.tipo.indexOf('procedural') < 0 || Math.abs(depois.grupoRx - 1.57) > 0.02) fail('o corpo não voltou igual: ' + JSON.stringify(depois));
 
+  // 2b) 11.9b B4, Santa Teresa com os 3 corpos: Tião sentado no banco volta sentado no banco; Damião salvo no MEIO da rota
+  //     (bug antigo do rebind, corrigido) retoma o caminho e chega ao destino.
+  await page.evaluate(() => { const s = SMU.game.state; s.events.clima ||= {}; for (let d = 1; d <= 5; d++) s.events.clima[d] = { tipo: 'limpo' }; SMU.useRegion('santaTeresa'); s.region = 'santaTeresa'; s.time = 1440 * 2 + 10 * 60; });
+  await page.waitForTimeout(1000);
+  await page.evaluate(() => {
+    const sim = SMU.game.sim, t = sim.byId.tiao, d = sim.byId.damiao;   // 11h05: Tião lendo o jornal no banco (-14,-9); Damião a caminho do banco do largo (15,-2.5)
+    SMU.game.state.time = 1440 * 2 + 11.05 * 60;
+    t.path = []; t.moving = false; t.s.x = -14; t.s.z = -9; t.s.yaw = Math.PI;
+    d.path = []; d.moving = false; d.s.x = 2; d.s.z = -2.5; d.s.yaw = 0; d.s.spot = 'bancoL';   // como num save feito no meio da rota: destino gravado, posição longe dele
+    Object.assign(SMU.player.pos, { x: -6, y: 2.15, z: -9 });   // perto dos dois (a simulação só anda de verdade a menos de 30-60 m)
+  });
+  const tiaoBanco = () => page.evaluate(() => { const r = SMU.game.npcView.rigOf('tiao'); return { pose: SMU.game.sim.byId.tiao.pose, postura: r.posture, coxa: r.seat ? +r.seat.angle.toFixed(2) : null }; });
+  await page.waitForTimeout(900);
+  const t0 = await tiaoBanco(); console.log('Tião antes de salvar:', JSON.stringify(t0));
+  if (t0.pose !== 'sentado' || t0.postura !== 'sitSeat') fail('Tião não sentou no banco: ' + JSON.stringify(t0));
+  await page.evaluate(() => SMU.save());
+  await page.evaluate(() => document.getElementById('btn-opts').click()); await page.tap('#btn-menu'); await page.waitForTimeout(400);
+  await page.reload(); await page.waitForFunction(() => document.getElementById('start-status').textContent === 'pronto', null, { timeout: 20000 });
+  await page.tap('#btn-continue'); await page.waitForTimeout(1500);
+  const reg = await page.evaluate(() => SMU.world.id);
+  const t1 = await tiaoBanco(); console.log('Tião depois de continuar:', reg, JSON.stringify(t1));
+  if (reg !== 'santaTeresa') fail('continuou em outra região: ' + reg);
+  if (t1.pose !== 'sentado' || t1.postura !== 'sitSeat' || Math.abs(t1.coxa - t0.coxa) > 0.02) fail('Tião não voltou sentado no banco: ' + JSON.stringify(t1));
+  const dpos = () => page.evaluate(() => { const d = SMU.game.sim.byId.damiao, n = SMU.game.sim.byId.damiao.profile.nav.NODES.bancoL; return { x: +d.s.x.toFixed(1), z: +d.s.z.toFixed(1), falta: +Math.hypot(n.x - d.s.x, n.z - d.s.z).toFixed(1), moving: d.moving, path: d.path.length }; });
+  const d0 = await dpos(); console.log('Damião logo depois de continuar:', JSON.stringify(d0));
+  const d1 = await dpos();
+  for (let i = 0; i < 30 && (await dpos()).falta > 0.5; i++) await page.waitForTimeout(1000);
+  const d2 = await dpos(); console.log('Damião no meio da rota: ', JSON.stringify(d1), '→ depois:', JSON.stringify(d2));
+  if (d0.path < 1 || d0.falta < 8) fail('o cenário não saiu como previsto: ' + JSON.stringify(d0));
+  if (d2.falta > 0.5) fail('Damião não chegou ao banco depois de continuar: ' + JSON.stringify(d2));
+
   // 3) Custo: o update do diretor por quadro, com o Jorge andando (pior caso do corpo) e parado; só emulação, só ordem de grandeza
   const custo = await page.evaluate(() => {
-    const v = SMU.game.npcView, rig = v.rigOf('jorge'), pos = { x: 0, z: 0 };
+    const v = SMU.game.npcView, rig = v.rigOf('tiao'), pos = { x: 0, z: 0 };
     const bench = (posture, moved, n = 2000) => {
       rig.setAnimation(posture, { speed: moved ? 1.7 : 0, moved }); rig.update(0.016, 0);   // aquece e assenta a postura
       const t0 = performance.now();
