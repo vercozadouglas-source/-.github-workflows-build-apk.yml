@@ -1,0 +1,26 @@
+limites do preset baixo {"dist":25,"max":4,"animalMax":2}
+lapa sem rodada 1 {"fixo":60.2,"girando":60.2,"render_ms":{"mediana":8.5,"p90":8.8},"sim_ms":0.0051} · NPCs 16 · gente {"total":11,"drawn":0} · animais {"total":2,"drawn":0} · tris NPC 11342
+lapa com rodada 1 {"fixo":60.2,"girando":57.7,"render_ms":{"mediana":9,"p90":11.8},"sim_ms":0.0053} · NPCs 16 · gente {"total":11,"drawn":3} · animais {"total":2,"drawn":1} · tris NPC 11342
+lapa pico rodada 1 {"fixo":60.2,"girando":60.2,"render_ms":{"mediana":8.9,"p90":9.1},"sim_ms":0.0083} · NPCs 16 · gente {"total":11,"drawn":4} · animais {"total":2,"drawn":2} · tris NPC 11342
+lapa pico rodada 2 {"fixo":60.2,"girando":60.2,"render_ms":{"mediana":9.3,"p90":11.7},"sim_ms":0.0096} · NPCs 16 · gente {"total":11,"drawn":4} · animais {"total":2,"drawn":2} · tris NPC 11342
+lapa com rodada 2 {"fixo":60.2,"girando":60.2,"render_ms":{"mediana":9.5,"p90":11.9},"sim_ms":0.0063} · NPCs 16 · gente {"total":11,"drawn":3} · animais {"total":2,"drawn":1} · tris NPC 11342
+lapa sem rodada 2 {"fixo":59,"girando":60.2,"render_ms":{"mediana":8.6,"p90":8.9},"sim_ms":0.006} · NPCs 16 · gente {"total":11,"drawn":0} · animais {"total":2,"drawn":0} · tris NPC 11342
+lapa sem rodada 3 {"fixo":60.2,"girando":60.2,"render_ms":{"mediana":11.1,"p90":13.3},"sim_ms":0.0063} · NPCs 16 · gente {"total":11,"drawn":0} · animais {"total":2,"drawn":0} · tris NPC 11342
+lapa com rodada 3 {"fixo":60.2,"girando":60.2,"render_ms":{"mediana":9.9,"p90":12.2},"sim_ms":0.0062} · NPCs 16 · gente {"total":11,"drawn":3} · animais {"total":2,"drawn":1} · tris NPC 11342
+lapa pico rodada 3 {"fixo":60.2,"girando":60.2,"render_ms":{"mediana":9.1,"p90":9.3},"sim_ms":0.0111} · NPCs 16 · gente {"total":11,"drawn":4} · animais {"total":2,"drawn":2} · tris NPC 11342
+santaTeresa sem rodada 1 {"fixo":60.1,"girando":60.1,"render_ms":{"mediana":8.4,"p90":8.6},"sim_ms":0.0044} · NPCs 13 · gente {"total":8,"drawn":0} · animais {"total":2,"drawn":0} · tris NPC 9540
+santaTeresa com rodada 1 {"fixo":60.1,"girando":60.1,"render_ms":{"mediana":9,"p90":11.2},"sim_ms":0.004} · NPCs 13 · gente {"total":8,"drawn":1} · animais {"total":2,"drawn":1} · tris NPC 9540
+santaTeresa pico rodada 1 {"fixo":60.2,"girando":60.2,"render_ms":{"mediana":9.5,"p90":10.6},"sim_ms":0.006} · NPCs 13 · gente {"total":8,"drawn":4} · animais {"total":2,"drawn":2} · tris NPC 9540
+santaTeresa pico rodada 2 {"fixo":60.1,"girando":60.1,"render_ms":{"mediana":9.1,"p90":9.4},"sim_ms":0.0109} · NPCs 13 · gente {"total":8,"drawn":4} · animais {"total":2,"drawn":2} · tris NPC 9540
+santaTeresa com rodada 2 {"fixo":60.2,"girando":60.1,"render_ms":{"mediana":8.6,"p90":10.8},"sim_ms":0.0063} · NPCs 13 · gente {"total":8,"drawn":1} · animais {"total":2,"drawn":1} · tris NPC 9540
+santaTeresa sem rodada 2 {"fixo":60.1,"girando":60.1,"render_ms":{"mediana":8.3,"p90":8.6},"sim_ms":0.0065} · NPCs 13 · gente {"total":8,"drawn":0} · animais {"total":2,"drawn":0} · tris NPC 9540
+santaTeresa sem rodada 3 {"fixo":60.1,"girando":60.1,"render_ms":{"mediana":8.1,"p90":8.3},"sim_ms":0.0043} · NPCs 13 · gente {"total":8,"drawn":0} · animais {"total":2,"drawn":0} · tris NPC 9540
+santaTeresa com rodada 3 {"fixo":60.2,"girando":60.1,"render_ms":{"mediana":11.1,"p90":12.7},"sim_ms":0.0072} · NPCs 13 · gente {"total":8,"drawn":1} · animais {"total":2,"drawn":1} · tris NPC 9540
+santaTeresa pico rodada 3 {"fixo":60.2,"girando":60.1,"render_ms":{"mediana":9.1,"p90":11.5},"sim_ms":0.0058} · NPCs 13 · gente {"total":8,"drawn":4} · animais {"total":2,"drawn":2} · tris NPC 9540
+MÉDIA baixo lapa sem · fixo 59.8 fps · girando 60.2 fps · calls 90 · tris da cena 14880 · tris NPC 11342 · pior quadro 38.97 ms · render mediana 9.4 ms (p90 10.33) · sim 0.01 ms/update · desenhados {"total":11,"drawn":0} {"total":2,"drawn":0}
+MÉDIA baixo lapa com · fixo 60.2 fps · girando 59.37 fps · calls 94 · tris da cena 16992 · tris NPC 11342 · pior quadro 72.33 ms · render mediana 9.47 ms (p90 11.97) · sim 0.01 ms/update · desenhados {"total":11,"drawn":3} {"total":2,"drawn":1}
+MÉDIA baixo lapa pico · fixo 60.2 fps · girando 60.2 fps · calls 96 · tris da cena 17912 · tris NPC 11342 · pior quadro 16.8 ms · render mediana 9.1 ms (p90 10.03) · sim 0.01 ms/update · desenhados {"total":11,"drawn":4} {"total":2,"drawn":2}
+MÉDIA baixo santaTeresa sem · fixo 60.1 fps · girando 60.1 fps · calls 63 · tris da cena 10464 · tris NPC 9540 · pior quadro 16.8 ms · render mediana 8.27 ms (p90 8.5) · sim 0.01 ms/update · desenhados {"total":8,"drawn":0} {"total":2,"drawn":0}
+MÉDIA baixo santaTeresa com · fixo 60.17 fps · girando 60.1 fps · calls 65 · tris da cena 11436 · tris NPC 9540 · pior quadro 16.8 ms · render mediana 9.57 ms (p90 11.57) · sim 0.01 ms/update · desenhados {"total":8,"drawn":1} {"total":2,"drawn":1}
+MÉDIA baixo santaTeresa pico · fixo 60.17 fps · girando 60.13 fps · calls 69 · tris da cena 13588 · tris NPC 9540 · pior quadro 16.8 ms · render mediana 9.23 ms (p90 10.5) · sim 0.01 ms/update · desenhados {"total":8,"drawn":4} {"total":2,"drawn":2}
+erros: 0 [] | externos: 0

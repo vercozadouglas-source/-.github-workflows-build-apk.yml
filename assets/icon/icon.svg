@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Ícone provisório: uma pessoa sob a luz de um poste, na escadaria. -->
+  <defs>
+    <radialGradient id="luz" cx="0.62" cy="0.3" r="0.6">
+      <stop offset="0" stop-color="#f2b134" stop-opacity=".85"/>
+      <stop offset=".45" stop-color="#b7672a" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#14110f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="#14110f"/>
+  <rect width="512" height="512" fill="url(#luz)"/>
+  <!-- degraus de azulejo -->
+  <g fill="#2f5d8a">
+    <rect x="0" y="420" width="512" height="92"/>
+    <rect x="40" y="392" width="472" height="30"/>
+    <rect x="90" y="364" width="422" height="30"/>
+  </g>
+  <g fill="#e9e0d2" opacity=".25">
+    <rect x="0" y="420" width="512" height="5"/><rect x="40" y="392" width="472" height="4"/><rect x="90" y="364" width="422" height="4"/>
+  </g>
+  <!-- poste -->
+  <rect x="352" y="110" width="12" height="256" fill="#0b0908"/>
+  <rect x="318" y="104" width="64" height="14" rx="6" fill="#0b0908"/>
+  <circle cx="330" cy="124" r="10" fill="#ffe2a0"/>
+  <!-- pessoa sentada no degrau -->
+  <g fill="#0b0908">
+    <circle cx="226" cy="268" r="24"/>
+    <path d="M196 300 q30 -14 60 0 l10 66 h-82 z"/>
+    <path d="M190 352 h86 l26 40 h-26 l-18 -18 h-68 z"/>
+  </g>
+</svg>

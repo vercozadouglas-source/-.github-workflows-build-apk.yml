@@ -1,0 +1,112 @@
+{
+ "format": 1,
+ "savedAt": 1797000000000,
+ "place": "Praça",
+ "player": {
+  "x": 3.2,
+  "y": 0.15,
+  "z": 4.1,
+  "yaw": 1.1
+ },
+ "state": {
+  "version": 1,
+  "time": 2310,
+  "needs": {
+   "sede": 55,
+   "fome": 48,
+   "energia": 61,
+   "saude": 90
+  },
+  "health": {
+   "causes": {}
+  },
+  "inventory": {
+   "slots": 8,
+   "items": [
+    {
+     "id": "manga",
+     "qty": 2
+    },
+    {
+     "id": "garrafa_agua",
+     "qty": 1
+    },
+    {
+     "id": "papelao",
+     "qty": 2
+    },
+    {
+     "id": "cama_papelao",
+     "qty": 1
+    }
+   ]
+  },
+  "world": {
+   "pickups": {
+    "manga-1": 2430
+   },
+   "permissoes": {}
+  },
+  "events": {
+   "garoa": {},
+   "feitos": {},
+   "marmita": {}
+  },
+  "missions": {
+   "noite": {
+    "step": "cida",
+    "jorge": null,
+    "bia": null,
+    "path": null,
+    "log": []
+   }
+  },
+  "rng": 777,
+  "stats": {
+   "desmaios": 0
+  },
+  "npcs": {
+   "cida": {
+    "rel": {
+     "memory": [],
+     "flags": {}
+    },
+    "x": -14,
+    "z": 5.4,
+    "yaw": 3.141592653589793,
+    "spot": "barraca"
+   },
+   "jorge": {
+    "rel": {
+     "memory": [
+      {
+       "type": "cumprimentou",
+       "t": 2010,
+       "w": 1.5
+      },
+      {
+       "type": "ajudou",
+       "t": 2110,
+       "w": 19.5
+      }
+     ],
+     "flags": {}
+    },
+    "x": 30,
+    "z": 14,
+    "yaw": 0,
+    "spot": "ruaL"
+   },
+   "bia": {
+    "rel": {
+     "memory": [],
+     "flags": {}
+    },
+    "x": -52.5,
+    "z": -24.2,
+    "yaw": 1.5707963267948966,
+    "spot": "marq1"
+   }
+  }
+ }
+}

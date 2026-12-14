@@ -1,0 +1,9 @@
+Dependencias locais (sem CDN).
+
+three/three.module.min.js
+  Three.js r187 (npm "three@0.187.0"), licenca MIT (three/LICENSE).
+  Gerado como arquivo unico a partir de build/three.module.js + build/three.core.js:
+    npm pack three@0.187.0 && tar xzf three-0.187.0.tgz
+    npx esbuild@0.25.0 package/build/three.module.js --bundle --format=esm \
+      --minify --legal-comments=eof --outfile=vendor/three/three.module.min.js
+  Referenciado no index.html pelo importmap: import * as THREE from 'three'.

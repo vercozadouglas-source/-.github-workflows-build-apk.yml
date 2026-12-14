@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Só Mais Um</string>
+    <string name="title_activity_main">Só Mais Um</string>
+    <string name="package_name">com.somaisum.jogo</string>
+    <string name="custom_url_scheme">com.somaisum.jogo</string>
+</resources>

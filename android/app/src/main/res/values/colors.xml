@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fundo_jogo">#14110F</color>
+    <color name="colorPrimary">#14110F</color>
+    <color name="colorPrimaryDark">#14110F</color>
+    <color name="colorAccent">#F2B134</color>
+</resources>

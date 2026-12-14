@@ -1,0 +1,86 @@
+name: Só Mais Um — APK de teste
+
+# Compila o APK de teste do jogo e publica no Release "teste-android" (link fixo para baixar no celular).
+# Separado do build-apk.yml, que é de outro projeto.
+# Só roda quando pedido (aba Actions → "Run workflow"): o APK é gerado em marcos de validação,
+# não a cada alteração (documento da Etapa 11, docs/Etapa_11_SO_MAIS_UM_v1.pdf).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: somaisum-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o projeto
+        uses: actions/checkout@v4
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Dependências
+        run: npm ci
+
+      - name: Testes da lógica
+        run: npm test
+
+      - name: Montar os arquivos do jogo (com conferência offline)
+        run: npm run build:web
+
+      - name: Copiar para o projeto Android
+        run: npx cap sync android
+
+      - name: Compilar o APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          # O Maven Central às vezes responde 429 (muitas requisições): tenta de novo com espera.
+          for i in 1 2 3 4; do
+            ./gradlew assembleDebug --no-daemon --stacktrace && exit 0
+            echo "Tentativa $i falhou; aguardando $((i*45)) s"; sleep $((i*45))
+          done
+          exit 1
+
+      - name: Conferir o APK
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          ls -l "$APK"
+          unzip -l "$APK" | grep -E "assets/public/(index.html|src/main.js|vendor/three/three.module.min.js|assets/textures/)" | head -5
+          cp "$APK" SoMaisUm-teste.apk
+
+      - name: Guardar como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: SoMaisUm-teste-apk
+          path: SoMaisUm-teste.apk
+          if-no-files-found: error
+
+      - name: Publicar no Release "teste-android"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=teste-android
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" SoMaisUm-teste.apk \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "Só Mais Um — APK de teste (build ${{ github.run_number }})" \
+            --notes "APK de TESTE do Só Mais Um (versão 0.1-teste, build ${{ github.run_number }}, commit ${GITHUB_SHA::7}).
+          Instala por cima da versão anterior sem apagar o jogo salvo. Funciona sem internet.
+          Para instalar: baixe SoMaisUm-teste.apk no celular, abra e permita instalar de fonte desconhecida se o Android pedir.
+          Roteiro de teste: docs/TESTE_ANDROID.md no repositório."
