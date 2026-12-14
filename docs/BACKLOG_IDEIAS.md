@@ -1,6 +1,7 @@
 # Backlog de ideias (não implementar sem plano aprovado)
 
 Registrado em 14/12/2026, a partir de mensagem do usuário. Nada aqui está implementado.
+**Itens 1 a 3 viraram proposta em `docs/PLANO_11.7a.md` (aguardando aprovação).** Local do vão confirmado pelo usuário: ponta norte do viaduto da Lapa, atrás da caçamba.
 
 ## 1. Novos tipos de figurante / personagem (candidatos para a 11.6 ou depois)
 - **Pastor/padre católico de rua** que prega que "é o fim do mundo". Pessoa com história e dúvida, não caricatura: pode também distribuir sopa ou pão e conversar de forma diferente com quem o escuta de verdade.
