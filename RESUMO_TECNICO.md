@@ -598,6 +598,18 @@ Plano aprovado em `docs/PLANO_11.6.md`. **Implementado e testado só em emulaç�
 - **Testes:** `tests/figurantes.test.js` (10), mais 8 de corpo leve em `tests/bodyGenerator.test.js`; e2e `tests/e2e/figurante.cjs` (conversa pela interface, memória após salvar/continuar, limite de desenho por distância e qualidade, agenda dia/noite) e capturas no mapa real (`capturas-npc.cjs ... catador`).
 - **Ainda não feito:** FPS/render com figurantes (só no portão final P5, regra do usuário); celular real; os outros figurantes (P3 Lapa, P4 Santa Teresa).
 
+## Etapa 11.6 P3/P4: população, transeuntes de balão e animais (feito em emulação; nada no celular)
+Escopo ampliado a pedido do usuário (mapa "muito vazio"). Detalhes e desvios em `docs/PLANO_11.6.md`.
+- **Três tipos de figurante** (`src/npc/data/figurantes/base.js`): `falante` (conversa curta, como o catador), `passante` (`talk:'balao'`: um toque mostra uma fala numa mensagem do HUD, sem painel e sem memória) e `animal` (`kind:'animal'`, `speed:1.25`, não sólido, não é alvo de conversa, sem rótulo). `dia(inicio, lista)` monta a agenda do dia com janelas escondidas e `depois`.
+- **Elenco:** Lapa (`figurantes/lapa.js`): gari Raimundo, ambulante Lúcia, Tônico e Rosângela (em situação de rua, com rotina), 6 transeuntes, cão Pipoca e gata Mingau. Santa Teresa (`figurantes/santaTeresa.js`): carteiro Valdir, feirante Lourdes, 6 transeuntes, cães Caramelo e Pretinha. Nomes, aparências e falas provisórios.
+- **Rig de animal** (`src/npc/view/rigs/animal.js`): um SkinnedMesh, 8 ossos, cor por vértice, posturas parado/andando/sentado/deitado, ~372 triângulos (cão e gato). Usa `assemble` do rig procedural.
+- **Limites de desenho** (`figLimits.js`, `quality.js`): gente 4/8/10 e animais 2/3/4 (baixo/médio/alto), distância 25/35/45 m. `npcView.stats()` devolve `figurantes` e `animais` (total/desenhados). A simulação continua cobrindo todos (NPCs longe só teleportam ao fim da rota).
+- **Restrição de agenda:** cada trecho de um laço (`spots` + `every`) precisa caber em `every × velocidade` (1,15 m/min; animal 1,44). Há teste de dados que verifica todos os trechos.
+- **Testes:** `npm test` 158/158 (novos: `animais.test.js`, `figurantes.test.js` ampliado com densidade por hora e trechos); e2e `populacao.cjs` (elenco, rua em várias horas, conversa de balão, animal não conversável), `figurante.cjs` adaptado. Densidade medida: 4 a 10 pessoas visíveis na Lapa de dia; Santa Teresa ≥ 3.
+- **Ferramenta nova:** `tests/e2e/planta.cjs` (planta ortográfica do mapa real, com grade em Python) para marcar lugares com coordenadas.
+- **Não medido:** FPS e tempo de render com a multidão (só no portão P5, regra do usuário) e celular real. Com o elenco completo a folha de elenco soma ~11,3 mil triângulos de NPCs. Tudo que é multidão, rota e fala é provisório.
+- **Backlog (não implementar sem plano aprovado):** `docs/BACKLOG_IDEIAS.md`.
+
 ## Etapa 11.10: reaparecimento por zona (decisão 3 do doc de economia)
 - `src/world/respawn.js` (puro, sem Three.js). Recicláveis e mangas têm 1-2 lugares alternativos no mesmo setor (26 dos 31 itens que voltam);
   ao serem pegos, voltam num deles (hash do id + hora, sem gastar o gerador do save: os outros sorteios não mudam).

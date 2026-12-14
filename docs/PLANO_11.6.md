@@ -1,6 +1,7 @@
 # Plano 11.6: População (NPCs e figurantes)
 
-Status: **aprovado (14/12/2026). P1 e P2 feitos em emulação; aguardando o portão 1 (o usuário vê o catador no jogo).** P3 a P5 planejadas.
+Status: **aprovado (14/12/2026). P1 a P4 feitos em emulação (P3/P4 sem o portão 1 explícito: o usuário pediu "executar P3 e P4"). Falta o P5 (portão final com FPS/render).**
+Mudança de escopo na P3/P4 (pedido do usuário: "o jogo está muito vazio"): **transeuntes de balão** (uma fala num balão do HUD, sem painel, sem memória) e **animais** (cães e gatos, rig próprio `animal`, não conversáveis, não sólidos). Tetos de desenho por qualidade: gente 4/8/10 e animais 2/3/4 (baixo/médio/alto), em vez de 3/5/6. Lapa: 16 NPCs (3 personagens + catador + 4 falantes + 6 transeuntes + 2 animais). Santa Teresa: 13 (3 personagens + 2 falantes + 6 transeuntes + 2 animais).
 Desvios na P2: o estado do figurante nasce com o dos outros NPCs (não só na primeira conversa), porque a posição precisa estar no save; a conversa tem 4 opções (cumprimentar, perguntar, ser grosso, tchau), como os demais NPCs. Corpo leve medido: 548 a 644 triângulos.
 Escrito em 14/12/2026, depois do 11.9b (os 6 personagens já usam o corpo procedural).
 

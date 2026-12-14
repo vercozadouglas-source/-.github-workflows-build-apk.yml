@@ -23,7 +23,7 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   await page.waitForTimeout(1500);
   const url = await page.evaluate(async ([X0, Z0, X1, Z1, W, H, CORTE]) => {
     const THREE = await import('three');
-    const sc = window.__sc; sc.fog = null; for (const c of sc.children) if (c.isGroup) c.visible = true;   // setores longe ficam ocultos pelo jogo
+    const sc = window.__sc; sc.fog = null; for (const n of ['ceu','vida-no-ceu','luzes-da-cidade','chuva']) { const o = sc.getObjectByName(n); if (o) o.visible = false; } for (const c of sc.children) if (c.isGroup) c.visible = true;   // setores longe ficam ocultos pelo jogo
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.id = 'planta';
     const r = new THREE.WebGLRenderer({ canvas: cv, preserveDrawingBuffer: true, antialias: true }); r.setSize(W, H, false);
     // câmera de cima: +X para a direita, +Z para baixo da imagem
@@ -31,7 +31,7 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
     const cam = new THREE.OrthographicCamera(X0, X1, -Z0, -Z1, 0.1, top + 5);
     cam.position.set(0, top, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0);
     // ortográfica com up=-Z: a imagem fica com Z crescendo para baixo; ajusta os limites para isso
-    cam.left = X0; cam.right = X1; cam.top = (Z1 - Z0) / 2; cam.bottom = -(Z1 - Z0) / 2;
+    cam.left = -(X1 - X0) / 2; cam.right = (X1 - X0) / 2; cam.top = (Z1 - Z0) / 2; cam.bottom = -(Z1 - Z0) / 2;
     cam.position.set((X0 + X1) / 2, top, (Z0 + Z1) / 2); cam.lookAt((X0 + X1) / 2, 0, (Z0 + Z1) / 2); cam.updateProjectionMatrix();
     const bg = sc.background; sc.background = new THREE.Color(0x1a1a1a);
     r.render(sc, cam); sc.background = bg;
