@@ -3,13 +3,14 @@ import { animationState, phaseOf } from './animationState.js';
 import { lookOf } from './looks.js';
 import { createBoxesRig } from './rigs/boxes.js';
 import { createProceduralRig } from './rigs/procedural.js';
+import { createAnimalRig } from './rigs/animal.js';
 import { FIG } from './figLimits.js';
 import { GAIT, measureStep, smoothSpeed, effectivePosture, relativeYaw, seatHeight } from './gait.js';
 
 // Diretor do desenho dos NPCs (11.9a). Um por região. Só LÊ a simulação (posição, direção, pose, escondido, perfil);
 // a simulação nunca lê o desenho. Cada NPC tem um rig (corpo) escolhido por `look.rig`; trocar o corpo não mexe em
 // agenda, falas, colisão nem save. O diretor cuida do que é comum: posição no chão, nome flutuante, estado de animação.
-const RIGS = { boxes: createBoxesRig, procedural: createProceduralRig };
+const RIGS = { boxes: createBoxesRig, procedural: createProceduralRig, animal: createAnimalRig };
 
 export function createCharacterView(scene, sim, staticColliders, camera, labelsRoot) {
   const views = sim.list.map((e) => {
@@ -21,7 +22,7 @@ export function createCharacterView(scene, sim, staticColliders, camera, labelsR
     const label = document.createElement('div');
     label.className = 'npc-name'; label.textContent = e.profile.name; label.hidden = true;
     labelsRoot.appendChild(label);
-    return { e, root, rig, label, look, fig: e.profile.kind === 'figurante', drawn: true, posture: 'idle', y: groundAt(e.s.x, e.s.z), px: null, pz: null, speed: 0, lod: 0 };
+    return { e, root, rig, label, look, fig: e.profile.kind === 'figurante' || e.profile.kind === 'animal', animal: e.profile.kind === 'animal', drawn: true, posture: 'idle', y: groundAt(e.s.x, e.s.z), px: null, pz: null, speed: 0, lod: 0 };
   });
 
   // Altura do chão sob o NPC (escadas, calçada, colchonete), pelos colisores estáticos.
@@ -51,18 +52,22 @@ export function createCharacterView(scene, sim, staticColliders, camera, labelsR
         meshes++; geos.add(o.geometry.uuid);
         tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
       });
-      const figs = views.filter((v) => v.fig);
+      const figs = views.filter((v) => v.fig && !v.animal), ani = views.filter((v) => v.animal), on = (a) => a.filter((v) => v.drawn && !v.e.hidden).length;
       return { npcs: views.length, meshes, triangles: tris, geometries: geos.size, rigs: views.map((v) => v.look.rig),
-        figurantes: { total: figs.length, drawn: figs.filter((v) => v.drawn && !v.e.hidden).length } };
+        figurantes: { total: figs.length, drawn: on(figs) }, animais: { total: ani.length, drawn: on(ani) } };
     },
     update(dt, t, playerPos, talkingId = null) {
       // Figurantes (11.6 D7): só os `FIG.max` mais próximos dentro de `FIG.dist` são desenhados e animados; os outros seguem na simulação.
-      let allowed = null;
+      let gente = null, bichos = null, allowed = null;
       for (const v of views) if (v.fig && !v.e.hidden) {
         v.d = Math.hypot(v.e.s.x - playerPos.x, v.e.s.z - playerPos.z);
-        if (v.d < FIG.dist) (allowed ||= []).push(v);
+        if (v.d < FIG.dist) (v.animal ? (bichos ||= []) : (gente ||= [])).push(v);
       }
-      if (allowed) { allowed.sort((a, b) => a.d - b.d); allowed = new Set(allowed.slice(0, FIG.max)); }
+      if (gente || bichos) {
+        allowed = new Set();
+        if (gente) { gente.sort((a, b) => a.d - b.d); for (const v of gente.slice(0, FIG.max)) allowed.add(v); }
+        if (bichos) { bichos.sort((a, b) => a.d - b.d); for (const v of bichos.slice(0, FIG.animalMax)) allowed.add(v); }
+      }
       for (const v of views) {
         const { e, root, label, rig } = v;
         v.drawn = !v.fig || (allowed?.has(v) ?? false);
@@ -90,8 +95,8 @@ export function createCharacterView(scene, sim, staticColliders, camera, labelsR
         rig.setAnimation(v.posture, { talking: st.talking, speed: v.speed, moved: step.moved, seat: v.posture === 'sit' ? v.seat || 0 : 0,
           lookYaw: st.talking ? relativeYaw(e.s.yaw, Math.atan2(-(playerPos.x - e.s.x), -(playerPos.z - e.s.z))) : 0 });
         rig.update(dt, t);
-        // Nome flutuante só de perto
-        if (dPlayer < 7) {
+        // Nome flutuante só de perto (animais não têm)
+        if (dPlayer < 7 && !v.animal) {
           tmp.set(e.s.x, v.y + (v.posture === 'lie' ? 0.7 : rig.height + 0.35), e.s.z).project(camera);
           const vis = tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1;
           label.hidden = !vis;

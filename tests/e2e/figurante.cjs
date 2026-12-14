@@ -74,7 +74,7 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
 
   // 4) Limite de desenho por distância e por qualidade (medio: 35 m; baixo: 25 m)
   await clear();
-  const drawn = () => stats().then((s) => s.figurantes.drawn);
+  const drawn = () => page.evaluate(() => { const r = SMU.game.npcView.rigOf('catador').object3d; let o = r; while (o) { if (o.visible === false) return 0; o = o.parent; } return 1; });   // o catador está desenhado?
   await page.evaluate(() => { SMU.setQuality('medio'); const p = SMU.player; Object.assign(p.pos, { x: 0, y: 0.15, z: 0 }); });
   await put(0, 20, 0); await page.waitForTimeout(500);
   if (await drawn() !== 1) fail('a 20 m devia estar desenhado');

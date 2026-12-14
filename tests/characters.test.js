@@ -34,7 +34,8 @@ test('11.9a: fase do balanço é determinística pelo id e fica em 0..6', () => 
 test('11.9a: look de todo NPC tem o corpo escolhido (padrão: caixas) e altura humana', () => {
   for (const p of ALL_NPCS) {
     const l = lookOf(p);
-    assert.ok(['boxes', 'procedural'].includes(l.rig), `${p.id}: rig ${l.rig}`);
+    assert.ok(['boxes', 'procedural', 'animal'].includes(l.rig), `${p.id}: rig ${l.rig}`);
+    if (p.kind === 'animal') { assert.equal(l.rig, 'animal'); assert.ok(['cao', 'gato'].includes(l.species), p.id); assert.equal(typeof l.color, 'number'); continue; }   // animal (11.6)
     assert.ok(l.height >= 1.55 && l.height <= 1.85, `${p.id}: altura ${l.height}`);
     for (const k of ['skin', 'top', 'legs', 'hair']) assert.equal(typeof l[k], 'number', `${p.id}.${k}`);
   }
@@ -53,7 +54,7 @@ test('11.9a: a simulação não depende do desenho (nada do perfil/sim importa T
 });
 
 test('11.9b: os 6 NPCs usam o corpo procedural (o de caixas fica no código como reserva)', () => {
-  for (const p of ALL_NPCS) assert.equal(lookOf(p).rig, 'procedural', p.id);
+  for (const p of ALL_NPCS) assert.equal(lookOf(p).rig, p.kind === 'animal' ? 'animal' : 'procedural', p.id);
   assert.equal(lookOf({ look: {} }).rig, 'boxes', 'sem rig no look = caixas');
 });
 

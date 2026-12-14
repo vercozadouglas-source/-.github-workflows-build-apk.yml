@@ -13,7 +13,7 @@ export default {
   trust0: 0,
   mult: { ofendeu: 0.9, cumprimentou: 1.2 },
   agenda: [
-    { from: 13, to: 17, spots: ['ruaO', 'ruaC', 'ruaL', 'ruaC'], every: 55, act: 'catando latinha pela rua', pose: 'em_pe' },
+    { from: 13, to: 17, spots: ['ruaO', 'ruaC', 'ruaL', 'ruaC'], every: 66, act: 'catando latinha pela rua', pose: 'em_pe' },
     { from: 17, to: 18.5, spot: 'viaS', act: 'levando o saco para o ferro-velho', pose: 'em_pe' },
     { from: 18.5, to: 20, spot: 'sinal', act: 'contando o que fez no dia', pose: 'em_pe' },
     { from: 20, to: 13, spot: 'saidaO', act: 'em casa', hidden: true },

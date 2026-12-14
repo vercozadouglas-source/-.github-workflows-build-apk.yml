@@ -37,7 +37,7 @@ const C = { eye: 0xe8e2d6, pupil: 0x2a1e18, mouth: 0x4a2e24, shoe: 0x3a332c, str
 // ---------- montagem da geometria ----------
 
 /** Junta partes numa geometria com cor e pesos. Cada parte: { geo, matrix, color(p)→hex, skin(local)→[[osso,peso],...] }. */
-function assemble(parts) {
+export function assemble(parts) {
   const pos = [], nor = [], col = [], si = [], sw = [], idx = [];
   const v = new THREE.Vector3(), n = new THREE.Vector3(), c = new THREE.Color(), nm = new THREE.Matrix3();
   for (const p of parts) {

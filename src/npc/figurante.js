@@ -50,6 +50,12 @@ export function openFigurante(ctx) {
   return { line, note: npc.slot?.act ? `${profile.name} está ${npc.slot.act}.` : '', mood: moodOf(ctx), options: options(ctx) };
 }
 
+/** Transeunte (talk: 'balao'): UMA fala, mostrada num aviso que fecha sozinho. Chuva > hora > fala solta; sem memória e sem opções. */
+export function balaoFigurante(ctx) {
+  const L = ctx.profile.lines;
+  return contextual(ctx) || pick(ctx.npc, L.balao) || '…';
+}
+
 export function chooseFigurante(ctx, id) {
   const { npc, profile, now } = ctx, L = profile.lines, rel = npc.rel;
   const next = (line) => ({ line, note: '', mood: moodOf(ctx), options: options(ctx) });

@@ -57,7 +57,7 @@ export function createNpcSim(profiles, state) {
         } else {
           const t = e.path[0];
           const dx = t.x - s.x, dz = t.z - s.z, d = Math.hypot(dx, dz);
-          const stepLen = SPEED * TIME.rate * dt;
+          const stepLen = SPEED * (e.profile.speed || 1) * TIME.rate * dt;
           if (d <= stepLen) { s.x = t.x; s.z = t.z; e.path.shift(); }
           else { s.x += (dx / d) * stepLen; s.z += (dz / d) * stepLen; }
           s.yaw = Math.atan2(-dx, -dz);
@@ -71,7 +71,7 @@ export function createNpcSim(profiles, state) {
       e.hidden = !!e.slot.hidden && !e.path.length;
       e.pose = e.moving ? 'andando' : (e.slot.pose || 'em_pe');
       // Colisor para o jogador não atravessar (deitado/escondido: sem colisão)
-      const solid = !e.hidden && e.pose !== 'deitado';
+      const solid = !e.hidden && e.pose !== 'deitado' && e.profile.kind !== 'animal';   // animal não bloqueia o jogador
       const r = NPC_RADIUS;
       Object.assign(e.box, solid
         ? { minX: s.x - r, maxX: s.x + r, minZ: s.z - r, maxZ: s.z + r, minY: -1, maxY: 2 }
@@ -84,7 +84,7 @@ export function createNpcSim(profiles, state) {
     const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
     let best = null, bd = Infinity;
     for (const e of list) {
-      if (e.hidden) continue;
+      if (e.hidden || e.profile.kind === 'animal') continue;   // animal não é alvo de conversa
       const dx = e.s.x - pos.x, dz = e.s.z - pos.z, d = Math.hypot(dx, dz);
       if (d > reach || (d > 0.9 && (dx * fx + dz * fz) / d < 0.5)) continue;
       if (d < bd) { bd = d; best = e; }

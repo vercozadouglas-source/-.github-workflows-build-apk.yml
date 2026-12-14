@@ -15,7 +15,7 @@ import { ALL_NPCS } from '../npc/index.js';
 import { createNpcSim, initNpcState } from '../npc/npcs.js';
 import { createCharacterView } from '../npc/view/characterView.js';
 import { openConversation, choose } from '../npc/dialogue.js';
-import { openFigurante, chooseFigurante } from '../npc/figurante.js';
+import { openFigurante, chooseFigurante, balaoFigurante } from '../npc/figurante.js';
 import { createDialoguePanel } from '../ui/dialoguePanel.js';
 import { createMissions } from '../missions/missions.js';
 import { createEvents, nightOf } from '../events/events.js';
@@ -76,7 +76,8 @@ export function createGameplay({ $, player, actions, camera, sfx = () => {}, ext
   });
   let talking = null;
   // NPC ainda a caminho da cama conta como acordado.
-  const talkCtx = () => ({ npc: { rel: talking.s.rel, slot: talking.path.length ? { ...talking.slot, pose: 'em_pe' } : talking.slot }, profile: talking.profile, state, now: state.time, hooks: missions.hooks, raining: !isCovered(world?.covers, player.pos) && rainAt(state) >= RAIN.wetAt });
+  const ctxOf = (t) => ({ npc: { rel: t.s.rel, slot: t.path.length ? { ...t.slot, pose: 'em_pe' } : t.slot }, profile: t.profile, state, now: state.time, hooks: missions.hooks, raining: !isCovered(world?.covers, player.pos) && rainAt(state) >= RAIN.wetAt });
+  const talkCtx = () => ctxOf(talking);
   const talk = createDialoguePanel($('talk'), (id) => {
     if (id === '__close') { endTalk(); return; }
     const r = (talking.profile.kind === 'figurante' ? chooseFigurante : choose)(talkCtx(), id);
@@ -87,6 +88,10 @@ export function createGameplay({ $, player, actions, camera, sfx = () => {}, ext
     } else talk.show(talking.profile, r);
   });
   function startTalk(e) {
+    if (e.profile.talk === 'balao') {   // transeunte (11.6): uma fala num aviso, sem painel nem pausa
+      hud.message(`${e.profile.name}: “${balaoFigurante(ctxOf(e))}”`); sfx('notice');
+      return;
+    }
     talking = e; standUp();
     player.vel.x = player.vel.z = 0;
     talk.show(e.profile, (e.profile.kind === 'figurante' ? openFigurante : openConversation)(talkCtx()));
@@ -257,7 +262,7 @@ export function createGameplay({ $, player, actions, camera, sfx = () => {}, ext
           const itemD = item ? Math.hypot(item.x - player.pos.x, item.z - player.pos.z) : Infinity;
           target = n && n.dist <= itemD + 0.5 ? { kind: 'npc', npc: n.npc } : item;
         }
-        hud.setAction(target ? (target.kind === 'npc' ? 'Conversar com ' + target.npc.profile.name : actionLabel(target)) : null, act);
+        hud.setAction(target ? (target.kind === 'npc' ? (target.npc.profile.talk === 'balao' ? 'Falar com ' : 'Conversar com ') + target.npc.profile.name : actionLabel(target)) : null, act);
       } else {
         if (talking) sim.update(0, player.pos, talking.id);
         hud.setAction(null);

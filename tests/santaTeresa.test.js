@@ -74,7 +74,7 @@ test('Santa Teresa: andando perto do jogador, cada NPC chega a cada lugar da age
   for (const rate of [1.5, 1]) {
     setTimeRate(rate);
     const s = createState(9);
-    const sim = createNpcSim(ST_NPCS, s);
+    const sim = createNpcSim(ST_NPCS.filter((p) => !p.kind), s);   // os 3 personagens; os trechos dos figurantes têm teste próprio (tests/figurantes.test.js)
     const misses = [];
     for (let i = 0; i < 2 * 24 * 60 * 2 / rate; i++) {          // passos de 0,5 s real
       s.time += 0.5 * rate;

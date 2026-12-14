@@ -8,9 +8,9 @@ import { setFigLimits } from '../npc/view/figLimits.js';
 import { setCloudDetail } from '../world/sky.js';
 
 export const PRESETS = {
-  baixo: { label: 'baixo', pixelRatio: () => 0.75, far: 45, npcNear: 30, clouds: 2, rain: 0, figDist: 25, figMax: 3 },
-  medio: { label: 'médio', pixelRatio: () => 1, far: 70, npcNear: 45, clouds: 3, rain: 1600, figDist: 35, figMax: 5 },
-  alto:  { label: 'alto',  pixelRatio: () => Math.min(window.devicePixelRatio || 1, 2), far: 110, npcNear: 60, clouds: 3, rain: 2800, figDist: 45, figMax: 6 },
+  baixo: { label: 'baixo', pixelRatio: () => 0.75, far: 45, npcNear: 30, clouds: 2, rain: 0, figDist: 25, figMax: 4, figAnimals: 2 },
+  medio: { label: 'médio', pixelRatio: () => 1, far: 70, npcNear: 45, clouds: 3, rain: 1600, figDist: 35, figMax: 8, figAnimals: 3 },
+  alto:  { label: 'alto',  pixelRatio: () => Math.min(window.devicePixelRatio || 1, 2), far: 110, npcNear: 60, clouds: 3, rain: 2800, figDist: 45, figMax: 10, figAnimals: 4 },
 };
 export const ORDER = ['baixo', 'medio', 'alto'];
 
@@ -28,7 +28,7 @@ export function applyQuality(name, { renderer, camera, scene }) {
   camera.updateProjectionMatrix();
   applyFog(scene, name);
   setNpcNear(q.npcNear);
-  setFigLimits(q.figDist, q.figMax);
+  setFigLimits(q.figDist, q.figMax, q.figAnimals);
   setCloudDetail(q.clouds);
   return q;
 }

@@ -1,5 +1,5 @@
 // 11.9b: capturas de um NPC com o corpo procedural no mapa real (luz, céu e chão de verdade), para o portão visual.
-// Uso (de tests/e2e/out): node ../capturas-npc.cjs ROOT 1100 520 NPC [RIG]  → n-NPC-*.png. NPC: cida | bia | catador (Lapa) | damiao | tiao | neide (Santa Teresa). RIG: procedural | boxes
+// Uso (de tests/e2e/out): node ../capturas-npc.cjs ROOT 1100 520 NPC [RIG]  → n-NPC-*.png. NPC: cida | bia | catador | tonico | pipoca (cão) | mingau (gato) (Lapa) | damiao | tiao | neide (Santa Teresa). RIG: procedural | boxes
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = process.argv[2];
@@ -13,6 +13,10 @@ const PLAN = {
   tiao: { region: 'santaTeresa', orbit: [7, 'varanda'], face: 1.5, spots: [['jornal-banco', 10, 'bancoNO'], ['mirante-banco', 14.5, 'mirBanco'], ['varanda-fresca', 19, 'varandaSent']], walk: [14.2, 'varanda'] },
   neide: { region: 'santaTeresa', orbit: [13.2, 'feiraFundo'], face: 1.46, spots: [['banca', 8, 'barraca', 0, 3.0], ['desmontando', 13.7, 'barraca']], walk: [13.2, 'feiraLixo'] },
   catador: { orbit: [14, 'ruaC'], face: 1.52, spots: [['rua-tarde', 15, 'ruaL'], ['ferro-velho', 17.4, 'viaS'], ['fim-do-dia', 19, 'sinal']], walk: [14.2, 'ruaO'] },
+  pipoca: { ty: 0.4, d: 1.7, orbit: [10.5, 'sinal'], face: 0.6, spots: [['farejando', 7, 'pracaC'], ['rua', 14, 'viaRua'], ['dormindo', 22, 'viaN']], walk: [6.2, 'becoS'] },
+  mingau: { ty: 0.25, d: 1.3, orbit: [7, 'descanso'], face: 0.4, spots: [['beco', 12, 'becoN'], ['marquise', 22, 'marq1']], walk: [11.02, 'descanso'] },
+  caramelo: { region: 'santaTeresa', ty: 0.4, d: 1.8, orbit: [9, 'feiraN'], face: 0.6, spots: [['passeio', 18, 'chafariz'], ['soneca', 13, 'bancoL']], walk: [8.2, 'feiraN'] },
+  tonico: { orbit: [12, 'pracaC'], face: 1.5, spots: [['cafe', 8, 'becoS'], ['pracaC', 12, 'pracaC'], ['viaduto', 21, 'viaRua'], ['dormindo', 1, 'viaS']], walk: [15.2, 'ruaL'] },
   bia: { orbit: [11, 'sinal'], face: 1.5, spots: [['malabares', 10, 'sinal'], ['mirante', 17, 'mirante', 0, 2.2], ['noite-praca', 20.2, 'pracaC'], ['deitada', 23, 'marq1']], walk: [16.2, 'sinal'] },
 };
 (async () => {
@@ -60,8 +64,8 @@ const PLAN = {
   };
   // 1) Volta completa e rosto
   await at(plan.orbit[0], plan.orbit[1]);
-  for (const [name, ang] of [['frente', 0], ['tres-quartos', Math.PI / 4], ['lado', Math.PI / 2], ['costas', Math.PI]]) await orbit(name, ang, 2.2, 0.9);
-  await orbit('rosto', 0.25, 0.8, plan.face);
+  for (const [name, ang] of [['frente', 0], ['tres-quartos', Math.PI / 4], ['lado', Math.PI / 2], ['costas', Math.PI]]) await orbit(name, ang, plan.d || 2.2, plan.ty || 0.9);
+  await orbit('rosto', 0.25, plan.ty ? 0.7 : 0.8, plan.face);
   if (ID === 'bia') { await time(10); await page.waitForTimeout(300); const n = await node('sinal'); await place(n.x, n.z, n.yaw); await page.waitForTimeout(600); await orbit('malabares-perto', 0, 1.6, 1.2); }
   // 2) Cada lugar da agenda
   for (const [name, h, nodeId, ang = 0.35, dist = 2.6] of plan.spots) {
@@ -69,7 +73,7 @@ const PLAN = {
     const i = await info();
     if (i.hidden) { fail(name + ': escondido'); continue; }
     if (i.pose === 'deitado') { await look(i.x + 0.4, i.z + 2.6, i.x, 0.2, i.z); await shot(name); }
-    else await orbit(name, ang, dist, 0.9);
+    else await orbit(name, ang, plan.d || dist, plan.ty || 0.9);
   }
   // 3) Andando: de um nó ao outro, com o jogador perto (a simulação só anda de verdade perto)
   // começa num nó longe do lugar da agenda e segue o caminho do grafo até ele
